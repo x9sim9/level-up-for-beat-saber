@@ -43,6 +43,17 @@ The style was learned from all 126 songs, these 25 included, so the figures are 
 - Burst (2 s): each swing costs more the sooner it follows the hand's last one, the further the hand travels, and the more awkward it is (turn, crossover, sideways, both hands doing different things). Stamina (40 s): arm work.
 - Playing slower stretches the gaps, so the same code gives the demand of Expert at any speed.
 - Check on 125 official levels: the next difficulty up asks more in 99 to 100% of cases. Hard asks as much as Expert at 67% speed (p10 55%, p90 79%).
-- A step's ceiling is the burst peak and the highest stamina of Expert at a speed between that level's Hard equivalent and 100%, in six equal parts. Blocks go only where full-speed Expert is over the ceiling; what stays is Expert's own block in its own place. Swings must still alternate. Moments Hard also uses go last. Unneeded cuts are put back.
+- A step's ceiling is the burst peak and the highest stamina of Expert at a speed between that level's Hard equivalent and 100%, in six equal parts. Blocks go only where full-speed Expert is over the ceiling; what stays is Expert's own block in its own place. A cut is allowed only if the hand still flows (next section); if none is, the moment stays. Moments Hard also uses go last. Unneeded cuts are put back.
 - Block speed and distance move evenly from Hard's to Expert's.
 - The weights are judgement, checked only by the ranking above. The owner's feel decides; change them from that.
+
+## Hand and wrist: every block follows from where the last cut ended (`Wrist.cs`, `ref\wrist.json`)
+This comes before density, style and everything else: a level that breaks it cannot be played, however good its numbers are.
+- A cut ends PAST the block. Swipe up and the saber is high, so the next block of that colour must be cut downwards, starting high. Swings alternate: forehand (down is its easy direction), backhand (up).
+- The model walks each hand through the level: kind of swing, how far the wrist is turned from the easy direction (roll), and reach = distance from where the last cut ended to where the next must start. A dot follows the swing before it.
+- Official levels, 322,000 swings on Hard, Expert and Expert+: under 0.3 s between blocks the same swing twice comes in at most 0.2%; from 0.3 to 1 s 0.4 to 5%; only over 1 s does it reach 5 to 15%. So even a second is NOT a free reset.
+- Wrist: straight 60 to 66%, 45 degrees 24 to 26%, 90 degrees 8 to 14%, nearly always turned inwards; past 90 under 1%. Turn between two cuts: 45 degrees at most under 0.2 s, 90 above.
+- Reach: usually 1 to 2 squares, 98% within 2.2 to 3.3 depending on the time.
+- Awkward = same swing twice, or turn or reach outside what 98% of official cuts at that gap stay within, or a wrist change seen in under 0.15%. Official levels themselves: median 2 to 2.5 per 100 blocks on Hard to Expert+.
+- New patterns pay for each awkward move while blocks are placed (`Wrist.Cost`): 0.0 to 0.3 per 100 blocks, was 3 to 8. A made difficulty over 5% is not installed.
+- Taking a block OUT breaks the chain just as easily as a bad new one: two neighbours that never met now follow each other. Take out swings in pairs, then walk the whole hand again.

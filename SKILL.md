@@ -28,6 +28,11 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 4. Install, then ask the owner to play it. The checks measure; only a player can say whether it feels good. For a new kind of change, try one level before all of them.
 5. What the owner says about feel goes into `ref\lessons.md`, with the rule or number that was changed for it.
 
+## First rule: hand and wrist
+A block must follow from where the last cut of its colour left the hand: swipe up, then the next one is cut down from high. Read "Hand and wrist" in `ref\conventions.md` before making or changing any pattern, and never add, move or remove a block without walking that hand again.
+- See it: `dotnet tools\levelkit\bin\levelkit.dll wrist-scan <folder of levels> -style ref\official-style.json` (awkward cuts per 100 blocks), `flow -levels popstars -wrist ref\wrist.json` (each awkward move in the steps, with time and hand).
+- The report's `awkward` column must be near 0 for made difficulties.
+
 ## What it does (details and numbers: `ref\conventions.md`)
 - Stage: a stage whose life bar and scenery sit closer than 6 m (`ref\stages.json`, e.g. Kaleidoscope and BTS 3.7 m) is changed to BigMirror (7.8 m, like most official stages). Newer stages with group lights cannot be swapped; the report says so.
 - Existing difficulties: remade in the official style from the difficulty above (Expert+ from the one below), favouring the moments the mapper chose. The mapper's own blocks are kept exactly, with the official distance and speed, in the last tab, named "Community (original)" as "Community Hard" and so on. The game allows five difficulties in a tab, so they cannot be a sixth button after Expert+.
@@ -40,7 +45,7 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 Five steps: Hard+, Hard++, Hard+++, Expert--, Expert-. Rule and reasons: `ref\conventions.md`, "Demand".
 Official files are never edited. Our own mod (`tools\officialhardplus`) adds a tab while the game runs, from `<game>\UserData\OfficialHardPlus` (`index.json` + five `.dat` per level).
 - Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
-- Make: `... official-steps -levels popstars,beatsaber,dancedance -out <folder>`. One line per step; a FAIL is never installed.
+- Make: `... official-steps -levels popstars,beatsaber,dancedance -wrist ref\wrist.json -out <folder>`. One line per step; a FAIL is never installed.
 - Build: `tools\officialhardplus\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> -Data <folder>`. Rebuild and test after a game update.
 - The tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
 - Remove: delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`.
