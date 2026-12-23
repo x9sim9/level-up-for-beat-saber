@@ -13,7 +13,9 @@ try{
   New-Level 'aaa1 (good)' $good; New-Level 'aaa2 (repeats)' $bad 'Standard' 'KaleidoscopeEnvironment'; New-Level 'aaa3 (onesaber)' $good 'OneSaber'; New-Level 'aaa4 (broken song)' $good; New-Level 'aaa5 (no room)' (0..279|ForEach-Object{ $h=$_%2; N (4+$_*0.5) (1+$h) $h ([int]([math]::Floor($_/2)%2 -eq 0)) }); [IO.File]::WriteAllText("$cl\aaa4 (broken song)\song.egg",'not a song')
   $h0=(Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''
   $o=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Install -Game $w -Out "$w\out"
-  T 'originals unchanged' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Directory|Where-Object Name -notlike '*(Polished)'|Get-ChildItem -File|Get-FileHash).Hash -join ''))
+  T 'one song each: polished originals are packed away, the rest stay' (((Get-ChildItem -LiteralPath $cl -Directory).Name -join '|') -eq 'aaa1 (good) (Polished)|aaa2 (repeats) (Polished)|aaa3 (onesaber)|aaa4 (broken song)|aaa5 (no room)')
+  $hp="$cl\aaa1 (good) (Polished)\HardPlusPolished.dat"; $i1=(Get-FileHash -LiteralPath $hp).Hash; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -Level aaa1 -Install -Game $w -Out "$w\out"
+  T 'polishing again starts from the packed original' ($i1 -eq (Get-FileHash -LiteralPath $hp).Hash -and @(Get-ChildItem -LiteralPath $cl -Directory).Count -eq 5)
   T 'level without a Standard mode is skipped' (($o -match 'SKIPPED aaa3') -and -not(Test-Path -LiteralPath "$cl\aaa3 (onesaber) (Polished)"))
   T 'a broken song is skipped and the rest go on' (($o -match 'SKIPPED aaa4') -and -not(Test-Path -LiteralPath "$cl\aaa4 (broken song) (Polished)"))
   T 'a copy that fails its checks is not installed' (($o -match 'NOT INSTALLED aaa5') -and -not(Test-Path -LiteralPath "$cl\aaa5 (no room) (Polished)"))
@@ -24,8 +26,9 @@ try{
   $e=(Get-Content -LiteralPath "$cl\aaa1 (good) (Polished)\Expert.dat" -Raw|ConvertFrom-Json)._notes; $same=0; for($q=0;$q -lt $e.Count;$q++){if($e[$q]._time -eq $good[$q]._time -and $e[$q]._lineIndex -eq $good[$q]._lineIndex -and $e[$q]._cutDirection -eq $good[$q]._cutDirection){$same++}}
   T 'the original blocks are kept exactly' ($e.Count -eq $good.Count -and $same -eq $good.Count)
   $r=(Get-Content -LiteralPath "$cl\aaa2 (repeats) (Polished)\ExpertStandardPolished.dat" -Raw|ConvertFrom-Json)._notes; $rep=0; foreach($h in 0,1){$z=@($r|Where-Object _type -eq $h); for($q=1;$q -lt $z.Count;$q++){if($z[$q]._cutDirection -eq $z[$q-1]._cutDirection -and $z[$q]._time-$z[$q-1]._time -lt 1.99){$rep++}}}; T "repeated swings under a second apart are fixed (left: $rep of 278)" ($rep -eq 0)
-  foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $i=Get-Content -LiteralPath "$cl\$k (Polished)\Info.dat" -Raw|ConvertFrom-Json; $s=$i._difficultyBeatmapSets; T "$k original sits in its own Community tab, last" ($s.Count -eq 2 -and $s[1]._beatmapCharacteristicName -eq 'Lawless' -and $s[1]._difficultyBeatmaps[0]._customData._difficultyLabel -eq 'Community Expert' -and $s[1]._difficultyBeatmaps[0]._beatmapFilename -eq 'Expert.dat')
+  foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $i=Get-Content -LiteralPath "$cl\$k (Polished)\Info.dat" -Raw|ConvertFrom-Json; $s=$i._difficultyBeatmapSets; $q=@($s|%{"$($_._beatmapCharacteristicName)/$($_._difficultyBeatmaps[-1]._customData._difficultyLabel)/$($_._difficultyBeatmaps[-1]._beatmapFilename)"}) -join '|'
+    T "$k tabs: Standard, Hard+, Community" ($q -eq 'Standard//ExpertPlusStandardPolished.dat|Legacy/Hard+/HardPlusPolished.dat|Lawless/Community Expert/Expert.dat')
     T "$k stage has a far life bar" ($i._environmentName -eq $(if($k -like 'aaa2*'){'BigMirrorEnvironment'}else{'DefaultEnvironment'})) }
-  $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Undo -Game $w -Out "$w\out"; T 'undo leaves only the originals' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''))
+  $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Undo -Game $w -Out "$w\out"; T 'undo brings back the exact originals' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''))
 } finally { if($w -like "*bslevel-test-$PID"){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }
 if($fail){"$fail FAILED";exit 1}else{'ALL PASS';exit 0}

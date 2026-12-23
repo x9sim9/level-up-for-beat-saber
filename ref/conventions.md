@@ -22,6 +22,9 @@ Source: 126 songs, 629 difficulties in Beat Saber 1.47.0. Full ranges: `official
 ## Life bar distance by stage
 Read from the game's own scenes, all in `stages.json`. 7.8 m on most stages; 6.5 on Billie, FitBeat, Gaga, Green Day, Linkin Park, Origins, Rocket; 4.8 on EDM and Weave; 3.7 on Kaleidoscope and BTS.
 
+## Block colours
+44 official colour schemes, 80 of 88 colours not grey: saturation 0.40 / 0.63 / 0.78 (p10 / p25 / median), brightness 0.78 / 0.86 (median / p75).
+
 ## Validation (2026-12-23)
 25 official songs rebuilt from another difficulty with the audio switched off. "In range" = share of 22 measures inside the official 5 to 95% range.
 
