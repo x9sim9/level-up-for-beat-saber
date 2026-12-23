@@ -55,12 +55,20 @@ Arms are only half of it. The owner plays Expert at 80% because slowing down buy
 - The weights are judgement, fitted to one player's reports on one song. Change them from new reports, not from taste.
 
 ## The five steps: the average Expert, slowed (`Baseline.cs`, `Refit.cs`, `ref\expert-speeds.json`)
-Owner, 2026-12-24: Hard+ = Expert at 60%, Hard++ 65%, Hard+++ 70%, Expert-- 75%, Expert- 80%, at full song speed.
+Owner, 2026-12-24, all at full song speed (`Baseline.StepSpeeds`):
+| Song | Hard+ | Hard++ | Hard+++ | Expert-- | Expert- |
+|---|---|---|---|---|---|
+| under 130 BPM | 70% | 75% | 80% | 85% | 90% |
+| 130 BPM and up | 60% | 65% | 70% | 75% | 80% |
+
+The owner said "slower songs"; the line at 130 is ours (an edge of the tempo ranges). Change `Baseline.SlowUnder` if they want it elsewhere.
 - Baseline: 126 official Expert levels measured at each speed in real seconds: swings, time per hand, hand travel, reading, arm work per hand, block speed, time a block is seen. Compare with levels in the song's own tempo range (listed BPM: under 110, 110-129, 130-149, 150-169, 170-199, 200+), not with all of them.
 - Tempo matters: 200+ BPM asks 5.3 swings a second and nearly twice the arm work of songs under 130 (4.0). Do NOT fold tempo into one octave: the link disappears. Only songs listed under 85 BPM with each hand on half beats are really double (Baseline.Tempo).
 - Genre (`ref\genres.json`, set by hand): at equal tempo rock has about 50% more two-handed moments than electronic (p .01), used as the limit for those. Difficulty itself does not differ clearly. Pop looks lighter on the arms (p .02, 14 songs, 16 measures tried: not proven, not used). No acoustic songs exist to learn from.
 - Rework, not thinning: per bar the moments that carry the song most are chosen, runs stay together, the first block of every bar is on a moment Expert plays, later ones may come up to a beat later on a half, third or quarter beat. Bars with the same rhythm get the same answer. A block that does not fit is dropped, never squeezed in.
-- Physical floor: no hand gets less time than 95% of the shortest usual gap in the baseline (5th percentile), bar joins included. Wrist moves are judged with the time cut to the step's percentage.
+- Physical floor (`Steps.HandFloor`): the shortest usual gap of the tempo range (5th percentile), or shorter when the song's own Hard does it, or its Expert down to 0.25 s; never under three quarters of the range's. With the range's gap alone a whole rhythm of the song was missing until a late step, then came back at once (Damage: 506 blocks, next step 800; now 756 and 774). Always look at the blocks of all five steps in a row.
+- A step that breaks a limit is tried again: longer hand gaps, 5% less work, then less tied to Expert's places. First clean one wins.
+- Bar joins count too. Wrist moves are judged with the time cut to the step's percentage.
 - Each 12 s keeps its share of the song's own ups and downs; the total work matches the baseline within 7%.
 - A light song cannot reach the average (Beat Saber's Expert asks about what the average Expert asks at 70%): its steps are 80, 85, 90, 95 and 100% of the most it can give at that hand speed.
 - On average Hard asks about as much as Expert at 72 to 75%, so Hard+ and Hard++ are usually EASIER than Hard. On a song with a heavy Hard (Dance Dance) all five are.

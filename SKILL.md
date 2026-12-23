@@ -50,10 +50,11 @@ Read "Lanes" in `ref\conventions.md`. Tightly packed blocks in one lane: one col
 Five steps: Hard+, Hard++, Hard+++, Expert--, Expert-. Rule and reasons: `ref\conventions.md`, "The five steps" (then "Reading" and "Demand").
 Official files are never edited. Our own mod (`tools\officialhardplus`) adds a tab while the game runs, from `<game>\UserData\OfficialHardPlus` (`index.json` + five `.dat` per level).
 - Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
-- Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>`. One line per step; a FAIL is never installed.
+- Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>` (all levels that shall have the tab: it writes a new `index.json`; 17 songs take 2 minutes). The owner's favourites: `favoritesLevelIds` in the game's `PlayerData.dat`. One line per step; a FAIL is never installed.
 - Baselines per speed and tempo range: `... baseline -style ref\official-style.json -out ref\expert-speeds.json` (also part of `-Restudy`). Genre check: `... genre -style ref\official-style.json`. New songs: add rock and pop ones to `ref\genres.json`.
 - See what a level asks of the head and of each hand at any speed: `... mind -style ref\official-style.json -levels dancedance -from 0 -to 25` (reads the installed steps; without -levels: all official levels).
 - Build: `tools\officialhardplus\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> -Data <folder>`. Rebuild and test after a game update.
+- Tab icon: `icon.ps1` draws `tab-icon.png` (two-saber player with an H, own drawing); the mod puts it on our tab only (`TabIconPatch`).
 - The tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
 - Remove: delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`.
 

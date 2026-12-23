@@ -5,8 +5,10 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using HarmonyLib;
+using HMUI;
 using IPA;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
 
 namespace OfficialHardPlus
 {
@@ -77,6 +79,8 @@ namespace OfficialHardPlus
             // Names only: if the game changed here, the tab still works with the game's own names.
             try { foreach (var t in new[] { typeof(NamePatch), typeof(SongScreenPatch), typeof(ButtonsPatch), typeof(TitleBarPatch) }) h.CreateClassProcessor(t).Patch(); }
             catch (Exception e) { WriteError("Steps keep the game's own names: " + e); }
+            try { h.CreateClassProcessor(typeof(TabIconPatch)).Patch(); }
+            catch (Exception e) { WriteError("The tab keeps the game's own icon: " + e); }
         }
 
         public static bool Ours(in BeatmapKey k)
@@ -188,6 +192,41 @@ namespace OfficialHardPlus
             try { var l = Level(v); State.Naming = l == null ? null : State.NamesFor(l.levelID, Tabs(v).selectedBeatmapCharacteristic); } catch (Exception e) { State.WriteError("No step names: " + e.Message); }
         }
         public static void Finalizer() { State.Naming = null; }
+    }
+
+    // Two sabers with an H, and a plain hover text, only on our tab of our levels. A real Legacy tab elsewhere keeps the clock.
+    [HarmonyPatch(typeof(IconSegmentedControl), "SetData")]
+    public static class TabIconPatch
+    {
+        static readonly AccessTools.FieldRef<StandardLevelDetailView, BeatmapLevel> Level = AccessTools.FieldRefAccess<StandardLevelDetailView, BeatmapLevel>("_beatmapLevel");
+        static readonly AccessTools.FieldRef<StandardLevelDetailView, BeatmapCharacteristicSegmentedControlController> Tabs = AccessTools.FieldRefAccess<StandardLevelDetailView, BeatmapCharacteristicSegmentedControlController>("_beatmapCharacteristicSegmentedControlController");
+        static readonly AccessTools.FieldRef<BeatmapCharacteristicSegmentedControlController, IconSegmentedControl> Control = AccessTools.FieldRefAccess<BeatmapCharacteristicSegmentedControlController, IconSegmentedControl>("_segmentedControl");
+        static readonly AccessTools.FieldRef<BeatmapCharacteristicSegmentedControlController, List<BeatmapCharacteristic>> Shown = AccessTools.FieldRefAccess<BeatmapCharacteristicSegmentedControlController, List<BeatmapCharacteristic>>("_currentlyAvailableBeatmapCharacteristics");
+        static Sprite icon; static bool failed;
+        // Which of the tabs being drawn is ours, or -1.
+        public static int Place(IconSegmentedControl control, int count)
+        {
+            var v = SongScreenPatch.View; if (ReferenceEquals(v, null)) return -1;
+            var t = Tabs(v); if (ReferenceEquals(t, null) || !ReferenceEquals(Control(t), control)) return -1;
+            var l = Level(v); var s = Shown(t); return l == null || s == null || s.Count != count || State.NamesFor(l.levelID, State.Tab) == null ? -1 : s.IndexOf(State.Tab);
+        }
+        public static void Prefix(IconSegmentedControl __instance, IconSegmentedControl.DataItem[] __0)
+        {
+            if (failed || __0 == null) return;
+            try { int i = Place(__instance, __0.Length); if (i >= 0) __0[i] = new IconSegmentedControl.DataItem(Icon(), "Two sabers, steps between Hard and Expert", true); }
+            catch (Exception e) { failed = true; State.WriteError("The tab keeps the game's own icon: " + e.Message); }
+        }
+        public static byte[] Png()
+        {
+            using (var s = typeof(TabIconPatch).Assembly.GetManifestResourceStream("OfficialHardPlus.tab-icon.png")) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
+        }
+        static Sprite Icon()
+        {
+            if (icon != null) return icon;
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            if (!ImageConversion.LoadImage(t, Png())) throw new Exception("picture not readable");
+            icon = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), 200); icon.name = "TwoSabersH"; icon.hideFlags = HideFlags.HideAndDontSave; State.Write("Two-saber icon with H ready"); return icon;
+        }
     }
 
     // The title bar on the song, pause and results screens.

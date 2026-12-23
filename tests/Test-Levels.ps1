@@ -34,6 +34,9 @@ try{
 # Five steps between Hard and Expert on official levels: each harder than the last, all between Hard and Expert, hands still alternating.
 $so=Join-Path $env:TEMP "steps-test-$PID"; $r=@(dotnet "$PSScriptRoot\..\tools\levelkit\bin\levelkit.dll" official-steps -levels popstars,beatsaber,dancedance -style "$PSScriptRoot\..\ref\official-style.json" -out $so); $code=$LASTEXITCODE; $made=@(Get-ChildItem $so -Filter *.dat -ErrorAction SilentlyContinue).Count
 if($code -eq 0 -and $made -eq 15 -and -not ($r -match 'FAIL')){'PASS five steps on three official levels'}else{"FAIL five steps: exit $code, $made files"; $r -match 'FAIL'; $script:fail++}
+# Tempo split and even steps (owner, 2026-12-24): Dance Dance (114 BPM) starts at 70%, the others at 60%; no step has over 30% more blocks than the one before.
+$pc=@($r|?{$_ -match '^  (Hard\+|Expert-)\S*\s+(\d+)%\s*(\d+) blocks'}|%{$null=$_ -match '(\d+)%\s*(\d+) blocks'; ,@([int]$Matches[1],[int]$Matches[2])}); $jump=0; for($i=1;$i -lt $pc.Count;$i++){if($i%5 -and $pc[$i][1] -gt 1.3*$pc[$i-1][1]){$jump++}}
+$st=@(0,5,10|%{$pc[$_][0]}) -join ','; if($pc.Count -eq 15 -and $st -eq '60,70,60' -and -not $jump){'PASS steps start at the right speed and climb evenly'}else{"FAIL steps: $($pc.Count) lines, start $st, $jump jumps"; $script:fail++}
 # Blocks behind each other in a lane (owner, 2026-12-24): no other colour close behind, no arrow the player could not guess.
 $lane=@($r -match 'close behind'); $bad=@($lane|?{$_ -notmatch 'lanes: 0 unguessable, other colour close behind [0-5]/1000'}); if($lane.Count -eq 15 -and -not $bad){'PASS lanes readable in all fifteen steps'}else{"FAIL lanes: $($lane.Count) lines, $($bad.Count) bad"; $script:fail++}
 if(Test-Path $so){Remove-Item -LiteralPath $so -Recurse -Force}

@@ -3,7 +3,7 @@
   "id": "OfficialHardPlus",
   "name": "OfficialHardPlus",
   "author": "Local build",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "gameVersion": "1.47.0",
   "description": "Adds five steps between Hard and Expert to chosen official levels. Scores stay off the leaderboards.",
   "dependsOn": { "BSIPA": "^4.3.8" }
