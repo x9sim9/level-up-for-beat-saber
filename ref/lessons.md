@@ -11,3 +11,5 @@
 - Always taking the most common next move gives dull, repetitive patterns. Moves are picked about as often as official levels use them.
 - A level with a constant stream has no room for a harder version. Refusing is right.
 - The first five steps had moves nobody can play (owner, 2026-12-23, Dance Dance): blocks were taken out with only a rough check of directions, counting one second as a free reset and any dot as harmless. 27 bad moves in Hard+ of Dance Dance, 46 in PopStars. Always walk each hand through the finished level (`Wrist.Bad`), and check the written file with separate code too.
+- Hard+ was harder than Expert at 80% (owner, 2026-12-23): one ceiling for a whole song, both hands added together, arms only. The opening of Dance Dance kept Expert's left hand untouched. Before installing a step, compare it with what the owner can play, for the first 25 s and per hand (`levelkit mind`).
+- A check that reads zero of something that must exist (0 left-hand blocks) is a broken check, not a pass: v4 files keep colour and direction in `colorNotesData`.

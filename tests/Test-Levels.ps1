@@ -32,7 +32,7 @@ try{
   $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Undo -Game $w -Out "$w\out"; T 'undo brings back the exact originals' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''))
 } finally { if($w -like "*bslevel-test-$PID"){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }
 # Five steps between Hard and Expert on official levels: each harder than the last, all between Hard and Expert, hands still alternating.
-$so=Join-Path $env:TEMP "steps-test-$PID"; $r=@(dotnet "$PSScriptRoot\..\tools\levelkit\bin\levelkit.dll" official-steps -levels popstars,beatsaber,dancedance -wrist "$PSScriptRoot\..\ref\wrist.json" -out $so); $code=$LASTEXITCODE; $made=@(Get-ChildItem $so -Filter *.dat -ErrorAction SilentlyContinue).Count
+$so=Join-Path $env:TEMP "steps-test-$PID"; $r=@(dotnet "$PSScriptRoot\..\tools\levelkit\bin\levelkit.dll" official-steps -levels popstars,beatsaber,dancedance -style "$PSScriptRoot\..\ref\official-style.json" -out $so); $code=$LASTEXITCODE; $made=@(Get-ChildItem $so -Filter *.dat -ErrorAction SilentlyContinue).Count
 if($code -eq 0 -and $made -eq 15 -and -not ($r -match 'FAIL')){'PASS five steps on three official levels'}else{"FAIL five steps: exit $code, $made files"; $r -match 'FAIL'; $script:fail++}
 if(Test-Path $so){Remove-Item -LiteralPath $so -Recurse -Force}
 if($fail){"$fail FAILED";exit 1}else{'ALL PASS';exit 0}

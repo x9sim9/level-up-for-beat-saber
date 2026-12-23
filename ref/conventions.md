@@ -43,9 +43,18 @@ The style was learned from all 126 songs, these 25 included, so the figures are 
 - Burst (2 s): each swing costs more the sooner it follows the hand's last one, the further the hand travels, and the more awkward it is (turn, crossover, sideways, both hands doing different things). Stamina (40 s): arm work.
 - Playing slower stretches the gaps, so the same code gives the demand of Expert at any speed.
 - Check on 125 official levels: the next difficulty up asks more in 99 to 100% of cases. Hard asks as much as Expert at 67% speed (p10 55%, p90 79%).
-- A step's ceiling is the burst peak and the highest stamina of Expert at a speed between that level's Hard equivalent and 100%, in six equal parts. Blocks go only where full-speed Expert is over the ceiling; what stays is Expert's own block in its own place. A cut is allowed only if the hand still flows (next section); if none is, the moment stays. Moments Hard also uses go last. Unneeded cuts are put back.
-- Block speed and distance move evenly from Hard's to Expert's.
+- The five steps no longer use this alone: see "Reading" below.
 - The weights are judgement, checked only by the ranking above. The owner's feel decides; change them from that.
+
+## Reading: what the player must see, decide and tell each hand to do (`Mind.cs`)
+Arms are only half of it. The owner plays Expert at 80% because slowing down buys time to read, above all for the left (weaker) hand.
+- Each swing costs "bits": how unexpected the move is after the hand's last one (official Expert levels say what is expected), +1 for a change of rhythm, +1 when the hands do different things at once, less when they mirror. A move seen in the last 4 s costs half: it is read as a pattern. Load = bits a second over 1.5 s, for the left hand, the right hand and both.
+- Official medians, usual / peak: Easy 6 / 11, Normal 9 / 14, Hard 12 / 18, Expert 16 / 23, Expert+ 24 / 35. A block is seen for 1.3 s before it arrives on Hard, 0.9 s on Expert, 0.7 s on Expert+. Hard reads like Expert at 72% speed (p10 59, p90 88).
+- Known points for the owner on Dance Dance, first 25 s, reading peak / left arm: Hard 13.8 / 3.3 fine; Expert at 80% 15.7 / 3.7 fine; the first Hard+ 18.0 / 5.0 too fast, fine at 80% (15.5 / 3.7). So the line for this player is Expert at 80%.
+- The limit is LOCAL and per hand: at each moment a step may ask what the slowed Expert asks right there. One limit for the whole song let the opening stay at full Expert, because the song has harder parts later.
+- Every 12 seconds together must ask the same as the slowed Expert does there (within 15%), so no part is too hard or empty. The left hand aims 5 points of speed lower.
+- Hard+ aims at Expert at 76 to 80%, then even steps to 96% for Expert-. Blocks move at the slowed Expert's speed (never slower than Hard's) over the same distance, so there is also as much time to see them.
+- The weights are judgement, fitted to one player's reports on one song. Change them from new reports, not from taste.
 
 ## Hand and wrist: every block follows from where the last cut ended (`Wrist.cs`, `ref\wrist.json`)
 This comes before density, style and everything else: a level that breaks it cannot be played, however good its numbers are.
