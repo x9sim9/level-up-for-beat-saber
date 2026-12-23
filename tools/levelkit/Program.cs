@@ -12,6 +12,8 @@ switch (args.FirstOrDefault()) {
   case "official-steps": return Steps.Official(game, Arg("-levels").Split(",").Select(x => x.ToLowerInvariant()).ToHashSet(), Arg("-out"), Arg("-style"));
   case "flow": return Flow.Files(game, Arg("-levels").Split(",").ToHashSet(), args[1], Arg("-wrist"));
   case "wrist-scan": Style.Load(Arg("-style")); foreach (var d in Directory.GetDirectories(args[1]).OrderBy(x => x)) try { foreach (var m in Read.Folder(d).maps.Where(m => m.Diff >= 0 && m.Notes.Count > 20)) Console.WriteLine($"{Path.GetFileName(d)}|{m.Set}|{m.Diff}|{100.0 * Wrist.Bad(m.Notes, m.Diff).Count / m.Notes.Count:0.0}"); } catch (Exception e) { Console.WriteLine($"{Path.GetFileName(d)}|unreadable: {e.Message.Split((char)10)[0]}"); } break;
+  case "baseline": return Baseline.Learn(game, Arg("-style"), Arg("-out"), Arg("-levels")?.Split(",").ToHashSet());
+  case "genre": return Baseline.Genre(game, Arg("-style"));
   case "mind": return Arg("-levels") == null ? Study2.Everything(game, Arg("-style")) : Study2.Songs(game, Arg("-levels").Split(",").ToHashSet(), Path.Combine(game, "UserData/OfficialHardPlus"), Arg("-style"), double.Parse(Arg("-from", "0")), double.Parse(Arg("-to", "999")));
   case "wrist": return Arg("-out") == null ? Wrist.Explore(game) : Wrist.Table(game, Arg("-out"));
   case "demand": return Steps.Report(game, Arg("-levels")?.Split(",").ToHashSet());

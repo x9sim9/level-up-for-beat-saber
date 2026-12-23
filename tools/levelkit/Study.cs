@@ -2,13 +2,13 @@ using System.Text.Json;
 namespace LevelKit;
 public class Band { public double p5 { get; set; } public double p25 { get; set; } public double p50 { get; set; } public double p75 { get; set; } public double p95 { get; set; } }
 public class Style {
-  public string source { get; set; } = ""; public int levels { get; set; } public int maps { get; set; } public int notes { get; set; }
+  [System.Text.Json.Serialization.JsonIgnore] public string From = ""; public string source { get; set; } = ""; public int levels { get; set; } public int maps { get; set; } public int notes { get; set; }
   public Dictionary<string, Dictionary<string, Band>> metrics { get; set; } = new();
   // moves[difficulty][gap class][from state] = { to state : count }. Gap class 0 under 0.3 s, 1 under 0.6 s, 2 longer.
   public Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, int>>>> moves { get; set; } = new();
   public Dictionary<string, Dictionary<string, int>> doubles { get; set; } = new(); // "right state|left state (mirrored)"
   public Dictionary<string, Dictionary<string, double>> thinning { get; set; } = new(); // "Hard<Expert" -> what the easier one keeps
-  public static Style Load(string p) { Wrist.Use(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(p)), "wrist.json")); return JsonSerializer.Deserialize<Style>(File.ReadAllText(p)); }
+  public static Style Load(string p) { Wrist.Use(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(p)), "wrist.json")); var s = JsonSerializer.Deserialize<Style>(File.ReadAllText(p)); s.From = Path.GetFullPath(p); return s; }
   // A made-up difficulty halfway between two neighbours, kept in the lower one's place. The official levels have no such step.
   public Style Between(int lo) { string a = Geo.DiffNames[lo], b = Geo.DiffNames[lo + 1]; var s = JsonSerializer.Deserialize<Style>(JsonSerializer.Serialize(this)); s.Half = true; double M(double x, double y) => (x + y) / 2; foreach (var k in metrics[a].Keys.Where(metrics[b].ContainsKey)) { var (x, y) = (metrics[a][k], metrics[b][k]); s.metrics[a][k] = new Band { p5 = M(x.p5, y.p5), p25 = M(x.p25, y.p25), p50 = M(x.p50, y.p50), p75 = M(x.p75, y.p75), p95 = M(x.p95, y.p95) }; }
     foreach (var g in moves[b]) foreach (var f in g.Value) { if (!s.moves[a].TryGetValue(g.Key, out var gg)) s.moves[a][g.Key] = gg = new(); if (!gg.TryGetValue(f.Key, out var ff)) gg[f.Key] = ff = new(); foreach (var t in f.Value) ff[t.Key] = ff.GetValueOrDefault(t.Key) + t.Value; } foreach (var d in doubles[b]) s.doubles[a][d.Key] = s.doubles[a].GetValueOrDefault(d.Key) + d.Value; return s; }

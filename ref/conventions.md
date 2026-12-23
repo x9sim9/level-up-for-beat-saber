@@ -51,10 +51,19 @@ Arms are only half of it. The owner plays Expert at 80% because slowing down buy
 - Each swing costs "bits": how unexpected the move is after the hand's last one (official Expert levels say what is expected), +1 for a change of rhythm, +1 when the hands do different things at once, less when they mirror. A move seen in the last 4 s costs half: it is read as a pattern. Load = bits a second over 1.5 s, for the left hand, the right hand and both.
 - Official medians, usual / peak: Easy 6 / 11, Normal 9 / 14, Hard 12 / 18, Expert 16 / 23, Expert+ 24 / 35. A block is seen for 1.3 s before it arrives on Hard, 0.9 s on Expert, 0.7 s on Expert+. Hard reads like Expert at 72% speed (p10 59, p90 88).
 - Known points for the owner on Dance Dance, first 25 s, reading peak / left arm: Hard 13.8 / 3.3 fine; Expert at 80% 15.7 / 3.7 fine; the first Hard+ 18.0 / 5.0 too fast, fine at 80% (15.5 / 3.7). So the line for this player is Expert at 80%.
-- The limit is LOCAL and per hand: at each moment a step may ask what the slowed Expert asks right there. One limit for the whole song let the opening stay at full Expert, because the song has harder parts later.
-- Every 12 seconds together must ask the same as the slowed Expert does there (within 15%), so no part is too hard or empty. The left hand aims 5 points of speed lower.
-- Hard+ aims at Expert at 76 to 80%, then even steps to 96% for Expert-. Blocks move at the slowed Expert's speed (never slower than Hard's) over the same distance, so there is also as much time to see them.
+- How the five steps use this: next section.
 - The weights are judgement, fitted to one player's reports on one song. Change them from new reports, not from taste.
+
+## The five steps: the average Expert, slowed (`Baseline.cs`, `Refit.cs`, `ref\expert-speeds.json`)
+Owner, 2026-12-24: Hard+ = Expert at 60%, Hard++ 65%, Hard+++ 70%, Expert-- 75%, Expert- 80%, at full song speed.
+- Baseline: 126 official Expert levels measured at each speed in real seconds: swings, time per hand, hand travel, reading, arm work per hand, block speed, time a block is seen. Compare with levels in the song's own tempo range (listed BPM: under 110, 110-129, 130-149, 150-169, 170-199, 200+), not with all of them.
+- Tempo matters: 200+ BPM asks 5.3 swings a second and nearly twice the arm work of songs under 130 (4.0). Do NOT fold tempo into one octave: the link disappears. Only songs listed under 85 BPM with each hand on half beats are really double (Baseline.Tempo).
+- Genre (`ref\genres.json`, set by hand): at equal tempo rock has about 50% more two-handed moments than electronic (p .01), used as the limit for those. Difficulty itself does not differ clearly. Pop looks lighter on the arms (p .02, 14 songs, 16 measures tried: not proven, not used). No acoustic songs exist to learn from.
+- Rework, not thinning: per bar the moments that carry the song most are chosen, runs stay together, the first block of every bar is on a moment Expert plays, later ones may come up to a beat later on a half, third or quarter beat. Bars with the same rhythm get the same answer. A block that does not fit is dropped, never squeezed in.
+- Physical floor: no hand gets less time than 95% of the shortest usual gap in the baseline (5th percentile), bar joins included. Wrist moves are judged with the time cut to the step's percentage.
+- Each 12 s keeps its share of the song's own ups and downs; the total work matches the baseline within 7%.
+- A light song cannot reach the average (Beat Saber's Expert asks about what the average Expert asks at 70%): its steps are 80, 85, 90, 95 and 100% of the most it can give at that hand speed.
+- On average Hard asks about as much as Expert at 72 to 75%, so Hard+ and Hard++ are usually EASIER than Hard. On a song with a heavy Hard (Dance Dance) all five are.
 
 ## Hand and wrist: every block follows from where the last cut ended (`Wrist.cs`, `ref\wrist.json`)
 This comes before density, style and everything else: a level that breaks it cannot be played, however good its numbers are.
