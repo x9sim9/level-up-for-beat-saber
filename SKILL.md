@@ -31,17 +31,18 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 ## What it does (details and numbers: `ref\conventions.md`)
 - Stage: a stage whose life bar and scenery sit closer than 6 m (`ref\stages.json`, e.g. Kaleidoscope and BTS 3.7 m) is changed to BigMirror (7.8 m, like most official stages). Newer stages with group lights cannot be swapped; the report says so.
 - Existing difficulties: remade in the official style from the difficulty above (Expert+ from the one below), favouring the moments the mapper chose. The mapper's own blocks are kept exactly, with the official distance and speed, in the last tab, named "Community (original)" as "Community Hard" and so on. The game allows five difficulties in a tab, so they cannot be a sixth button after Expert+.
-- Hard+: halfway between this level's own Hard and Expert (speed 12, blocks a second in the middle, moves from both). Not an official step, so there is nothing official to validate it against.
+- Hard+ on community levels is still the first version (halfway in blocks a second). The owner found that the wrong measure (2026-12-23); it is to be replaced by the five steps below once those feel right.
 - Block colours: a mapper's near-white or very bright colours are deepened to the official range, same hue (`Paint.cs`). Levels only set a colour; block model and textures always come from the game.
 - Missing difficulties: easier ones keep the strongest beats and get new, simpler patterns; harder ones add blocks where the music has a hit.
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
-## Hard+ on official levels
-Official files are never edited. Our own mod (`tools\officialhardplus`) adds a tab while the game runs, from map files in `<game>\UserData\OfficialHardPlus` (`index.json` + one `.dat` per level).
-- Make: `dotnet tools\levelkit\bin\levelkit.dll official-plus -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>`. It prints Hard, Hard+ and Expert side by side and FAILs one that is not 30 to 70% of the way.
+## Steps between Hard and Expert (official levels, trial)
+Five steps: Hard+, Hard++, Hard+++, Expert--, Expert-. Rule and reasons: `ref\conventions.md`, "Demand".
+Official files are never edited. Our own mod (`tools\officialhardplus`) adds a tab while the game runs, from `<game>\UserData\OfficialHardPlus` (`index.json` + five `.dat` per level).
+- Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
+- Make: `... official-steps -levels popstars,beatsaber,dancedance -out <folder>`. One line per step; a FAIL is never installed.
 - Build: `tools\officialhardplus\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> -Data <folder>`. Rebuild and test after a game update.
-- Speed and distance are the middle of that level's own Hard and Expert. Lights are Expert's. The tab uses the game's Legacy tab type, button Hard; SongCore's own names only work on custom levels.
-- Hard+ has no leaderboard id, so no score is sent. Keep that patch first in `PatchAll`.
+- The tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
 - Remove: delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`.
 
 ## Limits - say these, do not hide them

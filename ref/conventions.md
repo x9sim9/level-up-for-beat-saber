@@ -38,3 +38,11 @@ Read from the game's own scenes, all in `stages.json`. 7.8 m on most stages; 6.5
 | Hard to Expert | 97% | 95% | 80% |
 
 The style was learned from all 126 songs, these 25 included, so the figures are somewhat flattering. This measures style, not fun.
+
+## Demand: what a level asks, moment by moment (`Demand.cs`)
+- Burst (2 s): each swing costs more the sooner it follows the hand's last one, the further the hand travels, and the more awkward it is (turn, crossover, sideways, both hands doing different things). Stamina (40 s): arm work.
+- Playing slower stretches the gaps, so the same code gives the demand of Expert at any speed.
+- Check on 125 official levels: the next difficulty up asks more in 99 to 100% of cases. Hard asks as much as Expert at 67% speed (p10 55%, p90 79%).
+- A step's ceiling is the burst peak and the highest stamina of Expert at a speed between that level's Hard equivalent and 100%, in six equal parts. Blocks go only where full-speed Expert is over the ceiling; what stays is Expert's own block in its own place. Swings must still alternate. Moments Hard also uses go last. Unneeded cuts are put back.
+- Block speed and distance move evenly from Hard's to Expert's.
+- The weights are judgement, checked only by the ranking above. The owner's feel decides; change them from that.

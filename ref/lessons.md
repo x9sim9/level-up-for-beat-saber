@@ -1,6 +1,7 @@
 # Lessons
 - "Bland blocks" (owner, 2026-12-23) = colours too close to white, not other textures. The cure had saturation 0.34 and full brightness; Lady Gaga 0.49 and 0.85.
 - The owner finds the step from Hard to Expert too big and practises Expert at 60 to 80% speed. Hard+ is on trial for that on 56917, 1e05, 2aa, 52b1b, 55996, 55fa6.
+- Halfway in blocks a second was the wrong measure for Hard+ (owner, 2026-12-23). The owner likes how Expert plays, but fails where complexity jumps or tires where it stays fast. So keep Expert and ease only those moments; never rewrite its patterns. Several steps, because one cannot fit every level. Name them in the game: a button that says "Hard" confuses.
 - The owner wants one song per level, with tabs, not a copy beside the original.
 - Changing the stage was the quick way to fix a near life bar: positions are built into the game's stage, a level file cannot move them. Keeping the mapper's stage would need a mod of our own that moves the scenery.
 - "Too close" had TWO causes (owner, 2026-12-23): where blocks appear, and the STAGE. Kaleidoscope and BTS have the life bar at 3.7 m, the usual official one is 7.8 m. The level the owner called right used BigMirror. When something looks near, compare the life bar first.
