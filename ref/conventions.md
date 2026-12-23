@@ -65,6 +65,17 @@ Owner, 2026-12-24: Hard+ = Expert at 60%, Hard++ 65%, Hard+++ 70%, Expert-- 75%,
 - A light song cannot reach the average (Beat Saber's Expert asks about what the average Expert asks at 70%): its steps are 80, 85, 90, 95 and 100% of the most it can give at that hand speed.
 - On average Hard asks about as much as Expert at 72 to 75%, so Hard+ and Hard++ are usually EASIER than Hard. On a song with a heavy Hard (Dance Dance) all five are.
 
+## Lanes: blocks behind each other (`Lanes.cs`, `ref\lanes.json`)
+The front block covers the arrow of the one behind it, so the player must be able to guess it. All 629 official difficulties, Easy to Expert+:
+- Same colour within 0.3 s in one lane: the next arrow is opposite or nearly opposite (up then down, left then right) in 85 to 98% up to Expert (dots make up most of the rest; Expert from 0.25 s: 85%), 67 to 96% on Expert+. Sideways or repeated arrows are practically never used under 0.25 s below Expert+. The freedom to turn comes only with time: from about 0.4 s.
+- Other colour within 0.3 s in the same lane is avoided. By chance it would be 25% of the time; official levels do it 0 to 2% on Hard, 1 to 5% on Expert, 9 to 13% on Expert+. Per 1000 blocks (median): 0 on Easy, Normal and Hard, 11 on Expert, 64 on Expert+.
+- Where it does happen on Easy to Hard from 0.2 s, the arrow behind is mostly opposite too. On Expert under 0.2 s the two blocks are mostly in different rows, so both arrows can be seen.
+- Placement pays for each of these (`Lanes.Cost`). The five steps use full strength (owner could not play mixed runs): none are left. Levels in general use a tenth of it, which gives the official rate (14 per 1000 against 16).
+
+## Patterns many levels share (`Patterns.cs`, `ref\patterns.json`)
+- Three moments in a row, both hands, place, direction and rough timing. About half of all such windows in an official Hard or Expert level also occur in three or more other official levels. The most shared: hands alternating in the two middle lanes, bottom row, each going down then up.
+- Preferring them is a light nudge only (0.2, steps only). At 1 or more the levels became bland, moved away from their source and lost much of their work; in general level making it cost 6 points of style match, so it is off there.
+
 ## Hand and wrist: every block follows from where the last cut ended (`Wrist.cs`, `ref\wrist.json`)
 This comes before density, style and everything else: a level that breaks it cannot be played, however good its numbers are.
 - A cut ends PAST the block. Swipe up and the saber is high, so the next block of that colour must be cut downwards, starting high. Swings alternate: forehand (down is its easy direction), backhand (up).

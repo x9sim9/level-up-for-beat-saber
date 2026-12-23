@@ -15,3 +15,4 @@
 - A check that reads zero of something that must exist (0 left-hand blocks) is a broken check, not a pass: v4 files keep colour and direction in `colorNotesData`.
 - A usual value is not a minimum: using the median gap as the shortest allowed one gave levels with 51 to 93% of the intended work (2026-12-24). Minimums come from the 5th percentile.
 - One average over all songs hid a strong tempo effect until the owner asked. Split by tempo first, then test genre with tempo taken out.
+- Lanes (owner, 2026-12-24): hands were checked one at a time, so nothing noticed red and blue blocks packed behind each other. Steps had 34 to 76 per 1000 blocks on Dance Dance, official Expert has about 11. Wrist, reading, lanes: each time the official levels already followed a rule that had not been measured. Before making something new, ask what else they do that is not measured yet.

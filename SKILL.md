@@ -33,6 +33,11 @@ A block must follow from where the last cut of its colour left the hand: swipe u
 - See it: `dotnet tools\levelkit\bin\levelkit.dll wrist-scan <folder of levels> -style ref\official-style.json` (awkward cuts per 100 blocks), `flow -levels popstars -wrist ref\wrist.json` (each awkward move in the steps, with time and hand).
 - The report's `awkward` column must be near 0 for made difficulties.
 
+## Second rule: a lane must be readable
+Read "Lanes" in `ref\conventions.md`. Tightly packed blocks in one lane: one colour, opposite arrows. Never put the other colour close behind (under 0.3 s) except as rarely as official levels do.
+- See it: `... lanes` (all official levels), `... lanes <folder with index.json> -levels dancedance` (steps against the song's own difficulties).
+- After any change to placement run `... validate -style ref\official-style.json -part 5` (and 0, 1, 3): style match must stay at 95% or more. A rule that is right for one song can make all others bland.
+
 ## What it does (details and numbers: `ref\conventions.md`)
 - Stage: a stage whose life bar and scenery sit closer than 6 m (`ref\stages.json`, e.g. Kaleidoscope and BTS 3.7 m) is changed to BigMirror (7.8 m, like most official stages). Newer stages with group lights cannot be swapped; the report says so.
 - Existing difficulties: remade in the official style from the difficulty above (Expert+ from the one below), favouring the moments the mapper chose. The mapper's own blocks are kept exactly, with the official distance and speed, in the last tab, named "Community (original)" as "Community Hard" and so on. The game allows five difficulties in a tab, so they cannot be a sixth button after Expert+.

@@ -27,7 +27,7 @@ public static class Make {
       if (u[0] != u[1]) { int k = u[0] ? 0 : 1; run = k == lastHand ? run + 1 : 1; lastHand = k; } else run = 0; for (int k = 0; k < 2; k++) if (u[k]) { last[k] = h.T; cnt[k]++; } outp.Add(new Hit { B = h.B, T = h.T, Src = new[] { h.Src[0] ?? h.Src[1], h.Src[1] ?? h.Src[0] }, Use = u, Rest = up ? h.Rest : new List<Note>[] { new(), new() } }); }
     foreach (var h in outp) for (int k = 0; k < 2; k++) if (h.Src[k] != null && h.Src[k].Hand != k) { var c = h.Src[k].Copy(); c.Hand = k; c.X = 3 - c.X; c.Dir = Geo.MirrorDir(c.Dir); h.Src[k] = c; }
     var m = new Map { Level = src.Level, Set = src.Set, Diff = diff, Bpm = src.Bpm, Raw = src.Raw, Format = src.Format, LightFile = src.LightFile, SongSeconds = au.Seconds, GroupLights = src.GroupLights, Lights = src.Lights, Boosts = src.Boosts };
-    m.Notes = new Place(st).Run(outp, diff, up ? 4 : 1.6); Speed(m, st); 
+    m.Notes = new Place(st) { Known = 0, Mixed = .1 }.Run(outp, diff, up ? 4 : 1.6); Speed(m, st); 
     double wm = M(st, diff, "wallsPerMin", .75) * len / 60, lastW = -9; foreach (var w in src.Walls.Where(w => w.W == 1 && w.X is 0 or 3 && w.W == 1 && w.Len > 0 && w.Len < 16 && w.B >= 0).OrderBy(w => w.B)) { if (m.Walls.Count >= wm || w.T - lastW < 2) continue; double e = tempo.Sec(w.B + w.Len); if (m.Notes.Any(n => n.T > w.T - .25 && n.T < e + .25 && n.X == w.X)) continue; m.Walls.Add(w); lastW = e; }
     if (diff >= 2) { double bm = M(st, diff, "bombsPerMin", .75) * len / 60; foreach (var b in src.Bombs) { if (m.Bombs.Count >= bm) break; if (!m.Notes.Any(n => Math.Abs(n.T - b.T) < .35 && Math.Abs(n.X - b.X) <= 1)) m.Bombs.Add(b); } }
     return m; }

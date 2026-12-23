@@ -1,0 +1,21 @@
+namespace LevelKit;
+// Short two-handed patterns (three moments in a row: where each hand is, how it cuts, how much time between) that several official levels share.
+// These have been played by many people, so they flow. Both mirror images count as one pattern.
+public static class Patterns {
+  public class Set_ { public string source { get; set; } = ""; public Dictionary<string, int> levels { get; set; } = new(); public Dictionary<string, Band> known { get; set; } = new(); }
+  static Set_ set; static readonly Dictionary<string, Set_> loaded = new(); public static void Use(string f) { lock (loaded) { if (!loaded.TryGetValue(f, out var s)) loaded[f] = s = System.Text.Json.JsonSerializer.Deserialize<Set_>(File.ReadAllText(f)); set = s; } }
+  public static bool Ready => set != null;
+  static int G(double gap) => gap < .22 ? 0 : gap < .42 ? 1 : gap < .8 ? 2 : 3;
+  // l and r are Geo.State values (each hand seen as the right hand), or -1. Swapping them is the mirror image.
+  public static string Key(int l0, int r0, double g1, int l1, int r1, double g2, int l2, int r2) { string A(int a, int b, int c, int d, int e, int f) => $"{a},{b};{G(g1)};{c},{d};{G(g2)};{e},{f}"; var x = A(l0, r0, l1, r1, l2, r2); var y = A(r0, l0, r1, l1, r2, l2); return string.CompareOrdinal(x, y) < 0 ? x : y; }
+  public static int Levels(string key) => set.levels.GetValueOrDefault(key);
+  // How much a pattern is worth in placement: nothing when no two official levels share it.
+  public static double Worth(string key) { int n = Levels(key); return n < 2 ? 0 : Math.Min(4, 1.2 + Math.Log(n)); }
+  static IEnumerable<string> Of(List<Note> notes, double hurry = 1) { var h = Place.Hits(notes); int S(Note n) => n == null ? -1 : Geo.State(n); for (int i = 2; i < h.Count; i++) { double a = (h[i - 1].T - h[i - 2].T) * hurry, b = (h[i].T - h[i - 1].T) * hurry; if (a > 1.2 || b > 1.2) continue; yield return Key(S(h[i - 2].Src[0]), S(h[i - 2].Src[1]), a, S(h[i - 1].Src[0]), S(h[i - 1].Src[1]), b, S(h[i].Src[0]), S(h[i].Src[1])); } }
+  // Share of three-moment windows that at least three official levels use (not counting the level itself when it is official).
+  public static double Known(List<Note> notes, double hurry = 1, bool official = false) { var k = Of(notes, hurry).ToList(); return 100.0 * k.Count(x => Levels(x) >= (official ? 4 : 3)) / Math.Max(1, k.Count); }
+  public static int Learn(string game, string file) { var maps = Read.Official(game).Where(m => m.Diff >= 1 && m.Notes.Count > 20).ToList(); var c = new Dictionary<string, HashSet<string>>(); foreach (var (id, k) in maps.AsParallel().WithDegreeOfParallelism(5).SelectMany(m => Of(m.Notes).Distinct().Select(k => (m.Level, k)))) { if (!c.TryGetValue(k, out var s)) c[k] = s = new(); s.Add(id); }
+    var o = new Set_ { source = "Beat Saber " + File.ReadAllText(Path.Combine(game, "BeatSaberVersion.txt")).Trim(), levels = c.Where(x => x.Value.Count >= 2).ToDictionary(x => x.Key, x => x.Value.Count) }; set = o; for (int d = 1; d < 5; d++) { var v = maps.Where(m => m.Diff == d).Select(m => Known(m.Notes, 1, true)).ToList(); double P(double p) => Math.Round(Measure.Pct(v, p), 1); o.known[Geo.DiffNames[d]] = new Band { p5 = P(.05), p25 = P(.25), p50 = P(.5), p75 = P(.75), p95 = P(.95) }; Console.WriteLine($"{Geo.Label(d),-8} windows shared with 3 or more other official levels: median {P(.5)}%, middle half {P(.25)}-{P(.75)}%, lowest 5% {P(.05)}%"); }
+    Console.WriteLine($"{c.Count} different patterns, {o.levels.Count} in 2 or more levels, {o.levels.Count(x => x.Value >= 10)} in 10 or more"); string D(int s) { if (s < 0) return "-"; int x = s / 9 % 4, y = s / 36; return $"{x},{y} {new[] { "up", "down", "left", "right", "up-left", "up-right", "down-left", "down-right", "dot" }[s % 9]}"; } Console.WriteLine("most shared (lane,row direction; left hand mirrored):"); foreach (var x in o.levels.OrderByDescending(x => x.Value).Take(12)) { var p = x.Key.Split(';'); string M(string q) { var z = q.Split(',').Select(int.Parse).ToArray(); return $"[L {D(z[0])} | R {D(z[1])}]"; } Console.WriteLine($"  {x.Value,3} levels: {M(p[0])} {M(p[2])} {M(p[4])}"); }
+    File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(o)); return 0; }
+}
