@@ -1,0 +1,29 @@
+# Runs in a throwaway game folder. Checks the promises SKILL.md makes, on small made-up levels.
+$ErrorActionPreference='Stop'; $fail=0; function T($n,$ok){ if($ok){"PASS $n"}else{"FAIL $n";$script:fail++} }
+$root=Split-Path (Split-Path $PSCommandPath); $tool="$root\tools\Optimise-Level.ps1"; $w=Join-Path $env:TEMP "bslevel-test-$PID"; $cl="$w\Beat Saber_Data\CustomLevels"
+$real='C:\Program Files (x86)\Steam\steamapps\common\Beat Saber\Beat Saber_Data\CustomLevels'; $egg=Get-ChildItem -LiteralPath $real -Recurse -File|Where-Object{$_.Extension -eq ".egg" -and $_.Length -gt 1MB}|Sort-Object Length|Select-Object -First 1
+function New-Level($name,$notes,$mode='Standard'){ $d="$cl\$name"; New-Item -ItemType Directory -Force $d|Out-Null; Copy-Item -LiteralPath $egg.FullName "$d\song.egg"
+  [IO.File]::WriteAllText("$d\Info.dat",(@{_version='2.0.0';_songName=$name;_songSubName='';_songAuthorName='t';_levelAuthorName='t';_beatsPerMinute=120;_songTimeOffset=0;_shuffle=0;_shufflePeriod=0.5;_previewStartTime=1;_previewDuration=5;_songFilename='song.egg';_coverImageFilename='c.jpg';_environmentName='DefaultEnvironment';_difficultyBeatmapSets=@(@{_beatmapCharacteristicName=$mode;_difficultyBeatmaps=@(@{_difficulty='Expert';_difficultyRank=7;_beatmapFilename='Expert.dat';_noteJumpMovementSpeed=12;_noteJumpStartBeatOffset=-1})})}|ConvertTo-Json -Depth 9))
+  [IO.File]::WriteAllText("$d\Expert.dat",(@{_version='2.0.0';_notes=$notes;_obstacles=@();_events=@()}|ConvertTo-Json -Depth 5 -Compress)) }
+function N($b,$x,$h,$dir,$y=0){@{_time=$b;_lineIndex=$x;_lineLayer=$y;_type=$h;_cutDirection=$dir}}
+try{
+  $beat=0,.5,1,2,2.5,3,4,4.5,5,6,7,7.5; function At($i){4+8*[math]::Floor($i/12)+$beat[$i%12]}
+  $good=0..279|ForEach-Object{ $h=$_%2; N (At $_) (1+$h) $h ([int]([math]::Floor($_/2)%2 -eq 0)) }
+  $bad=0..279|ForEach-Object{ $h=$_%2; N (At $_) (1+$h) $h 1 }
+  New-Level 'aaa1 (good)' $good; New-Level 'aaa2 (repeats)' $bad; New-Level 'aaa3 (onesaber)' $good 'OneSaber'; New-Level 'aaa4 (broken song)' $good; New-Level 'aaa5 (no room)' (0..279|ForEach-Object{ $h=$_%2; N (4+$_*0.5) (1+$h) $h ([int]([math]::Floor($_/2)%2 -eq 0)) }); [IO.File]::WriteAllText("$cl\aaa4 (broken song)\song.egg",'not a song')
+  $h0=(Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''
+  $o=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Install -Game $w -Out "$w\out"
+  T 'originals unchanged' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Directory|Where-Object Name -notlike '*(Polished)'|Get-ChildItem -File|Get-FileHash).Hash -join ''))
+  T 'level without a Standard mode is skipped' (($o -match 'SKIPPED aaa3') -and -not(Test-Path -LiteralPath "$cl\aaa3 (onesaber) (Polished)"))
+  T 'a broken song is skipped and the rest go on' (($o -match 'SKIPPED aaa4') -and -not(Test-Path -LiteralPath "$cl\aaa4 (broken song) (Polished)"))
+  T 'a copy that fails its checks is not installed' (($o -match 'NOT INSTALLED aaa5') -and -not(Test-Path -LiteralPath "$cl\aaa5 (no room) (Polished)"))
+  foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $p="$cl\$k (Polished)"; T "$k installed" (Test-Path -LiteralPath $p); if(-not(Test-Path -LiteralPath $p)){$o;continue}
+    $i=Get-Content -LiteralPath "$p\Info.dat" -Raw|ConvertFrom-Json; $m=$i._difficultyBeatmapSets[0]._difficultyBeatmaps; T "$k has five difficulties in order" (($m._difficulty -join ',') -eq 'Easy,Normal,Hard,Expert,ExpertPlus')
+    $all=foreach($x in $m){Get-Content -LiteralPath "$p\$($x._beatmapFilename)" -Raw|ConvertFrom-Json}; T "$k every file parses with blocks and lights" (@($all|Where-Object{$_._notes.Count -gt 50 -and $_._events.Count -gt 100}).Count -eq 5)
+    T "$k busier each step" (-not(1..4|Where-Object{$all[$_]._notes.Count -le $all[$_-1]._notes.Count})) }
+  $e=(Get-Content -LiteralPath "$cl\aaa1 (good) (Polished)\Expert.dat" -Raw|ConvertFrom-Json)._notes; $same=0; for($q=0;$q -lt $e.Count;$q++){if($e[$q]._time -eq $good[$q]._time -and $e[$q]._lineIndex -eq $good[$q]._lineIndex -and $e[$q]._cutDirection -eq $good[$q]._cutDirection){$same++}}
+  T 'good blocks are left alone' ($e.Count -eq $good.Count -and $same -eq $good.Count)
+  $r=(Get-Content -LiteralPath "$cl\aaa2 (repeats) (Polished)\Expert.dat" -Raw|ConvertFrom-Json)._notes; $rep=0; foreach($h in 0,1){$z=@($r|Where-Object _type -eq $h); for($q=1;$q -lt $z.Count;$q++){if($z[$q]._cutDirection -eq $z[$q-1]._cutDirection -and $z[$q]._time-$z[$q-1]._time -lt 1.99){$rep++}}}; T "repeated swings under a second apart are fixed (left: $rep of 278)" ($rep -eq 0)
+  $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Undo -Game $w -Out "$w\out"; T 'undo leaves only the originals' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''))
+} finally { if($w -like "*bslevel-test-$PID"){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }
+if($fail){"$fail FAILED";exit 1}else{'ALL PASS';exit 0}
