@@ -58,6 +58,13 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds a t
 - The tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
 - Remove: delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`.
 
+## Rollout to everything: ONLY when the owner asks for it
+Owner, 2026-12-24. They are still refining the skill; do not start, offer pieces of, or widen this unasked.
+- Every official level: the five steps, in our own tab (same method as the favourites, all levels in one `index.json`).
+- Every custom level: all regular difficulties (Easy to Expert+) plus the five steps in their own tab.
+- Must always be repeatable: every custom level is made from its packed original (`original.polish`), never from an earlier result, so a changed skill can be applied again. Before the rollout: check that each pack opens and matches; no pack, no change to that level.
+- Still to build first: the five steps for custom levels (`official-steps` reads official levels only; polished ones still carry the old single Hard+), and a decision for custom levels the skill skips (see Limits).
+
 ## Limits - say these, do not hide them
 - Only `Standard` mode. Levels that need special mods, whose song cannot be read, or that already have a Lawless tab are skipped.
 - Levels using group lighting (newer environments) keep their lights as they are.
