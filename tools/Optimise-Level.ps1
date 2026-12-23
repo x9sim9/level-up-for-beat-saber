@@ -10,7 +10,7 @@ $ErrorActionPreference='Stop'; $here=Split-Path $PSCommandPath; $kit="$here\leve
 $levels="$Game\Beat Saber_Data\CustomLevels"; if(-not(Test-Path -LiteralPath $levels)){throw "No CustomLevels folder in $Game"}; $env:BS_GAME=$Game
 $newest=(Get-ChildItem "$kit\*.cs","$kit\*.csproj"|Sort-Object LastWriteTime|Select-Object -Last 1).LastWriteTime
 if(-not(Test-Path $dll) -or (Get-Item $dll).LastWriteTime -lt $newest){ $b=dotnet build $kit -c Release -o "$kit\bin" -v q; if($LASTEXITCODE){$b;throw 'levelkit did not build'}; (Get-Item $dll).LastWriteTime=Get-Date }
-if($Restudy){ dotnet $dll study -out $style; if($LASTEXITCODE){throw 'study failed'}; if(-not($Level -or $All)){return} }
+if($Restudy){ dotnet $dll stages -out (Join-Path (Split-Path $style) "stages.json"); dotnet $dll study -out $style; if($LASTEXITCODE){throw 'study failed'}; if(-not($Level -or $All)){return} }
 if(-not $Level -and -not $All){throw 'Give -Level or -All'}
 $dirs=@(Get-ChildItem -LiteralPath $levels -Directory|Where-Object{$All -or $_.Name -eq $Level -or $_.Name -like "$([WildcardPattern]::Escape($Level)) *" -or ($Level.Length -gt 5 -and $_.Name -like "*$([WildcardPattern]::Escape($Level))*")})
 if($Undo){ foreach($d in $dirs|Where-Object{$_.Name -like '* (Polished)' -and (Test-Path -LiteralPath "$($_.FullName)\polish-report.txt")}){ Remove-Item -LiteralPath $d.FullName -Recurse -Force; "REMOVED $($d.Name)" }; return }

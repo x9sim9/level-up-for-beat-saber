@@ -26,7 +26,7 @@ public static class J {
   public static string S(JsonNode n, string k) => (n as JsonObject)?[k]?.ToString() ?? "";
   public static JsonArray A(JsonNode n, string k) => (n as JsonObject)?[k] as JsonArray ?? new JsonArray();
 }
-public static class Geo {
+public static class Geo { public static string Label(int d) => d == 4 ? "Expert+" : DiffNames[d];
   public static readonly string[] DiffNames = { "Easy", "Normal", "Hard", "Expert", "ExpertPlus" };
   static readonly double[] ang = { 90, 270, 180, 0, 135, 45, 225, 315 };
   public static double Ang(int d) => ang[d];

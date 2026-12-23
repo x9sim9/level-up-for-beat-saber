@@ -26,14 +26,15 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 5. What the owner says about feel goes into `ref\lessons.md`, with the rule or number that was changed for it.
 
 ## What it does (details and numbers: `ref\conventions.md`)
-- Existing difficulties: distance and block speed to the official range; repeated swing directions, hidden blocks and two blocks in one spot repaired. Nothing wrong = blocks untouched.
+- Stage: a stage whose life bar and scenery sit closer than 6 m (`ref\stages.json`, e.g. Kaleidoscope and BTS 3.7 m) is changed to BigMirror (7.8 m, like most official stages). Newer stages with group lights cannot be swapped; the report says so.
+- Existing difficulties: remade in the official style from the difficulty above (Expert+ from the one below), favouring the moments the mapper chose. The mapper's own blocks are kept exactly, with the official distance and speed, in a second tab named "Community (original)" as "Community Hard" and so on. The game allows five difficulties in a tab, so they cannot be a sixth button after Expert+.
 - Missing difficulties: easier ones keep the strongest beats and get new, simpler patterns; harder ones add blocks where the music has a hit.
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
 ## Limits - say these, do not hide them
-- Only `Standard` mode. Levels that need special mods, or whose song cannot be read, are skipped.
+- Only `Standard` mode. Levels that need special mods, whose song cannot be read, or that already have a Lawless tab are skipped.
 - Levels using group lighting (newer environments) keep their lights as they are.
-- Arcs and chains are kept in existing difficulties, not made for new ones.
+- Arcs and chains stay in the Community tab only; new and remade difficulties have none.
 - It matches measurable official habits. It does not hear the melody or lyrics like a human mapper.
 - Official levels are only measured on this PC. Never copy or share their content; the style file holds counts only.
 - Polished copies are for the owner's own use. Mappers own their levels: do not upload copies.

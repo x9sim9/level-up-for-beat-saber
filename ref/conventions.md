@@ -19,6 +19,9 @@ Source: 126 songs, 629 difficulties in Beat Saber 1.47.0. Full ranges: `official
 - First block about 2.3 s in; about 3 s of quiet at the end. About 14 walls a minute.
 - Lights: 12 to 14 changes a second in 5 groups, 85 to 94% of blocks have a light change with them, almost never dark.
 
+## Life bar distance by stage
+Read from the game's own scenes, all in `stages.json`. 7.8 m on most stages; 6.5 on Billie, FitBeat, Gaga, Green Day, Linkin Park, Origins, Rocket; 4.8 on EDM and Weave; 3.7 on Kaleidoscope and BTS.
+
 ## Validation (2026-12-23)
 25 official songs rebuilt from another difficulty with the audio switched off. "In range" = share of 22 measures inside the official 5 to 95% range.
 
