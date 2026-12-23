@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "OfficialHardPlus",
+  "name": "OfficialHardPlus",
+  "author": "Local build",
+  "version": "1.0.0",
+  "gameVersion": "1.47.0",
+  "description": "Adds a trial Hard+ tab to chosen official levels. Scores stay off the leaderboards.",
+  "dependsOn": { "BSIPA": "^4.3.8" }
+}

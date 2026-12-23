@@ -36,6 +36,14 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 - Missing difficulties: easier ones keep the strongest beats and get new, simpler patterns; harder ones add blocks where the music has a hit.
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
+## Hard+ on official levels
+Official files are never edited. Our own mod (`tools\officialhardplus`) adds a tab while the game runs, from map files in `<game>\UserData\OfficialHardPlus` (`index.json` + one `.dat` per level).
+- Make: `dotnet tools\levelkit\bin\levelkit.dll official-plus -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>`. It prints Hard, Hard+ and Expert side by side and FAILs one that is not 30 to 70% of the way.
+- Build: `tools\officialhardplus\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> -Data <folder>`. Rebuild and test after a game update.
+- Speed and distance are the middle of that level's own Hard and Expert. Lights are Expert's. The tab uses the game's Legacy tab type, button Hard; SongCore's own names only work on custom levels.
+- Hard+ has no leaderboard id, so no score is sent. Keep that patch first in `PatchAll`.
+- Remove: delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`.
+
 ## Limits - say these, do not hide them
 - Only `Standard` mode. Levels that need special mods, whose song cannot be read, or that already have a Lawless tab are skipped.
 - Levels using group lighting (newer environments) keep their lights as they are.

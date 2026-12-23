@@ -5,7 +5,7 @@ namespace LevelKit;
 public class Note { public double B, T; public int X, Y, Hand, Dir, Angle; public Note Copy() => (Note)MemberwiseClone(); }
 public class Wall { public double B, T, Len; public int X, Y, W, H; }
 public class Light { public double B, T; public int Type, Value; public double F; }
-public class Map {
+public class Map { public string Tabs; public Tempo Tempo;
   public string Level = "", Set = "Standard"; public int Diff; public double Bpm, Njs, Offset, SongSeconds;
   public List<Note> Notes = new(), Bombs = new(); public List<Wall> Walls = new(); public List<Light> Lights = new();
   public int Arcs, Chains, GroupLights, Boosts; public string Format = ""; public bool HasMods;

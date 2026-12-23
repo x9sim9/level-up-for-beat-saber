@@ -47,20 +47,20 @@ public static class Read {
     return (info, t0, maps);
   }
   // Official levels, straight from the installed game. Only statistics are ever saved, never the levels.
-  public static List<Map> Official(string game) {
-    var meta = new Dictionary<string, List<(int d, double bpm, double njs, double off, double len, int notes)>>();
+  public static List<Map> Official(string game, HashSet<string> only = null) {
+    var ids = new Dictionary<string, string>(); var meta = new Dictionary<string, List<(int d, double bpm, double njs, double off, double len, int notes)>>();
     foreach (var p in Directory.GetFiles(Path.Combine(game, "Beat Saber_Data/StreamingAssets/aa/StandaloneWindows64"), "*_pack_assets_all_*.bundle")) Bundle(p, (m, a, i) => {
       if (i.TypeId != 114) return; var f = m.GetBaseField(a, i); var s = f["_previewDifficultyBeatmapSets"]; if (s.IsDummy) return; var l = new List<(int, double, double, double, double, int)>();
       foreach (var x in s["Array"].Children) foreach (var d in x["_previewDifficultyBeatmaps"]["Array"].Children) l.Add((d["_difficulty"].AsInt, f["_beatsPerMinute"].AsFloat, d["_noteJumpMovementSpeed"].AsFloat, d["_noteJumpStartBeatOffset"].AsFloat, f["_songDuration"].AsFloat, d["_notesCount"].AsInt));
-      lock (meta) meta[f["_levelID"].AsString.ToLowerInvariant()] = l; });
-    var files = Directory.GetFiles(Path.Combine(game, "Beat Saber_Data/StreamingAssets/BeatmapLevelsData")).Concat(Directory.Exists(Path.Combine(game, "DLC/Levels")) ? Directory.GetFiles(Path.Combine(game, "DLC/Levels"), "*", SearchOption.AllDirectories) : Array.Empty<string>()).Where(f => Path.GetExtension(f) == "").ToList();
+      lock (meta) { meta[f["_levelID"].AsString.ToLowerInvariant()] = l; ids[f["_levelID"].AsString.ToLowerInvariant()] = f["_levelID"].AsString; } });
+    var files = Directory.GetFiles(Path.Combine(game, "Beat Saber_Data/StreamingAssets/BeatmapLevelsData")).Concat(Directory.Exists(Path.Combine(game, "DLC/Levels")) ? Directory.GetFiles(Path.Combine(game, "DLC/Levels"), "*", SearchOption.AllDirectories) : Array.Empty<string>()).Where(f => Path.GetExtension(f) == "" && (only == null || only.Contains(Path.GetFileName(f).ToLowerInvariant()))).ToList();
     var all = new List<Map>();
     Parallel.ForEach(files, new ParallelOptions { MaxDegreeOfParallelism = 6 }, p => { try {
       var txt = new Dictionary<long, string>(); var links = new List<(string set, int d, long map, long light)>(); long audio = 0;
       Bundle(p, (m, a, i) => { var f = m.GetBaseField(a, i); if (i.TypeId == 49) txt[i.PathId] = Text(f["m_Script"].AsByteArray); else if (i.TypeId == 114) { audio = f["_audioDataAsset"]["m_PathID"].AsLong; foreach (var s in f["_difficultyBeatmapSets"]["Array"].Children) foreach (var d in s["_difficultyBeatmaps"]["Array"].Children) links.Add((s["_beatmapCharacteristicSerializedName"].AsString, d["_difficulty"].AsInt, d["_beatmapAsset"]["m_PathID"].AsLong, d["_lightshowAsset"]["m_PathID"].AsLong)); } });
       var id = Path.GetFileName(p).ToLowerInvariant(); meta.TryGetValue(id, out var md);
       foreach (var l in links.Where(l => l.set == "Standard" && txt.ContainsKey(l.map))) { var o = (JsonObject)JsonNode.Parse(txt[l.map]); int count = J.A(o, "colorNotes").Count; var q = md?.Where(x => x.d == l.d).OrderBy(x => Math.Abs(x.notes - count)).FirstOrDefault() ?? default; double bpm = q.bpm > 0 ? q.bpm : 120;
-        var m = new Map { Level = id, Diff = l.d, Bpm = bpm, Njs = q.njs > 0 ? q.njs : new[] { 10d, 10, 10, 12, 16 }[l.d], Offset = q.off, SongSeconds = q.len }; Fill(m, o, txt.TryGetValue(l.light, out var lt) ? (JsonObject)JsonNode.Parse(lt) : null, new Tempo((JsonObject)JsonNode.Parse(txt[audio]), bpm)); m.Raw = null; lock (all) all.Add(m); }
+        var m = new Map { Level = id, Diff = l.d, Bpm = bpm, Njs = q.njs > 0 ? q.njs : new[] { 10d, 10, 10, 12, 16 }[l.d], Offset = q.off, SongSeconds = q.len }; Fill(m, o, txt.TryGetValue(l.light, out var lt) ? (JsonObject)JsonNode.Parse(lt) : null, new Tempo((JsonObject)JsonNode.Parse(txt[audio]), bpm)); if (only == null) m.Raw = null; else { m.Level = ids[id]; m.Tabs = string.Join(",", links.Select(x => x.set + "/" + x.d)); m.Tempo = new Tempo((JsonObject)JsonNode.Parse(txt[audio]), bpm); } lock (all) all.Add(m); }
     } catch (Exception e) { Console.Error.WriteLine("SKIPPED " + Path.GetFileName(p) + ": " + e.Message); } });
     return all;
   }
