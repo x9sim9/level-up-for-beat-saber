@@ -9,7 +9,8 @@ Newest first. Each entry says what changed and why.
 - **Jumps of over 30% more blocks between steps are smoothed.** Why: on some songs a whole rhythm arrived in one step.
 - **Hard stays on the light side of official.** Why: tuning it by difficulty alone piled up simple blocks, and Hard ended up with more of them than Hard+.
 - **No hand has to turn round in under 0.11 s, checked block by block.** Why: Megalovania's Expert+ had three such spots, copied from the mapper's flicks, and the report only looked at a typical gap.
-- **A step that is only a little light beats one that breaks a playing limit.** Why: A Cookie From Space was refused for 3% too much stamina while a clean, lighter version had already been made.
+- **A step may be up to 15% lighter than its goal when that keeps it playable or closes a jump.** Why: A Cookie From Space broke the stamina limit at full work, and went from 1435 to 2226 blocks in one step; the even versions had been made but passed over.
+- **Attempts for a step run side by side and are never repeated.** Why: that song took 17 minutes, now under 5.
 - **One-saber levels get two-handed difficulties too.** Why: the owner wants all ten on every custom level.
 - **The two songs that ship in the custom folder only get the steps.** Why: they are official work already.
 - **Levels are built several at a time.** Why: one by one took far too long for a whole library.
