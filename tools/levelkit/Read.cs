@@ -29,17 +29,19 @@ public static class Read {
   public static JsonObject Json(string p) { var raw = File.ReadAllBytes(p); return (JsonObject)JsonNode.Parse(Text(raw)); }
   static string Text(byte[] raw) { if (raw.Length > 2 && raw[0] == 0x1f && raw[1] == 0x8b) { using var g = new GZipStream(new MemoryStream(raw), CompressionMode.Decompress); using var q = new StreamReader(g); return q.ReadToEnd(); } return Encoding.UTF8.GetString(raw).TrimStart('\uFEFF'); }
   public static string InfoFile(string dir) => Directory.GetFiles(dir).FirstOrDefault(f => Path.GetFileName(f).Equals("info.dat", StringComparison.OrdinalIgnoreCase));
+  // 0 means the game picks the usual speed of that difficulty.
+  static double Njs(double v, string d) => v > 0 ? v : d == "ExpertPlus" ? 16 : d == "Expert" ? 12 : 10;
   // A community level folder (any format version).
   public static (JsonObject info, Tempo tempo, List<Map> maps) Folder(string dir) {
     var info = Json(InfoFile(dir)); var maps = new List<Map>(); bool v4 = J.S(info, "version").StartsWith("4"); Tempo t0 = null;
     if (v4) {
       double bpm = J.D(info["audio"], "bpm"); var ad = Path.Combine(dir, J.S(info["audio"], "audioDataFilename")); t0 = File.Exists(ad) ? new Tempo(Json(ad), bpm) : new Tempo(bpm);
-      foreach (var b in J.A(info, "difficultyBeatmaps")) { var m = new Map { Level = J.S(info["song"], "title"), Set = J.S(b, "characteristic"), Diff = Array.IndexOf(Geo.DiffNames, J.S(b, "difficulty")), Bpm = bpm, Njs = J.D(b, "noteJumpMovementSpeed"), Offset = J.D(b, "noteJumpStartBeatOffset"), File = J.S(b, "beatmapDataFilename"), LightFile = J.S(b, "lightshowDataFilename") };
+      foreach (var b in J.A(info, "difficultyBeatmaps")) { var m = new Map { Level = J.S(info["song"], "title"), Set = J.S(b, "characteristic"), Diff = Array.IndexOf(Geo.DiffNames, J.S(b, "difficulty")), Bpm = bpm, Njs = Njs(J.D(b, "noteJumpMovementSpeed"), J.S(b, "difficulty")), Offset = J.D(b, "noteJumpStartBeatOffset"), File = J.S(b, "beatmapDataFilename"), LightFile = J.S(b, "lightshowDataFilename") };
         var lf = Path.Combine(dir, m.LightFile); Fill(m, Json(Path.Combine(dir, m.File)), m.LightFile != "" && File.Exists(lf) ? Json(lf) : null, t0); maps.Add(m); }
     } else {
       double bpm = J.D(info, "_beatsPerMinute");
       foreach (var s in J.A(info, "_difficultyBeatmapSets")) foreach (var b in J.A(s, "_difficultyBeatmaps")) {
-        var m = new Map { Level = J.S(info, "_songName"), Set = J.S(s, "_beatmapCharacteristicName"), Diff = Array.IndexOf(Geo.DiffNames, J.S(b, "_difficulty")), Bpm = bpm, Njs = J.D(b, "_noteJumpMovementSpeed"), Offset = J.D(b, "_noteJumpStartBeatOffset"), File = J.S(b, "_beatmapFilename") };
+        var m = new Map { Level = J.S(info, "_songName"), Set = J.S(s, "_beatmapCharacteristicName"), Diff = Array.IndexOf(Geo.DiffNames, J.S(b, "_difficulty")), Bpm = bpm, Njs = Njs(J.D(b, "_noteJumpMovementSpeed"), J.S(b, "_difficulty")), Offset = J.D(b, "_noteJumpStartBeatOffset"), File = J.S(b, "_beatmapFilename") };
         m.HasMods = J.A((b as JsonObject)?["_customData"], "_requirements").Count > 0; var o = Json(Path.Combine(dir, m.File)); var ch = new List<(double, double)>();
         foreach (var x in J.A(o, "bpmEvents")) ch.Add((J.D(x, "b"), J.D(x, "m"))); foreach (var x in J.A(o, "_events")) if (J.I(x, "_type") == 100) ch.Add((J.D(x, "_time"), J.D(x, "_floatValue")));
         var t = new Tempo(bpm, ch); t0 ??= t; Fill(m, o, null, t); maps.Add(m); }

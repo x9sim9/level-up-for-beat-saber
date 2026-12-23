@@ -1,0 +1,38 @@
+# Changelog
+Newest first. Each entry says what changed and why.
+
+## 2026-12-24 - Every level, all ten difficulties
+- **Custom levels are graded by what they ask, not by their label.** Why: labels are unreliable. A grader learned from every official difficulty, with tempo and genre, picks the right starting point. Tested on songs it had not seen: 75% exactly right, never more than one off.
+- **Custom levels get the five steps in their own tab**, replacing the single Hard+. Why: one halfway step was the wrong measure and could not fit every level.
+- **Every official song has the five steps** (125 songs), not only the favourites. Why: the owner played them, found them right and asked for the rollout.
+- **13 songs keep their own Legacy tab and get the steps in an extra tab.** Why: the mod had put our maps into that tab on Papercut, One Step Closer and Somewhere I Belong, hiding Beat Games' maps and using their block speeds.
+- **Jumps of over 30% more blocks between steps are smoothed.** Why: on some songs a whole rhythm arrived in one step.
+- **Hard stays on the light side of official.** Why: tuning it by difficulty alone piled up simple blocks, and Hard ended up with more of them than Hard+.
+- **No hand has to turn round in under 0.11 s, checked block by block.** Why: Megalovania's Expert+ had three such spots, copied from the mapper's flicks, and the report only looked at a typical gap.
+- **A step that is only a little light beats one that breaks a playing limit.** Why: A Cookie From Space was refused for 3% too much stamina while a clean, lighter version had already been made.
+- **One-saber levels get two-handed difficulties too.** Why: the owner wants all ten on every custom level.
+- **The two songs that ship in the custom folder only get the steps.** Why: they are official work already.
+- **Levels are built several at a time.** Why: one by one took far too long for a whole library.
+- **README, this changelog, and commits that say why.** Why: the owner plans to publish the skill, and others need to follow the decisions.
+
+## 2026-12-24 - Steps start at 70% for slower songs, H tab icon
+- Songs under 130 BPM use 70 to 90%, faster ones stay at 60 to 80%. Why: the owner found slower songs too easy at the lower speeds.
+- A hand's shortest gap adapts to the song. Why: a fixed one removed whole rhythms and gave jumps of 50% between steps.
+- The tab shows a two-saber player with an H. Why: the old icon did not say what the tab was.
+
+## 2026-12-24 - Readable lanes
+- The other colour no longer sits close behind in a lane, and arrows in tight stacks can be guessed. Why: the owner could not perform those parts, and official levels almost never do it.
+- Patterns shared by several official levels are preferred slightly. Why: they are proven; a stronger preference made levels bland.
+
+## 2026-12-24 - Steps follow the average Expert at 60 to 80% speed
+- Baselines by BPM range; bars start in sync and later blocks may shift. Why: the owner plays Expert at those speeds and wants the same demand at full music speed.
+
+## 2026-12-23 - Reading, hands and demand
+- Steps follow what the player must read and do, per hand and moment. Why: Hard+ was harder than Expert at 80%.
+- Every block follows from where the last cut left the hand. Why: some combinations could not be played.
+- Five steps instead of one. Why: one cannot fit every level.
+- A mod adds the tab to official levels while the game runs. Why: official files are never edited.
+
+## 2026-12-23 - First versions
+- One song per level with tabs, original packed inside; deeper block colours; near stages replaced; original difficulties remade. Why: the owner wanted no duplicates, found the colours bland, and saw the life bar too close.
+- Learns the official style and polishes community levels. Why: many lack difficulties, lights and polish.

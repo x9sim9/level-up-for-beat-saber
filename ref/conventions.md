@@ -94,3 +94,12 @@ This comes before density, style and everything else: a level that breaks it can
 - Awkward = same swing twice, or turn or reach outside what 98% of official cuts at that gap stay within, or a wrist change seen in under 0.15%. Official levels themselves: median 2 to 2.5 per 100 blocks on Hard to Expert+.
 - New patterns pay for each awkward move while blocks are placed (`Wrist.Cost`): 0.0 to 0.3 per 100 blocks, was 3 to 8. A made difficulty over 5% is not installed.
 - Taking a block OUT breaks the chain just as easily as a bad new one: two neighbours that never met now follow each other. Take out swings in pairs, then walk the whole hand again.
+
+## What difficulty is it really? (`Grade.cs`, `ref\difficulties.json`)
+Owner, 2026-12-24: do not trust the label of a custom level, compare it with the official ones.
+- Baseline of all five difficulties from 126 songs (629 difficulties), by BPM range: swings a second, gaps, reading, arm work, stamina.
+- The grade is one number: 0 Easy, 1 Normal, 2 Hard, 3 Expert, 4 Expert+. Tempo and genre are part of it.
+- Tested on songs it had not learned from: right difficulty 75%, never more than one off. Neighbours overlap in the official levels too: a light Expert really is a Hard for its tempo.
+- A song listed at half tempo uses the tempo of its Expert for all its difficulties.
+- Typical swings a second at 110-129 BPM: 1.3 / 2.0 / 3.1 / 4.0 / 4.7. At 200 and up: 1.8 / 2.6 / 3.9 / 5.3 / 6.2.
+- Polishing puts each original on its real difficulty first, makes the missing ones, and repeats a made one until its grade is near the official middle. Then the five steps come from the finished Hard and Expert.

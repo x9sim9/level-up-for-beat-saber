@@ -30,6 +30,7 @@ namespace OfficialHardPlus
             try
             {
                 State.Load(Path.Combine(IPA.Utilities.UnityGame.UserDataPath, "OfficialHardPlus"));
+                State.Register(TabIconPatch.Icon);
                 State.PatchAll(new Harmony("local.officialhardplus"));
                 State.Write("Ready: steps between Hard and Expert for " + string.Join(", ", State.Levels.Keys));
             }
@@ -45,6 +46,11 @@ namespace OfficialHardPlus
     public static class State
     {
         public const BeatmapCharacteristic Tab = BeatmapCharacteristic.Legacy;
+        // Some songs have a real Legacy tab (their first maps). Those keep it, and our steps get a tab type of their own, registered with SongCore.
+        public const string OwnName = "HardToExpertSteps";
+        public static BeatmapCharacteristic? Own;
+        static readonly HashSet<string> keepLegacy = new HashSet<string>();
+        public static BeatmapCharacteristic TabOf(string levelId) { return keepLegacy.Contains(levelId) ? Own.GetValueOrDefault((BeatmapCharacteristic)(-1)) : Tab; }
         public static Dictionary<string, Dictionary<BeatmapDifficulty, Entry>> Levels = new Dictionary<string, Dictionary<BeatmapDifficulty, Entry>>();
         // Set only while the game writes the difficulty names of one of our tabs.
         public static Dictionary<BeatmapDifficulty, Entry> Naming;
@@ -53,7 +59,7 @@ namespace OfficialHardPlus
 
         public static void Load(string folder)
         {
-            Levels.Clear();
+            Levels.Clear(); keepLegacy.Clear();
             foreach (var x in (JArray)JObject.Parse(System.IO.File.ReadAllText(Path.Combine(folder, "index.json")))["levels"])
             {
                 var all = new Dictionary<BeatmapDifficulty, Entry>();
@@ -62,8 +68,24 @@ namespace OfficialHardPlus
                     var f = Path.Combine(folder, (string)s["file"]);
                     if (System.IO.File.Exists(f)) all[(BeatmapDifficulty)(int)s["slot"]] = Read(s, f);
                 }
-                if (all.Count > 0) Levels[(string)x["levelId"]] = all;
+                if (all.Count > 0) { Levels[(string)x["levelId"]] = all; if ((bool?)x["hasLegacy"] == true) keepLegacy.Add((string)x["levelId"]); }
             }
+        }
+
+        // SongCore gives tab types it registers the numbers after the game's own six, in order. Without SongCore those songs simply get no extra tab.
+        public static void Register(Func<Sprite> icon)
+        {
+            Own = null; if (keepLegacy.Count == 0) return;
+            try
+            {
+                var c = Type.GetType("SongCore.Collections, SongCore"); if (c == null) throw new Exception("SongCore is not installed");
+                Sprite i = null; try { i = icon(); } catch (Exception e) { WriteError("Own tab without a picture: " + e.Message); }
+                var all = (System.Collections.IEnumerable)c.GetProperty("customCharacteristics").GetValue(null, null);
+                c.GetMethod("RegisterCustomCharacteristic").Invoke(null, new object[] { i, "Steps between Hard and Expert", "Two sabers, steps between Hard and Expert", OwnName, OwnName, false, false, 90 });
+                int n = 6; foreach (var x in all) { if (((BeatmapCharacteristicSO)x).serializedName == OwnName) { Own = (BeatmapCharacteristic)n; break; } n++; }
+                if (Own == null) throw new Exception("the tab type was not accepted");
+            }
+            catch (Exception e) { WriteError("No steps for songs with their own Legacy tab: " + e.Message); foreach (var id in keepLegacy) Levels.Remove(id); }
         }
 
         static Entry Read(JToken x, string f)
@@ -85,7 +107,7 @@ namespace OfficialHardPlus
 
         public static bool Ours(in BeatmapKey k)
         {
-            return k.characteristic == Tab && k.levelId != null && Levels.ContainsKey(k.levelId) && Levels[k.levelId].ContainsKey(k.difficulty);
+            return k.levelId != null && Levels.ContainsKey(k.levelId) && k.characteristic == TabOf(k.levelId) && Levels[k.levelId].ContainsKey(k.difficulty);
         }
 
         public static string FileOf(in BeatmapKey k)
@@ -95,7 +117,7 @@ namespace OfficialHardPlus
 
         public static Dictionary<BeatmapDifficulty, Entry> NamesFor(string levelId, BeatmapCharacteristic tab)
         {
-            Dictionary<BeatmapDifficulty, Entry> r; return tab == Tab && levelId != null && Levels.TryGetValue(levelId, out r) ? r : null;
+            Dictionary<BeatmapDifficulty, Entry> r; return levelId != null && tab == TabOf(levelId) && Levels.TryGetValue(levelId, out r) ? r : null;
         }
 
         public static BeatmapKey Expert(in BeatmapKey k)
@@ -108,11 +130,17 @@ namespace OfficialHardPlus
             Dictionary<BeatmapDifficulty, Entry> steps;
             if (level == null || level.levelID == null || !Levels.TryGetValue(level.levelID, out steps)) return;
             var x = level.GetDifficultyBeatmapData(GameplayType.BeatSaber, BeatmapCharacteristic.Standard, BeatmapDifficulty.Expert);
-            if (x == null || level.GetCharacteristics(GameplayType.BeatSaber).Contains(Tab)) return;
+            var tab = TabOf(level.levelID); if (x == null) return;
+            if (level.GetCharacteristics(GameplayType.BeatSaber).Contains(tab))
+            {
+                // Already there: ours from an earlier pass, or one the game made. Never put our maps into a tab of the game.
+                if (steps.All(s => { var o = level.GetDifficultyBeatmapData(GameplayType.BeatSaber, tab, s.Key); return o != null && o.notesCount == s.Value.Notes && o.noteJumpMovementSpeed == s.Value.Speed; })) return;
+                Levels.Remove(level.levelID); WriteError("No extra tab, the game has its own there: " + level.levelID); return;
+            }
             foreach (var s in steps)
             {
                 var e = s.Value;
-                level.AddBeatmapBasicData(GameplayType.BeatSaber, Tab, s.Key, new BeatmapBasicData(e.Speed, e.Offset, x.environmentName, x.beatmapColorScheme,
+                level.AddBeatmapBasicData(GameplayType.BeatSaber, tab, s.Key, new BeatmapBasicData(e.Speed, e.Offset, x.environmentName, x.beatmapColorScheme,
                 e.Notes, e.Notes, e.Walls, e.Bombs, x.mappers, x.lighters));
             }
             Write("Tab added: " + level.levelID + " (" + string.Join(", ", steps.Values.Select(s => s.Name)) + ")");
@@ -208,7 +236,7 @@ namespace OfficialHardPlus
         {
             var v = SongScreenPatch.View; if (ReferenceEquals(v, null)) return -1;
             var t = Tabs(v); if (ReferenceEquals(t, null) || !ReferenceEquals(Control(t), control)) return -1;
-            var l = Level(v); var s = Shown(t); return l == null || s == null || s.Count != count || State.NamesFor(l.levelID, State.Tab) == null ? -1 : s.IndexOf(State.Tab);
+            var l = Level(v); var s = Shown(t); return l == null || s == null || s.Count != count || State.NamesFor(l.levelID, State.TabOf(l.levelID)) == null ? -1 : s.IndexOf(State.TabOf(l.levelID));
         }
         public static void Prefix(IconSegmentedControl __instance, IconSegmentedControl.DataItem[] __0)
         {
@@ -220,7 +248,7 @@ namespace OfficialHardPlus
         {
             using (var s = typeof(TabIconPatch).Assembly.GetManifestResourceStream("OfficialHardPlus.tab-icon.png")) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
         }
-        static Sprite Icon()
+        public static Sprite Icon()
         {
             if (icon != null) return icon;
             var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };

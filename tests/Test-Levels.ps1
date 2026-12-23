@@ -13,10 +13,10 @@ try{
   New-Level 'aaa1 (good)' $good; New-Level 'aaa2 (repeats)' $bad 'Standard' 'KaleidoscopeEnvironment'; New-Level 'aaa3 (onesaber)' $good 'OneSaber'; New-Level 'aaa4 (broken song)' $good; New-Level 'aaa5 (no room)' (0..279|ForEach-Object{ $h=$_%2; N (4+$_*0.5) (1+$h) $h ([int]([math]::Floor($_/2)%2 -eq 0)) }); [IO.File]::WriteAllText("$cl\aaa4 (broken song)\song.egg",'not a song')
   $h0=(Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''
   $o=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Install -Game $w -Out "$w\out"
-  T 'one song each: polished originals are packed away, the rest stay' (((Get-ChildItem -LiteralPath $cl -Directory).Name -join '|') -eq 'aaa1 (good) (Polished)|aaa2 (repeats) (Polished)|aaa3 (onesaber)|aaa4 (broken song)|aaa5 (no room)')
-  $hp="$cl\aaa1 (good) (Polished)\HardPlusPolished.dat"; $i1=(Get-FileHash -LiteralPath $hp).Hash; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -Level aaa1 -Install -Game $w -Out "$w\out"
+  T 'one song each: polished originals are packed away, the rest stay' (((Get-ChildItem -LiteralPath $cl -Directory).Name -join '|') -eq 'aaa1 (good) (Polished)|aaa2 (repeats) (Polished)|aaa3 (onesaber) (Polished)|aaa4 (broken song)|aaa5 (no room)')
+  $hp="$cl\aaa1 (good) (Polished)\Step1Polished.dat"; $i1=(Get-FileHash -LiteralPath $hp).Hash; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -Level aaa1 -Install -Game $w -Out "$w\out"
   T 'polishing again starts from the packed original' ($i1 -eq (Get-FileHash -LiteralPath $hp).Hash -and @(Get-ChildItem -LiteralPath $cl -Directory).Count -eq 5)
-  T 'level without a Standard mode is skipped' (($o -match 'SKIPPED aaa3') -and -not(Test-Path -LiteralPath "$cl\aaa3 (onesaber) (Polished)"))
+  $s3=(Get-Content -LiteralPath "$cl\aaa3 (onesaber) (Polished)\Info.dat" -Raw|ConvertFrom-Json)._difficultyBeatmapSets; T 'a one-saber level gets five two-handed difficulties and keeps its own' ((@($s3|%{"$($_._beatmapCharacteristicName):$(@($_._difficultyBeatmaps).Count)"}|Sort-Object) -join ' ') -eq 'Legacy:5 OneSaber:1 Standard:5')
   T 'a broken song is skipped and the rest go on' (($o -match 'SKIPPED aaa4') -and -not(Test-Path -LiteralPath "$cl\aaa4 (broken song) (Polished)"))
   T 'a copy that fails its checks is not installed' (($o -match 'NOT INSTALLED aaa5') -and -not(Test-Path -LiteralPath "$cl\aaa5 (no room) (Polished)"))
   foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $p="$cl\$k (Polished)"; T "$k installed" (Test-Path -LiteralPath $p); if(-not(Test-Path -LiteralPath $p)){$o;continue}
@@ -26,9 +26,14 @@ try{
   $e=(Get-Content -LiteralPath "$cl\aaa1 (good) (Polished)\Expert.dat" -Raw|ConvertFrom-Json)._notes; $same=0; for($q=0;$q -lt $e.Count;$q++){if($e[$q]._time -eq $good[$q]._time -and $e[$q]._lineIndex -eq $good[$q]._lineIndex -and $e[$q]._cutDirection -eq $good[$q]._cutDirection){$same++}}
   T 'the original blocks are kept exactly' ($e.Count -eq $good.Count -and $same -eq $good.Count)
   $r=(Get-Content -LiteralPath "$cl\aaa2 (repeats) (Polished)\ExpertStandardPolished.dat" -Raw|ConvertFrom-Json)._notes; $rep=0; foreach($h in 0,1){$z=@($r|Where-Object _type -eq $h); for($q=1;$q -lt $z.Count;$q++){if($z[$q]._cutDirection -eq $z[$q-1]._cutDirection -and $z[$q]._time-$z[$q-1]._time -lt 1.99){$rep++}}}; T "repeated swings under a second apart are fixed (left: $rep of 278)" ($rep -eq 0)
-  foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $i=Get-Content -LiteralPath "$cl\$k (Polished)\Info.dat" -Raw|ConvertFrom-Json; $s=$i._difficultyBeatmapSets; $q=@($s|%{"$($_._beatmapCharacteristicName)/$($_._difficultyBeatmaps[-1]._customData._difficultyLabel)/$($_._difficultyBeatmaps[-1]._beatmapFilename)"}) -join '|'
-    T "$k tabs: Standard, Hard+, Community" ($q -eq 'Standard//ExpertPlusStandardPolished.dat|Legacy/Hard+/HardPlusPolished.dat|Lawless/Community Expert/Expert.dat')
+  foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $i=Get-Content -LiteralPath "$cl\$k (Polished)\Info.dat" -Raw|ConvertFrom-Json; $s=$i._difficultyBeatmapSets; $q=@($s|%{"$($_._beatmapCharacteristicName)/$($_._difficultyBeatmaps[-1]._customData._difficultyLabel)/$($_._difficultyBeatmaps[-1]._beatmapFilename)"}|Sort-Object) -join '|'
+    # the order in the file does not matter: the game sorts tabs by its own number
+    T "$k tabs: Standard, five steps, Community" ($q -eq 'Lawless/Community Expert/Expert.dat|Legacy/Expert-/Step5Polished.dat|Standard//ExpertPlusStandardPolished.dat')
     T "$k stage has a far life bar" ($i._environmentName -eq $(if($k -like 'aaa2*'){'BigMirrorEnvironment'}else{'DefaultEnvironment'})) }
+  # Megalovania (2026-12-24): three reversals 0.08 s apart on Expert+ passed every check, because the report only looked at a typical gap.
+  $cp="$w\turn"; Copy-Item -LiteralPath "$cl\aaa1 (good) (Polished)" $cp -Recurse; $dll="$root\tools\levelkit\bin\levelkit.dll"; $c0=@(dotnet $dll check $cp -style "$root\ref\official-style.json") -match 'turn round'
+  $f="$cp\ExpertPlusStandardPolished.dat"; $j=[IO.File]::ReadAllText($f)|ConvertFrom-Json; $x=@($j._notes|Where-Object _cutDirection -eq 1)[20]; $j._notes=@(@($j._notes)+[pscustomobject](N ($x._time+.15) $x._lineIndex $x._type 0)|Sort-Object _time); [IO.File]::WriteAllText($f,($j|ConvertTo-Json -Depth 9 -Compress)); $c1=@(dotnet $dll check $cp -style "$root\ref\official-style.json") -match 'FAIL.*turn round'
+  T 'one impossible turn of the hand is caught' ($c0.Count -eq 0 -and $c1.Count -eq 1)
   $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Undo -Game $w -Out "$w\out"; T 'undo brings back the exact originals' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''))
 } finally { if($w -like "*bslevel-test-$PID"){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }
 # Five steps between Hard and Expert on official levels: each harder than the last, all between Hard and Expert, hands still alternating.
@@ -40,4 +45,6 @@ $st=@(0,5,10|%{$pc[$_][0]}) -join ','; if($pc.Count -eq 15 -and $st -eq '60,70,6
 # Blocks behind each other in a lane (owner, 2026-12-24): no other colour close behind, no arrow the player could not guess.
 $lane=@($r -match 'close behind'); $bad=@($lane|?{$_ -notmatch 'lanes: 0 unguessable, other colour close behind [0-5]/1000'}); if($lane.Count -eq 15 -and -not $bad){'PASS lanes readable in all fifteen steps'}else{"FAIL lanes: $($lane.Count) lines, $($bad.Count) bad"; $script:fail++}
 if(Test-Path $so){Remove-Item -LiteralPath $so -Recurse -Force}
+# Every commit says why, not only what (owner, 2026-12-24).
+$rt=Split-Path $PSScriptRoot; $msg=(git -C $rt log -1 --format=%B) -join "`n"; if($msg -match '(?m)^Why: \S' -and (git -C $rt log -1 --name-only --format=) -contains 'CHANGELOG.md'){'PASS last commit says why and has a changelog entry'}else{'FAIL last commit: no "Why:" line or no CHANGELOG.md entry'; $script:fail++}
 if($fail){"$fail FAILED";exit 1}else{'ALL PASS';exit 0}
