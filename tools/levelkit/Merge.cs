@@ -1,0 +1,6 @@
+using System.Text.Json.Nodes;
+namespace LevelKit;
+// Puts newly made songs into an existing folder of steps: their old files go, everything else stays as it is.
+public static class Merge { public static int Run(string[] from, string into) { string ix = Path.Combine(into, "index.json"); var o = JsonNode.Parse(File.ReadAllText(ix)); var l = o["levels"].AsArray(); int n = 0; foreach (var f in from) foreach (var q in JsonNode.Parse(File.ReadAllText(Path.Combine(f, "index.json")))["levels"].AsArray()) { var id = q["levelId"].ToString(); foreach (var old in Directory.GetFiles(into, "*.dat").Where(p => System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(p), "^" + System.Text.RegularExpressions.Regex.Escape(id) + "-[NE]?[1-5]\\.dat$"))) File.Delete(old); foreach (var t in q["tabs"].AsArray()) foreach (var s in t["steps"].AsArray()) { var p = s["file"].ToString(); File.Copy(Path.Combine(f, p), Path.Combine(into, p), true); } var had = l.FirstOrDefault(z => z["levelId"].ToString() == id); if (had != null) l[l.IndexOf(had)] = q.DeepCloneIt(); else l.Add(q.DeepCloneIt()); n++; }
+    File.WriteAllText(ix, o.ToJsonString(new() { WriteIndented = true })); Console.WriteLine($"{n} songs put in, {l.Count} in all, {Directory.GetFiles(into, "*.dat").Length} maps"); return 0; }
+  static JsonNode DeepCloneIt(this JsonNode n) => JsonNode.Parse(n.ToJsonString()); }

@@ -1,6 +1,6 @@
 ---
 name: beat-saber-level
-description: Optimise Beat Saber community (custom) levels to the standard of the official levels - fix blocks that appear too close, awkward or repeated swings, hidden blocks, missing or dark light shows, and create every missing difficulty from Easy to Expert+, plus five steps between Hard and Expert (Hard+ to Expert-) on custom and official levels. Grades what difficulty a level really is. Also checks a level against the official style and relearns that style after a game update. Use whenever the user wants custom levels or songs in Beat Saber improved, polished, rebalanced, checked, or given more difficulties.
+description: Optimise Beat Saber community (custom) levels to the standard of the official levels - fix blocks that appear too close, awkward or repeated swings, hidden blocks, missing or dark light shows, and create every missing difficulty from Easy to Expert+, plus in-between steps (Normal+, Hard+, Expert- and so on) on official levels and Hard+ steps on custom ones. Grades what difficulty a level really is. Also checks a level against the official style and relearns that style after a game update. Use whenever the user wants custom levels or songs in Beat Saber improved, polished, rebalanced, checked, or given more difficulties.
 ---
 
 # Beat Saber level polish
@@ -9,7 +9,7 @@ Makes a polished version of a community level, `<folder> (Polished)`, shown with
 leaves ONE song in the game (owner's choice): the original folder is packed inside it as `original.polish` (a zip, checked by hash)
 and removed. Running the tool again starts from that original, so skill improvements reach levels already done; `-Undo` brings it back.
 A changed level counts as a new one in the game: its earlier scores no longer show.
-Tabs: Standard (Easy to Expert+), "Hard+ to Expert-" with the five steps (stored as `Legacy`), "Community (original)" (stored as `Lawless`).
+Tabs: Standard (Easy to Expert+), the H tab with the five steps (stored as `Legacy`), "Community (original)" (stored as `Lawless`).
 Installing mods or launching the game is the `game-mods` skill's job. Its notes on Beat Saber, if there are any, say which mods are installed.
 
 ## Commands
@@ -36,7 +36,12 @@ A block must follow from where the last cut of its colour left the hand: swipe u
 ## Second rule: a lane must be readable
 Read "Lanes" in `ref\conventions.md`. Tightly packed blocks in one lane: one colour, opposite arrows. Never put the other colour close behind (under 0.3 s) except as rarely as official levels do.
 - See it: `... lanes` (all official levels), `... lanes <folder with index.json> -levels dancedance` (steps against the song's own difficulties).
-- After any change to placement run `... validate -style ref\official-style.json -part 5` (and 0, 1, 3): style match must stay at 95% or more. A rule that is right for one song can make all others bland.
+- After any change to placement run `... validate -style ref\official-style.json -part 5` (and 0, 1, 3): style match must stay at 93% or more (it was 95 to 96% before the hand rule, which the owner needs more). A rule that is right for one song can make all others bland.
+
+## Third rule: room to play
+Read "Walls and the other hand" in `ref\conventions.md`. No block in, against or hidden by a wall. No cut that starts where the other hand still rests: down, then up right behind it in the same lane, is the owner's example.
+- See it: `... setups` (official levels and installed steps), `... rooms -find 56917` (custom levels), `... view` (official levels and steps).
+- These are preferences with a price, not bans, except for walls. At full strength everywhere they made general levels bland. Always run `validate` after changing them.
 
 ## What it does (details and numbers: `ref\conventions.md`)
 - Stage: a stage whose life bar and scenery sit closer than 6 m (`ref\stages.json`, e.g. Kaleidoscope and BTS 3.7 m) is changed to BigMirror (7.8 m, like most official stages). Newer stages with group lights cannot be swapped; the report says so.
@@ -47,18 +52,19 @@ Read "Lanes" in `ref\conventions.md`. Tightly packed blocks in one lane: one col
 - Missing difficulties: easier ones keep the strongest beats and get new, simpler patterns; harder ones add blocks where the music has a hit.
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
-## Steps between Hard and Expert on official levels
-Five steps: Hard+, Hard++, Hard+++, Expert--, Expert-. Rule and reasons: `ref\conventions.md`, "The five steps" (then "Reading" and "Demand").
-Official files are never edited. Our own mod (`tools\officialhardplus`) adds a tab while the game runs, from `<game>\UserData\OfficialHardPlus` (`index.json` + five `.dat` per level).
+## Steps on official levels
+Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert---, Expert--, Expert- from Expert with more moments for both hands. Speeds: `README.md`, "The steps". Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
+Three songs have all three tabs so far, for the owner to test (Damage, Gone For Good, Waiting All Night). The other 122 have the H tab with its first names. All songs only on the owner's word.
+Official files are never edited. Our own mod (`tools\officialhardplus`) adds the tabs while the game runs, from `<game>\UserData\OfficialHardPlus` (`index.json` + the `.dat` files).
 - Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
-- Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>` (every level that shall have the tab, or `-levels all`: it writes a new `index.json`; all 125 songs take 6 to 10 minutes). The owner's favourites: `favoritesLevelIds` in the game's `PlayerData.dat`. One line per step; a FAIL is never installed.
+- Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>` (every level that shall have the tab, or `-levels all`: it writes a new `index.json`; all 125 songs take 6 to 10 minutes). The owner's favourites: `favoritesLevelIds` in the game's `PlayerData.dat`. One line per step; a FAIL is never installed. `-tabs NHE` picks tabs. `... merge -from <folder> -into <folder>` puts single songs into an existing set.
 - Baselines per speed and tempo range: `... baseline -style ref\official-style.json -out ref\expert-speeds.json` (also part of `-Restudy`). Genre check: `... genre -style ref\official-style.json`. New songs: add rock and pop ones to `ref\genres.json`.
 - See what a level asks of the head and of each hand at any speed: `... mind -style ref\official-style.json -levels dancedance -from 0 -to 25` (reads the installed steps; without -levels: all official levels).
 - Build: `tools\officialhardplus\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> -Data <folder>`. Rebuild and test after a game update.
-- Tab icon: `icon.ps1` draws `tab-icon.png` (two-saber player with an H, own drawing); the mod puts it on our tab only (`TabIconPatch`).
+- Tab icons: `icon.ps1` draws `tab-icon-N`, `-H` and `-E.png` (two-saber player with the letter, own drawing); the mod puts them on our tabs only (`TabIconPatch`).
 - 13 songs (Linkin Park, High Hopes, Radioactive) have a real Legacy tab with their first maps. They keep it; the steps get a tab type of their own there, registered with SongCore (`hasLegacy` in `index.json`). The mod never puts a map into a tab the game made.
 - Not made: ArtTeamTest, PerformanceTest and Metronome, test levels the game never shows. A `NOTE` on a step = a little lighter than meant, still good to play. A `FAIL` is never installed.
-- On all other songs the tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
+- Songs with more than one of our tabs also use own types (order N, H, E). On all other songs the H tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
 - Remove: delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`.
 
 ## Rollout to everything (done 2026-12-24, on the owner's word)
@@ -74,6 +80,8 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds a t
 - Once the owner has switched it on (`-Activate`), every commit is checked and then pushed by itself. A failed check keeps the commit on this PC and says why.
 - Keep the repo complete: tools, mod source, reference data, tests, `README.md`, and the built levels. After a change to the steps, build them again, replace `levels\official-steps.zip` and run `tools\New-ModPackage.ps1`.
 - Never add community levels, songs or personal details.
+- `tools\Check-Safety.ps1` must stay CLEAN. No hidden comments, no downloads, no `allowed-tools`. A new web address or library goes on its list only after it was looked at.
+- Licence: Apache 2.0. Forks need their own name (`TRADEMARK.md`), by the owner's wish.
 
 ## Every change
 - `CHANGELOG.md`: one entry per change, newest first: what, and why.

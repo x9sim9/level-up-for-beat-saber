@@ -21,3 +21,8 @@
 - A fast double hit in the mapper's own level was carried into the harder difficulty made from it (Rihanna, 0.12 s for one hand). Sources are calmed to the official shortest gap first.
 - Before using a tab type of the game, look which songs already have it (2026-12-24): 13 official songs have a real Legacy tab. Three of them had been tested and installed with our maps inside it, and every check passed, because no check asked what was there before.
 - Typical values hide single bad spots (2026-12-24): a 0.15 s same-hand gap in the report, and three reversals at 0.08 s in the song. What nobody can play must be checked for every block.
+
+## 2026-12-24 - walls and hands in the way
+- "The hand is in the way" was not in the numbers I had: same-lane mixing was already near zero. The hand rests past its block, often in the next lane or row. Model the body, not only the grid.
+- My first rule missed the owner's own example (down in the middle row, up in the bottom row). A small made-up test level found it, the big comparison did not.
+- A rule right for the steps made general levels bland. `validate` caught it. Rules are prices, not bans, wherever the official levels do it too.

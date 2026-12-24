@@ -9,7 +9,8 @@ if($Off){ git -C $root config --local publish.on no; git -C $root config --local
 if($Push -and (git -C $root config --local --get publish.on) -ne 'yes'){'Publishing is off: nothing sent.'; exit 1}
 if($Activate -and -not $Remote){'Give the address of the GitHub repo with -Remote.'; exit 1}
 T 'a licence is chosen' (Test-Path "$root\LICENSE") 'no LICENSE file'
-foreach($f in 'README.md','CHANGELOG.md','SKILL.md','THIRD-PARTY-NOTICES.md','levels\official-steps.zip'){ T "$f is there" (Test-Path "$root\$f") }
+foreach($f in 'README.md','CHANGELOG.md','SKILL.md','THIRD-PARTY-NOTICES.md','NOTICE','TRADEMARK.md','SECURITY.md','levels\official-steps.zip'){ T "$f is there" (Test-Path "$root\$f") }
+$sf=& powershell -NoProfile -ExecutionPolicy Bypass -File "$root\tools\Check-Safety.ps1"; T 'safety check is clean' ($LASTEXITCODE -eq 0) (@($sf -match 'FAIL') -join '; ')
 T 'everything is committed' (-not (git -C $root status --porcelain))
 # Nothing personal: names of this PC's user, their git identity, and home folders.
 $who=@($env:USERNAME,$env:COMPUTERNAME,(git config --global --get user.name),(git config --global --get user.email))|Where-Object{$_ -and $_.Length -gt 3}|ForEach-Object{"\b$([regex]::Escape($_))\b"}

@@ -3,7 +3,7 @@
 A Claude Code skill, with tools you can also run by hand. It does two things for Beat Saber on PC (Steam):
 
 1. **Custom levels**: turns a community level into one with all ten difficulties - Easy, Normal, Hard, Expert, Expert+ and five steps between Hard and Expert - in the style of the official levels.
-2. **Official levels**: adds the same five steps (Hard+, Hard++, Hard+++, Expert--, Expert-) in their own tab, through a small mod. No game file is changed.
+2. **Official levels**: adds steps between Normal, Hard and Expert in tabs of their own, through a small mod. No game file is changed.
 
 It learns from the official levels in your own copy of the game: how fast they are, how hands and wrists move, how much there is to read, and how that changes with tempo.
 
@@ -36,7 +36,7 @@ Restart Beat Saber. The song has `[Polished]` after its name and these tabs:
 | Tab | Content |
 |---|---|
 | Standard | Easy to Expert+ |
-| Two-saber icon with an H | Hard+, Hard++, Hard+++, Expert--, Expert- |
+| Two-saber icon with an H | Hard+, Hard++, Hard+++, Hard++++, Hard+++++ |
 | Community (original) | the mapper's own difficulties, blocks unchanged |
 
 The game counts it as a new song, so earlier scores on it do not show.
@@ -46,7 +46,8 @@ The quick way uses the ready-made steps for 125 songs: run `powershell -NoProfil
 
 To make the steps yourself, for example for a music pack that is not in the set:
 1. Build the tools: `dotnet build tools\levelkit -c Release -o tools\levelkit\bin`
-2. Build the levels: `dotnet tools\levelkit\bin\levelkit.dll official-steps -levels all -style ref\official-style.json -out <data folder>` (6 to 10 minutes). For a few songs, list them instead of `all`: `-levels popstars,beatsaber`. It writes a new `index.json` each time. The ready-made set is in `levels\official-steps.zip`.
+2. Build the levels: `dotnet tools\levelkit\bin\levelkit.dll official-steps -levels all -style ref\official-style.json -out <data folder>` (6 to 10 minutes). For a few songs, list them instead of `all`: `-levels popstars,beatsaber`. It writes a new `index.json` each time. The ready-made set is in `levels\official-steps.zip`; it still holds only the five H steps, under their first names (the last two are called Expert-- and Expert- there).
+   To put newly made songs into an existing folder and leave the rest alone: `dotnet tools\levelkit\bin\levelkit.dll merge -from <new folder> -into <data folder>`.
 3. Build the mod: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\officialhardplus\build.ps1 -Out <mod folder>`
 4. Test both: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\officialhardplus\test.ps1 -Bin <mod folder> -Data <data folder>`
 5. Copy `OfficialHardPlus.dll` to `<game>\Plugins`, and the data files to `<game>\UserData\OfficialHardPlus`.
@@ -67,13 +68,16 @@ Every run prints a report, also saved as `polish-report.txt` in the polished lev
 | `NOT INSTALLED` | a check failed; the level in the game is untouched |
 | `SKIPPED` | the tool cannot work with it; the reason is given |
 
-## The five steps
-Each step asks about what the average official Expert asks when it is slowed down, but the music plays at full speed.
+## The steps
+Each step asks about what the average official level asks when it is slowed down, but the music plays at full speed.
 
-| Song | Hard+ | Hard++ | Hard+++ | Expert-- | Expert- |
-|---|---|---|---|---|---|
-| Under 130 BPM | 70% | 75% | 80% | 85% | 90% |
-| 130 BPM and up | 60% | 65% | 70% | 75% | 80% |
+| Tab | Made from | Steps | Under 130 BPM | 130 BPM and up |
+|---|---|---|---|---|
+| **N** | Hard | Normal+ to Normal+++++ | 70, 75, 80, 85, 90% | the same |
+| **H** | Expert | Hard+ to Hard+++++ | 70, 75, 80, 85, 90% | 60, 65, 70, 75, 80% |
+| **E** | Expert, with more moments for both hands | Expert---, Expert--, Expert- | 85, 90, 95% | 75, 80, 85% |
+
+Custom levels have the H tab only for now.
 
 ## Limits
 - It measures habits. It cannot tell whether a level is fun: play it.
@@ -88,8 +92,13 @@ Each step asks about what the average official Expert asks when it is slowed dow
 - `levels\official-steps.zip` - the five steps for all 125 official songs, ready to copy
 - `publish\` - the text for the mod page and the readme inside the mod zip
 - `tools\Publish.ps1` - checks the repo and publishes it (`-Check` sends nothing)
+- `tools\Check-Safety.ps1` - looks for hidden instructions, unknown program files and code that connects to the internet
 - `tests\Test-Levels.ps1` - run before and after every change
 - `CHANGELOG.md` - what changed and why
 
-## Licences
-The two included libraries are listed in `THIRD-PARTY-NOTICES.md`. The levels in `levels\official-steps.zip` are reworked from Beat Games' maps and are not covered by this repo's licence.
+## Is it safe?
+Read `SECURITY.md`: what it reads, writes and runs on your PC, what it never contains, and how to check that yourself.
+
+## Licence and name
+Apache License 2.0 (`LICENSE`): use it, change it, fork it, share it. A published changed version needs its own name: see `TRADEMARK.md`.
+The two included libraries are listed in `THIRD-PARTY-NOTICES.md`. The levels in `levels\official-steps.zip` are reworked from Beat Games' maps and are not covered by this licence.

@@ -1,0 +1,17 @@
+# Runs the safety check on every change. Uses no third-party action, and the token can only read.
+name: safety
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - name: Get exactly this version
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$env:GITHUB_REPOSITORY" $env:GITHUB_SHA
+          git checkout -q FETCH_HEAD
+      - name: Safety check
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/Check-Safety.ps1

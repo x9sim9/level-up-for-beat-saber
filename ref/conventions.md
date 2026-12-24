@@ -80,6 +80,19 @@ The front block covers the arrow of the one behind it, so the player must be abl
 - Where it does happen on Easy to Hard from 0.2 s, the arrow behind is mostly opposite too. On Expert under 0.2 s the two blocks are mostly in different rows, so both arrows can be seen.
 - Placement pays for each of these (`Lanes.Cost`). The five steps use full strength (owner could not play mixed runs): none are left. Levels in general use a tenth of it, which gives the official rate (14 per 1000 against 16).
 
+## Walls and the other hand (`View.cs`, `Space.cs`)
+Owner, 2026-12-24: blocks sat in walls or were hidden by them, and a block behind another colour could not be cut because the first hand was in the way.
+- Hidden: the player's head leans or ducks as the walls ask, and a sight line runs to each block. Official Expert hides a block until under 0.7 s before its cut once per 1000 blocks, our first H steps did it 4 times (Gone For Good: up to 10 in one step). Now none: a wall in the way is made shorter, then left out (`View.Fit`). Fewer walls is the price.
+- The first hand rests PAST its block. The second hand is blocked when its cut starts there, or runs through there. Down then up behind it: blocked. Up then up: free. Down in the middle row also blocks the bottom block of that lane.
+- Official levels do have such pairs (about 29 per 1000 blocks on Expert), but mostly with the second hand already in place (over 60%), and on Hard more than half follow an upward cut. The owner cannot play them, so made levels are stricter: about 1 per 1000, steps 0 to 6.
+- Strength: steps full. General levels full in one lane, 0.3 beside it. Full everywhere cut the style match from 95-96% to 89-91% (no diagonals, little movement); 0.3 gives 93-94%.
+
+## Both hands at once (`Setups.cs`)
+- Share of moments (median): Normal 16%, Hard 13%, Expert 11%, Expert+ 13%. Top quarter of Expert: 15% and more, top twentieth 22%.
+- On Expert: 84% on a whole beat (all moments: 47%), 73% single, 15% two in a row, 7% three. Room before 1.5 times and after 2 times the usual gap. From one to the next both arrows flip (80%).
+- Shape on Expert: same arrow 55%, opposite arrows 20%, mirrored 7%. Lanes spread evenly, crossed hands 3%.
+- E tab: the target is halfway between the top quarter and the top twentieth of the genre (about 17%), or 1.5 times the song's H tab when that is higher. New pairs go on strong whole beats with room around them. Without a price for opposite arrows and repeated lanes, 38% were opposite and half sat in the two middle lanes.
+
 ## Patterns many levels share (`Patterns.cs`, `ref\patterns.json`)
 - Three moments in a row, both hands, place, direction and rough timing. About half of all such windows in an official Hard or Expert level also occur in three or more other official levels. The most shared: hands alternating in the two middle lanes, bottom row, each going down then up.
 - Preferring them is a light nudge only (0.2, steps only). At 1 or more the levels became bland, moved away from their source and lost much of their work; in general level making it cost 6 points of style match, so it is off there.

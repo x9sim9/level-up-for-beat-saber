@@ -3,7 +3,7 @@ namespace LevelKit;
 // One note, in beats and seconds. X 0-3 left to right, Y 0-2 bottom to top, Hand 0 left 1 right,
 // Dir 0 up 1 down 2 left 3 right 4 up-left 5 up-right 6 down-left 7 down-right 8 any.
 public class Note { public double B, T; public int X, Y, Hand, Dir, Angle; public Note Copy() => (Note)MemberwiseClone(); }
-public class Wall { public double B, T, Len; public int X, Y, W, H; }
+public class Wall { public double B, T, Len; public int X, Y, W, H; public Wall Shorter(double len) { var w = (Wall)MemberwiseClone(); w.Len = len; return w; } }
 public class Light { public double B, T; public int Type, Value; public double F; }
 public class Map { public string Tabs; public Tempo Tempo;
   public string Level = "", Set = "Standard"; public int Diff; public double Bpm, Njs, Offset, SongSeconds;
