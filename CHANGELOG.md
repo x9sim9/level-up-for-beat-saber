@@ -6,6 +6,7 @@ Newest first. Each entry says what changed and why.
 - **`Build-Levels.ps1` does that in one step**, without Claude and with the same result on the same game files. Why: nobody should spend tokens on levels that already work.
 - **`New-Release.ps1` makes one release with the mod and the skill**, replacing `New-ModPackage.ps1`. Why: the owner wants GitHub and Nexus Mods to share one repo and one version.
 - **A tab with a step that fails its check is left out, and the rest goes on.** Why: other players have music packs that were never tested here.
+- **The safety check also works in an unpacked download.** Why: people who download the skill have no git folder, and they are the ones who need it.
 
 ## 2026-12-24 - Room to play, three tabs, and a safety page
 - **No block in, against or hidden by a wall.** Why: the owner could not see or reach some. A wall in the way gets shorter or goes.

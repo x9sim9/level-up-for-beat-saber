@@ -14,7 +14,7 @@ try{ New-Item -ItemType Directory -Force "$mod\Plugins","$b\ref","$w\bin"|Out-Nu
   Copy-Item "$w\bin\OfficialHardPlus.dll" "$mod\Plugins"
   Copy-Item "$w\kit\levelkit.dll","$w\kit\levelkit.deps.json","$w\kit\levelkit.runtimeconfig.json","$w\kit\AssetsTools.NET.dll","$w\kit\NVorbis.dll","$root\tools\Build-Levels.ps1","$root\tools\Find-Game.ps1" $b
   Copy-Item "$root\ref\*.json" "$b\ref"; Copy-Item "$root\LICENSE","$root\NOTICE","$root\THIRD-PARTY-NOTICES.md" $b; Copy-Item "$root\publish\mod-readme.txt" "$home1\readme.txt"
-  [IO.File]::WriteAllText("$home1\Build levels.cmd","@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0builder\Build-Levels.ps1`"`r`npause`r`n")
+  [IO.File]::WriteAllText("$home1\Build levels.cmd","@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0builder\Build-Levels.ps1`" %*`r`npause`r`n")
   # Test what a player gets: this very folder builds levels, and the mod reads them.
   $r=@(& powershell @ps "$b\Build-Levels.ps1" -Game $Game -Levels $TestLevels -Out "$w\data"); if($LASTEXITCODE){$r;throw 'The packed builder failed'}
   $t=@(& powershell @ps "$root\tools\officialhardplus\test.ps1" -Bin "$w\bin" -Data "$w\data"); if($LASTEXITCODE -or $t -match '^FAIL'){$t -match 'FAIL';throw 'The mod failed its tests'}
