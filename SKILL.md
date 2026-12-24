@@ -53,7 +53,7 @@ Read "Walls and the other hand" in `ref\conventions.md`. No block in, against or
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
 ## Steps on official levels
-Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert---, Expert--, Expert- from Expert with more moments for both hands. Speeds: `README.md`, "The steps". Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
+Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert----- to Expert- from Expert with more moments for both hands. Speeds: `README.md`, "The steps". Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
 Three songs have all three tabs so far, for the owner to test (Damage, Gone For Good, Waiting All Night). The other 122 have the H tab with its first names. All songs only on the owner's word.
 Official files are never edited. Our own mod (`tools\officialhardplus`) adds the tabs while the game runs, from `<game>\UserData\OfficialHardPlus` (`index.json` + the `.dat` files).
 - Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.

@@ -91,7 +91,8 @@ Owner, 2026-12-24: blocks sat in walls or were hidden by them, and a block behin
 - Share of moments (median): Normal 16%, Hard 13%, Expert 11%, Expert+ 13%. Top quarter of Expert: 15% and more, top twentieth 22%.
 - On Expert: 84% on a whole beat (all moments: 47%), 73% single, 15% two in a row, 7% three. Room before 1.5 times and after 2 times the usual gap. From one to the next both arrows flip (80%).
 - Shape on Expert: same arrow 55%, opposite arrows 20%, mirrored 7%. Lanes spread evenly, crossed hands 3%.
-- E tab: the target is halfway between the top quarter and the top twentieth of the genre (about 17%), or 1.5 times the song's H tab when that is higher. New pairs go on strong whole beats with room around them. Without a price for opposite arrows and repeated lanes, 38% were opposite and half sat in the two middle lanes.
+- E tab: five steps at the speeds of Hard++ to Hard+++++ and 5% more (owner, 2026-12-24: fast songs need the slower ones). The target also suits the slow steps: at that pace official Hard uses both hands in 13 to 17% of moments, its top quarter in 17 to 23%.
+- The target is halfway between the top quarter and the top twentieth of the genre (about 17%), or 1.5 times the song's H tab when that is higher. New pairs go on strong whole beats with room around them. Without a price for opposite arrows and repeated lanes, 38% were opposite and half sat in the two middle lanes.
 
 ## Patterns many levels share (`Patterns.cs`, `ref\patterns.json`)
 - Three moments in a row, both hands, place, direction and rough timing. About half of all such windows in an official Hard or Expert level also occur in three or more other official levels. The most shared: hands alternating in the two middle lanes, bottom row, each going down then up.

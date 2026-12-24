@@ -90,7 +90,7 @@ Each step asks about what the average official level asks when it is slowed down
 |---|---|---|---|---|
 | **N** | Hard | Normal+ to Normal+++++ | 70, 75, 80, 85, 90% | the same |
 | **H** | Expert | Hard+ to Hard+++++ | 70, 75, 80, 85, 90% | 60, 65, 70, 75, 80% |
-| **E** | Expert, with more moments for both hands | Expert---, Expert--, Expert- | 85, 90, 95% | 75, 80, 85% |
+| **E** | Expert, with more moments for both hands | Expert-----, Expert----, Expert---, Expert--, Expert- | 75, 80, 85, 90, 95% | 65, 70, 75, 80, 85% |
 
 Custom levels have the H tab only for now.
 

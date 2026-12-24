@@ -1,6 +1,9 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-24 - Five steps in the E tab (1.5.0)
+- **Expert----- and Expert---- added**, at the speeds of Hard++ and Hard+++. Why: on fast songs the owner needs easier steps with both hands. The other three are unchanged, byte for byte. The baselines for every speed were there already (1,092 values checked, none missing).
+
 ## 2026-12-24 - One repo, one release, no levels in it (1.5.0)
 - **The ready-made official levels are gone, from the history too.** Why: they are reworked from Beat Games' maps, which only Beat Games can allow others to hand out. The owner chose to let each player build them from their own game.
 - **`Build-Levels.ps1` does that in one step**, without Claude and with the same result on the same game files. Why: nobody should spend tokens on levels that already work.

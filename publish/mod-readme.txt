@@ -8,7 +8,7 @@ INSTALL 1. Close the game. Unpack this zip into your Beat Saber folder (the one 
 USE     Pick an official song, then a tab with two sabers and a letter:
         N  Normal+ to Normal+++++
         H  Hard+ to Hard+++++
-        E  Expert---, Expert--, Expert- (more moments for both hands)
+        E  Expert-----, Expert----, Expert---, Expert--, Expert- (more moments for both hands)
 UPDATE  After a new version, a game update or a new music pack, run "Build levels.cmd" again.
 REMOVE  Delete Plugins\OfficialHardPlus.dll and the folder UserData\OfficialHardPlus.
 

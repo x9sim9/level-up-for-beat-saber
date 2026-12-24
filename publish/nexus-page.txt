@@ -1,11 +1,11 @@
 [size=4][b]Extra steps between Normal, Hard and Expert, on the official songs you own[/b][/size]
 
-Hard is comfortable, but Expert is too fast? This mod adds 13 steps in between, in three tabs. The music always plays at full speed, so you no longer need practice mode and its stretched sound.
+Hard is comfortable, but Expert is too fast? This mod adds 15 steps in between, in three tabs. The music always plays at full speed, so you no longer need practice mode and its stretched sound.
 
 [list]
 [*][b]N[/b]: Normal+ to Normal+++++, about what Hard asks at 70 to 90% speed
 [*][b]H[/b]: Hard+ to Hard+++++, about what Expert asks at 60 to 80% speed (70 to 90% on songs under 130 BPM)
-[*][b]E[/b]: Expert---, Expert-- and Expert-, a little harder than H, with more moments for both hands
+[*][b]E[/b]: Expert-----, Expert----, Expert---, Expert-- and Expert-, like H but one step faster, with more moments for both hands
 [/list]
 
 [b]The levels are built on your PC[/b]

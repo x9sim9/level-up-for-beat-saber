@@ -13,7 +13,7 @@ public static class Steps {
   public record Tab(string Letter, string[] Names, bool FromHard, bool Two, double[] Under, Func<double, double[]> Speeds);
   public static readonly Tab H = new("H", Names, false, false, new[] { .8, .85, .9, .95, 1 }, Baseline.StepSpeeds);
   public static readonly Tab N = new("N", new[] { "Normal+", "Normal++", "Normal+++", "Normal++++", "Normal+++++" }, true, false, new[] { .8, .85, .9, .95, 1 }, _ => Baseline.HardSpeeds);
-  public static readonly Tab E = new("E", new[] { "Expert---", "Expert--", "Expert-" }, false, true, new[] { .95, 1.0, 1 }, b => { var s = Baseline.StepSpeeds(b); return new[] { s[3], s[4], s[4] + .05 }; });
+  public static readonly Tab E = new("E", new[] { "Expert-----", "Expert----", "Expert---", "Expert--", "Expert-" }, false, true, new[] { .85, .9, .95, 1, 1 }, b => { var s = Baseline.StepSpeeds(b); return new[] { s[1], s[2], s[3], s[4], s[4] + .05 }; });
   // What each moment asks: reading of the left hand, the right hand and both, arm work of each hand, and stamina.
   public static readonly string[] Kinds = { "reading, left", "reading, right", "reading, both", "arm, left", "arm, right", "stamina" };
   public class Ask { public double T; public int Hand; public double[] V = new double[6]; public double Bits, Work; public List<Note> Notes; }
