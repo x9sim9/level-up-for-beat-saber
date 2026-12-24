@@ -61,9 +61,11 @@ $less=@('BeatSaber','DanceDance','PopStars'|Where-Object{ ($rows|Where-Object Id
 $lane=@($r -match 'close behind'); $bad=@($lane|?{$_ -notmatch 'lanes: [0-1] unguessable, other colour close behind [0-5]/1000'}); if($lane.Count -eq 45 -and -not $bad){'PASS lanes readable in all steps'}else{"FAIL lanes: $($lane.Count) lines, $($bad.Count) bad"; $script:fail++}
 if(Test-Path $so){Remove-Item -LiteralPath $so -Recurse -Force}
 # The safety check passes here, and finds hidden characters, downloads and a swapped program file in a copy.
+if(-not (Test-Path (Join-Path (Split-Path $PSScriptRoot) '.git'))){ 'SKIP safety and commit tests: they need the repository, not the download' } else {
 $sr=Split-Path $PSScriptRoot; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File "$sr\tools\Check-Safety.ps1"; $clean=$LASTEXITCODE -eq 0; $sc=Join-Path $env:TEMP "safety-test-$PID"; git clone -q $sr $sc 2>$null; Copy-Item "$sr\tools\Check-Safety.ps1" "$sc\tools"
 [IO.File]::AppendAllText("$sc\SKILL.md","x$([char]0x200B)y"); [IO.File]::AppendAllText("$sc\tools\Find-Game.ps1","`n(New-Object Net.Web$("Cl"+"ient"))"); [IO.File]::AppendAllText("$sc\tools\levelkit\NVorbis.dll",'x'); $f=@(& powershell -NoProfile -ExecutionPolicy Bypass -File "$sc\tools\Check-Safety.ps1") -match '^FAIL'; if($sc -like '*safety-test-*'){Remove-Item -LiteralPath $sc -Recurse -Force}
 if($clean -and "$f" -match 'invisible' -and "$f" -match 'internet' -and "$f" -match 'program files'){'PASS safety check: clean here, finds planted faults'}else{"FAIL safety check: clean $clean, found $f"; $script:fail++}
 # Every commit says why, not only what (owner, 2026-12-24).
 $rt=Split-Path $PSScriptRoot; $msg=(git -C $rt log -1 --format=%B) -join "`n"; if($msg -match '(?m)^Why: \S' -and (git -C $rt log -1 --name-only --format=) -contains 'CHANGELOG.md'){'PASS last commit says why and has a changelog entry'}else{'FAIL last commit: no "Why:" line or no CHANGELOG.md entry'; $script:fail++}
+}
 if($fail){"$fail FAILED";exit 1}else{'ALL PASS';exit 0}

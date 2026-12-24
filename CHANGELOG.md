@@ -12,6 +12,7 @@ Newest first. Each entry says what changed and why.
 - **Missing programs are explained step by step** in the window, with the button names of the download page. Why: players who never installed a mod must be able to solve it alone.
 - **No trace of the PC that built it.** Why: the owner asked for it. The program held a folder name, and commits held the time zone. Both are gone, and the release and publish checks now look for them. Old versions in the history were cleaned the same way, before anything was published.
 - **Seen in the real game** (1.47.0, virtual headset): the N, H and E tabs with their names and icons, the originals tab, and a new custom level that was upgraded by itself in about a minute. The README pictures come from that session.
+- **Tests run from the skill download too:** the two that need the repository are skipped there.
 - **Made difficulties of custom levels no longer put one hand in the way of the other.** Why: the check found it in five of the owner's levels, and only the steps had a repair. The fewest swings that solve it are left out.
 - **A slightly light difficulty is a note, not a failure**, when it is clearly busier or harder than the one below it. Why: a song with few sounds gives a light Hard, and the whole song was refused for it.
 - **A step may be up to 15% more tiring than most official levels at its speed**, with a note, when it still tires clearly less than the song's own Expert. Why: on a very long song two steps missed the limit by a little, and the song lost two whole tabs.
