@@ -10,7 +10,7 @@ SHA-256, checked by `tools\Check-Safety.ps1` (not yet compared with the packages
 - `AssetsTools.NET.dll` 2eb5ea9e2114245efc3fb457d4c18253173ae1da2f62d87e960a2234d1fa4924
 - `NVorbis.dll` d4fd7a6a7b8672b30f77de08c0256dbcbd0d3eee07b78554ebce97741aa7a819
 
-Beat Saber and its levels belong to Beat Games. The levels in `levels\official-steps.zip` are reworked from Beat Games' maps, so this repo's licence does not cover them. This project is not made or endorsed by Beat Games.
+Beat Saber and its levels belong to Beat Games. This repo holds none of them. Levels built with the tools are reworked from Beat Games' maps, so this repo's licence does not cover them. This project is not made or endorsed by Beat Games.
 
 ## MIT License (both libraries)
 AssetsTools.NET: Copyright (c) 2020 nesrak1

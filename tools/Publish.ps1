@@ -9,14 +9,14 @@ if($Off){ git -C $root config --local publish.on no; git -C $root config --local
 if($Push -and (git -C $root config --local --get publish.on) -ne 'yes'){'Publishing is off: nothing sent.'; exit 1}
 if($Activate -and -not $Remote){'Give the address of the GitHub repo with -Remote.'; exit 1}
 T 'a licence is chosen' (Test-Path "$root\LICENSE") 'no LICENSE file'
-foreach($f in 'README.md','CHANGELOG.md','SKILL.md','THIRD-PARTY-NOTICES.md','NOTICE','TRADEMARK.md','SECURITY.md','levels\official-steps.zip'){ T "$f is there" (Test-Path "$root\$f") }
+foreach($f in 'README.md','CHANGELOG.md','SKILL.md','THIRD-PARTY-NOTICES.md','NOTICE','TRADEMARK.md','SECURITY.md'){ T "$f is there" (Test-Path "$root\$f") }
 $sf=& powershell -NoProfile -ExecutionPolicy Bypass -File "$root\tools\Check-Safety.ps1"; T 'safety check is clean' ($LASTEXITCODE -eq 0) (@($sf -match 'FAIL') -join '; ')
 T 'everything is committed' (-not (git -C $root status --porcelain))
 # Nothing personal: names of this PC's user, their git identity, and home folders.
 $who=@($env:USERNAME,$env:COMPUTERNAME,(git config --global --get user.name),(git config --global --get user.email))|Where-Object{$_ -and $_.Length -gt 3}|ForEach-Object{"\b$([regex]::Escape($_))\b"}
 $hit=@(git -C $root grep -nIiE (@($who)+'[A-Z]:\\(home|users)\\' -join '|') -- . ':!tools/Publish.ps1'); T 'no personal names or folders in the files' (-not $hit) ($hit|Select-Object -First 3)
 if($who){ $h=@(git -C $root log --all -p --no-textconv --format='%an %ae %cn %ce %B')|Where-Object{$_ -match ($who -join '|')}; T 'no personal names in the history' (-not $h) "$(@($h).Count) lines" }
-$media=@(git -C $root log --all --name-only --format=|Where-Object{$_ -match '\.(egg|ogg|wav|mp3|polish|dat)$'}|Sort-Object -Unique); T 'no songs or community levels, now or in the history' (-not $media) ($media|Select-Object -First 3)
+$media=@(git -C $root log --all --name-only --format=|Where-Object{$_ -match '\.(egg|ogg|wav|mp3|polish|dat|bundle|zip)$'}|Sort-Object -Unique); T 'no songs or levels, now or in the history' (-not $media) ($media|Select-Object -First 3)
 if(-not $SkipTests){ $t=& powershell -NoProfile -ExecutionPolicy Bypass -File "$root\tests\Test-Levels.ps1"; T 'all tests pass' ($LASTEXITCODE -eq 0) (@($t -match 'FAIL') -join '; ') }
 if($script:bad){"NOT READY: $($script:bad) open. Nothing was sent."; exit 1}
 if(-not($Activate -or $Push)){'READY. Nothing was sent.'; exit 0}

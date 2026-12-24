@@ -19,6 +19,7 @@ Undo: `tools\Optimise-Level.ps1 -All -Undo` brings the original levels back. Del
 - encoded commands, code run from text, or code that connects to the internet
 - skill settings that skip permission prompts, hooks for Claude, or commands that run while the skill loads
 - a web address that is not on the list in that script
+- a level, a song or a packed file
 - a program file (`.dll`, `.exe` and similar) that is not listed with its SHA-256
 
 That is a filter, not a guarantee. A clean result from any scanner is weak evidence.
@@ -26,7 +27,7 @@ That is a filter, not a guarantee. A clean result from any scanner is weak evide
 ## Check it yourself
 1. Read `SKILL.md`. It is all Claude is told at first. `ref\*.md` is what it may read later.
 2. Run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Check-Safety.ps1`.
-3. Build the mod from its source (`tools\officialhardplus\build.ps1`) instead of using a ready-made one.
+3. Compare a download with `SHA256SUMS.txt` from the same GitHub release: `Get-FileHash <file>`. The mod and the level tool in it are built on the maintainer's PC, because the build needs the game. To avoid that trust, build both yourself: `tools\Build-Levels.ps1 -WithMod`.
 4. Stay on a version you have read. Before an update, look at the changes: `git diff <old> <new>`.
 5. Keep Claude's permission prompts on while you try it.
 

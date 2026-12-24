@@ -30,7 +30,9 @@ namespace OfficialHardPlus
         {
             try
             {
-                State.Load(Path.Combine(IPA.Utilities.UnityGame.UserDataPath, "OfficialHardPlus"));
+                var folder = Path.Combine(IPA.Utilities.UnityGame.UserDataPath, "OfficialHardPlus");
+                if (!System.IO.File.Exists(Path.Combine(folder, "index.json"))) { State.Write("No levels built yet. Close the game and run \"Build levels.cmd\" in " + folder); return; }
+                State.Load(folder);
                 State.Register(TabIconPatch.Icon);
                 State.PatchAll(new Harmony("local.officialhardplus"));
                 State.Write("Ready: extra steps for " + string.Join(", ", State.Levels.Keys));

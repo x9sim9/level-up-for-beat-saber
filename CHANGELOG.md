@@ -1,6 +1,12 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-24 - One repo, one release, no levels in it (1.5.0)
+- **The ready-made official levels are gone, from the history too.** Why: they are reworked from Beat Games' maps, which only Beat Games can allow others to hand out. The owner chose to let each player build them from their own game.
+- **`Build-Levels.ps1` does that in one step**, without Claude and with the same result on the same game files. Why: nobody should spend tokens on levels that already work.
+- **`New-Release.ps1` makes one release with the mod and the skill**, replacing `New-ModPackage.ps1`. Why: the owner wants GitHub and Nexus Mods to share one repo and one version.
+- **A tab with a step that fails its check is left out, and the rest goes on.** Why: other players have music packs that were never tested here.
+
 ## 2026-12-24 - Room to play, three tabs, and a safety page
 - **No block in, against or hidden by a wall.** Why: the owner could not see or reach some. A wall in the way gets shorter or goes.
 - **A cut no longer starts where the other hand rests.** Why: down, then up right behind it, cannot be played. On the three test songs 41 per 1000 blocks became 1.5 to 3. General levels use a lighter rule beside the lane, because the full one made them bland; their style match went from 95-96% to 93-94%.

@@ -7,15 +7,32 @@ A Claude Code skill, with tools you can also run by hand. It does two things for
 
 It learns from the official levels in your own copy of the game: how fast they are, how hands and wrists move, how much there is to read, and how that changes with tempo.
 
+## Two downloads, one repo
+Every release has both, made from the same version of this repo:
+
+| Download | For | Needs Claude |
+|---|---|---|
+| `OfficialHardPlus-<version>.zip` | players who want the extra steps on official songs (also on Nexus Mods) | no |
+| `beat-saber-level-skill-<version>.zip` | Claude Code users who want to polish custom levels or change how levels are made | yes, though every tool also runs by hand |
+
+No download holds a level. The steps are built on your PC from your own copy of the game, by an ordinary program: no Claude, no tokens, no internet. The same version and the same game files give the same levels.
+
 ## What you need
-- Windows, Beat Saber on PC, and [BSIPA](https://github.com/nike4613/BeatSaber-IPA-Reloaded) with SongCore for custom levels.
-- .NET SDK 6 or newer.
+- Windows, Beat Saber on PC, and [BSIPA](https://github.com/nike4613/BeatSaber-IPA-Reloaded) with SongCore.
+- For the mod: the free [.NET Runtime](https://dotnet.microsoft.com/download), version 6 or newer. For the skill: the .NET SDK, version 6 or newer.
 - Close Beat Saber before installing anything.
 
 The tools find the game in your Steam libraries. If they do not, add `-Game "<your Beat Saber folder>"` to the PowerShell commands, and set `BS_GAME` to that folder for the `levelkit` commands.
 
-## Use it through Claude
-Put this folder in `.claude\skills\beat-saber-level` in your user folder. Then ask in plain words, for example "polish my custom level 56917" or "add the five steps to POP/STARS".
+## Install the mod
+1. Unpack `OfficialHardPlus-<version>.zip` into your Beat Saber folder.
+2. Double-click `UserData\OfficialHardPlus\Build levels.cmd`. All songs take about 10 to 30 minutes.
+3. Start the game, pick an official song, then a tab with two sabers and an N, H or E.
+
+New music pack, or a new version of the mod: run it again.
+
+## Install the skill
+Unpack `beat-saber-level-skill-<version>.zip` into `.claude\skills` in your user folder, so that `SKILL.md` is in `.claude\skills\beat-saber-level`. Then ask in plain words, for example "polish my custom level 56917" or "add the extra steps to POP/STARS".
 
 ## Use it by hand
 Run these from this folder. `<key>` is the number at the start of the level's folder name.
@@ -42,17 +59,15 @@ Restart Beat Saber. The song has `[Polished]` after its name and these tabs:
 The game counts it as a new song, so earlier scores on it do not show.
 
 ### Official levels
-The quick way uses the ready-made steps for 125 songs: run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\New-ModPackage.ps1`, then unpack `dist\OfficialHardPlus-<version>.zip` into your Beat Saber folder.
+| I want to | Command |
+|---|---|
+| Build the mod and all levels, and install both | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Build-Levels.ps1 -WithMod` |
+| Do only a few songs, and leave the rest alone | the same with `-Levels popstars,damage` |
+| Build to a folder outside the game | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Build-Levels.ps1 -Out <folder>` |
 
-To make the steps yourself, for example for a music pack that is not in the set:
-1. Build the tools: `dotnet build tools\levelkit -c Release -o tools\levelkit\bin`
-2. Build the levels: `dotnet tools\levelkit\bin\levelkit.dll official-steps -levels all -style ref\official-style.json -out <data folder>` (6 to 10 minutes). For a few songs, list them instead of `all`: `-levels popstars,beatsaber`. It writes a new `index.json` each time. The ready-made set is in `levels\official-steps.zip`; it still holds only the five H steps, under their first names (the last two are called Expert-- and Expert- there).
-   To put newly made songs into an existing folder and leave the rest alone: `dotnet tools\levelkit\bin\levelkit.dll merge -from <new folder> -into <data folder>`.
-3. Build the mod: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\officialhardplus\build.ps1 -Out <mod folder>`
-4. Test both: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\officialhardplus\test.ps1 -Bin <mod folder> -Data <data folder>`
-5. Copy `OfficialHardPlus.dll` to `<game>\Plugins`, and the data files to `<game>\UserData\OfficialHardPlus`.
+The levels in the game stay as they are until every new one is ready. A tab with a step that fails its check is left out and named in `build-report.txt`.
 
-To remove it, delete those two. No score from these steps is sent to a leaderboard.
+To remove the mod, delete `Plugins\OfficialHardPlus.dll` and `UserData\OfficialHardPlus`. No score from these steps is sent to a leaderboard.
 
 ## How to read the report
 Every run prints a report, also saved as `polish-report.txt` in the polished level.
@@ -89,7 +104,7 @@ Custom levels have the H tab only for now.
 - `SKILL.md` - instructions Claude follows
 - `ref\` - what was learned: `conventions.md` (rules and numbers), `lessons.md` (what went wrong and why), and the data files
 - `tools\levelkit` - the level tool, `tools\officialhardplus` - the mod
-- `levels\official-steps.zip` - the five steps for all 125 official songs, ready to copy
+- `tools\Build-Levels.ps1` - builds the steps for official songs from your own game, `tools\New-Release.ps1` - makes both downloads
 - `publish\` - the text for the mod page and the readme inside the mod zip
 - `tools\Publish.ps1` - checks the repo and publishes it (`-Check` sends nothing)
 - `tools\Check-Safety.ps1` - looks for hidden instructions, unknown program files and code that connects to the internet
@@ -101,4 +116,5 @@ Read `SECURITY.md`: what it reads, writes and runs on your PC, what it never con
 
 ## Licence and name
 Apache License 2.0 (`LICENSE`): use it, change it, fork it, share it. A published changed version needs its own name: see `TRADEMARK.md`.
-The two included libraries are listed in `THIRD-PARTY-NOTICES.md`. The levels in `levels\official-steps.zip` are reworked from Beat Games' maps and are not covered by this licence.
+The two included libraries are listed in `THIRD-PARTY-NOTICES.md`.
+Beat Saber and its levels belong to Beat Games. The levels you build are reworked from their maps: they are for your own use, so do not share them.

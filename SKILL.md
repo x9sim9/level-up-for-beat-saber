@@ -71,14 +71,15 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds the
 - Official levels: the five steps on every level with a Hard and an Expert, one `index.json`. Custom levels: ten difficulties.
 - To apply a changed skill to everything again: ask the owner first, then
   1. custom: `Optimise-Level.ps1 -All -Out <work folder>`, read the report, then the same with `-Install`. It starts from each packed original.
-  2. official: `official-steps -levels all` (set `DOTNET_gcServer=1`, run it in the background), `test.ps1`, then copy the folder over `<game>\UserData\OfficialHardPlus`.
+  2. official: `tools\Build-Levels.ps1` (all songs, about 10 to 30 minutes, in the background). It swaps the levels in the game only when all are ready.
 - Game closed while files are copied. Compare neighbouring steps for jumps, not only each step with its goal.
 - New custom levels: the same command with `-Level <key>`. Add rock and pop ones to `ref\genres.json` by their key first.
 
 ## Publishing
 - `tools\Publish.ps1 -Check` says what is still missing. Never push another way.
 - Once the owner has switched it on (`-Activate`), every commit is checked and then pushed by itself. A failed check keeps the commit on this PC and says why.
-- Keep the repo complete: tools, mod source, reference data, tests, `README.md`, and the built levels. After a change to the steps, build them again, replace `levels\official-steps.zip` and run `tools\New-ModPackage.ps1`.
+- One repo holds the skill and the mod. `tools\New-Release.ps1` makes one release with both downloads, tested, with SHA-256 values. It sends nothing. Raise the version in `tools\officialhardplus\manifest.json` first; it counts for both.
+- Keep the repo complete: tools, mod source, reference data, tests, `README.md`. NEVER a built level, in a file, a zip or the history: they are reworked from Beat Games' maps. Players build them with `tools\Build-Levels.ps1` (owner, 2026-12-24).
 - Never add community levels, songs or personal details.
 - `tools\Check-Safety.ps1` must stay CLEAN. No hidden comments, no downloads, no `allowed-tools`. A new web address or library goes on its list only after it was looked at.
 - Licence: Apache 2.0. Forks need their own name (`TRADEMARK.md`), by the owner's wish.
@@ -92,7 +93,7 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds the
 - Levels using group lighting (newer environments) keep their lights as they are.
 - Arcs and chains stay in the Community tab only; new and remade difficulties have none.
 - It matches measurable official habits. It does not hear the melody or lyrics like a human mapper.
-- Files in `ref` hold counts only, no level content. `levels\official-steps.zip` does hold reworked official maps: it is published only with Beat Games' approval (`tools\Publish.ps1`).
+- Files in `ref` hold counts only, no level content. Built steps are reworked official maps and stay on the PC they were built on.
 - Polished copies are for the owner's own use. Mappers own their levels: do not upload copies.
 
 ## Changing this skill
