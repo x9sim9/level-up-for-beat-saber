@@ -71,7 +71,8 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds the
 - Official levels: the five steps on every level with a Hard and an Expert, one `index.json`. Custom levels: ten difficulties.
 - To apply a changed skill to everything again: ask the owner first, then
   1. custom: `Optimise-Level.ps1 -All -Out <work folder>`, read the report, then the same with `-Install`. It starts from each packed original.
-  2. official: `tools\Build-Levels.ps1` (all songs, about 10 to 30 minutes, in the background). It swaps the levels in the game only when all are ready.
+  2. official: `tools\Build-Levels.ps1` (all songs, about 20 minutes, in the background). It swaps the levels in the game only when all are ready.
+     Before a rollout: the trial build of 2026-12-24 left out 8 of 375 tabs (E: BadRomance, DontGo, Immortal, PokerFace, StayTheNight; N: LudicrousPlus, LvlInsane, MemoryMarker), each because one or more steps failed a check. Fix those first.
 - Game closed while files are copied. Compare neighbouring steps for jumps, not only each step with its goal.
 - New custom levels: the same command with `-Level <key>`. Add rock and pop ones to `ref\genres.json` by their key first.
 

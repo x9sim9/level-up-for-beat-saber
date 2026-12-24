@@ -13,8 +13,8 @@ try{
   $packed=Test-Path "$PSScriptRoot\levelkit.dll"; if($packed){$kit="$PSScriptRoot\levelkit.dll";$ref="$PSScriptRoot\ref"}else{ $kit="$PSScriptRoot\levelkit\bin\levelkit.dll";$ref="$PSScriptRoot\..\ref"; $b=dotnet build "$PSScriptRoot\levelkit" -c Release -o "$PSScriptRoot\levelkit\bin" -v q; if($LASTEXITCODE){$b;throw 'The level tool did not build. It needs the .NET SDK.'} }
   $env:BS_GAME=$Game=& "$PSScriptRoot\Find-Game.ps1" $Game; if(-not $Out){$Out="$Game\UserData\OfficialHardPlus"}; $toGame=$WithMod -or [IO.Path]::GetFullPath($Out).StartsWith([IO.Path]::GetFullPath($Game),'OrdinalIgnoreCase')
   if($toGame -and (Running)){throw 'Close Beat Saber first.'}
-  "Building from $Game. This takes a while: about 10 to 30 minutes for all songs. You can keep using the PC."
-  (Get-Process -Id $PID).PriorityClass='BelowNormal'; New-Item -ItemType Directory -Force $tmp|Out-Null; $log=New-Object Collections.Generic.List[string]
+  "Building from $Game. This takes a while: about 20 minutes for all songs on a fast 16-core PC, over an hour on a slower one. You can keep using the PC."
+  $env:DOTNET_gcServer='1' <# else memory clean-up holds up all but a few threads #>; (Get-Process -Id $PID).PriorityClass='BelowNormal'; New-Item -ItemType Directory -Force $tmp|Out-Null; $log=New-Object Collections.Generic.List[string]
   dotnet $kit official-steps -levels $Levels -style "$ref\official-style.json" -out "$tmp\new" -leave-out|ForEach-Object{ $log.Add($_); if($_ -match '^DONE (\d+) (\d+) (.+)'){"  $($Matches[1]) of $($Matches[2]) songs: $($Matches[3])"} }
   if($LASTEXITCODE -or -not (Test-Path "$tmp\new\index.json")){ $log|Select-Object -Last 5; throw 'The levels were not built. Nothing was changed.' }
   $new=@(([IO.File]::ReadAllText("$tmp\new\index.json")|ConvertFrom-Json).levels); $files=@($new.tabs.steps.file); if(-not $files.Count -or @($files|Where-Object{-not(Test-Path -LiteralPath "$tmp\new\$_")})){throw 'Some levels are missing. Nothing was changed.'}

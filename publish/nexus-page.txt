@@ -22,7 +22,7 @@ The download holds no levels. A small program makes them from your own copy of t
 [b]Install[/b]
 [list=1]
 [*]Close the game and unpack the zip into your Beat Saber folder.
-[*]Double-click "Build levels.cmd" in UserData\OfficialHardPlus. All songs take about 10 to 30 minutes.
+[*]Double-click "Build levels.cmd" in UserData\OfficialHardPlus. All songs take about 20 minutes on a fast 16-core PC, and can take over an hour on a slower one.
 [*]Pick an official song, then a tab with two sabers and an N, H or E.
 [/list]
 

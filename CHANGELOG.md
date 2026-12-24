@@ -6,7 +6,7 @@ Newest first. Each entry says what changed and why.
 
 ## 2026-12-24 - One repo, one release, no levels in it (1.5.0)
 - **The ready-made official levels are gone, from the history too.** Why: they are reworked from Beat Games' maps, which only Beat Games can allow others to hand out. The owner chose to let each player build them from their own game.
-- **`Build-Levels.ps1` does that in one step**, without Claude and with the same result on the same game files. Why: nobody should spend tokens on levels that already work.
+- **`Build-Levels.ps1` does that in one step**, without Claude and with the same result on the same game files. Why: nobody should spend tokens on levels that already work. It turns on the memory mode that lets it use the whole processor; without that it ran on about 4 of 32 threads.
 - **`New-Release.ps1` makes one release with the mod and the skill**, replacing `New-ModPackage.ps1`. Why: the owner wants GitHub and Nexus Mods to share one repo and one version.
 - **A tab with a step that fails its check is left out, and the rest goes on.** Why: other players have music packs that were never tested here.
 - **The safety check also works in an unpacked download.** Why: people who download the skill have no git folder, and they are the ones who need it.

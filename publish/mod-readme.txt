@@ -4,7 +4,7 @@ NEEDS   Beat Saber 1.47.0 on PC, BSIPA and SongCore.
         The free .NET Runtime from Microsoft, 6 or newer: https://dotnet.microsoft.com/download
 INSTALL 1. Close the game. Unpack this zip into your Beat Saber folder (the one with "Beat Saber.exe").
         2. Double-click "Build levels.cmd" in UserData\OfficialHardPlus. It makes the levels from
-           your own copy of the game. All songs take about 10 to 30 minutes. No internet is used.
+           your own copy of the game. All songs take about 20 minutes on a fast 16-core PC, and can take over an hour on a slower one. No internet is used.
 USE     Pick an official song, then a tab with two sabers and a letter:
         N  Normal+ to Normal+++++
         H  Hard+ to Hard+++++

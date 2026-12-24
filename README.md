@@ -26,7 +26,7 @@ The tools find the game in your Steam libraries. If they do not, add `-Game "<yo
 
 ## Install the mod
 1. Unpack `OfficialHardPlus-<version>.zip` into your Beat Saber folder.
-2. Double-click `UserData\OfficialHardPlus\Build levels.cmd`. All songs take about 10 to 30 minutes.
+2. Double-click `UserData\OfficialHardPlus\Build levels.cmd`. All songs take about 20 minutes on a fast 16-core PC, and can take over an hour on a slower one.
 3. Start the game, pick an official song, then a tab with two sabers and an N, H or E.
 
 New music pack, or a new version of the mod: run it again.
