@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "LevelUp",
+  "name": "Level Up for Beat Saber",
+  "author": "Level Up for Beat Saber contributors",
+  "version": "1.6.0",
+  "gameVersion": "1.47.0",
+  "description": "Adds in-between difficulties to official and custom levels. Their scores stay off the leaderboards.",
+  "dependsOn": { "BSIPA": "^4.3.8" },
+  "loadAfter": [ "SongCore" ]
+}

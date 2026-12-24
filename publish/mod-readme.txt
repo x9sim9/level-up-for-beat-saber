@@ -1,17 +1,55 @@
-OfficialHardPlus - extra steps between Normal, Hard and Expert for official songs
+LEVEL UP FOR BEAT SABER
+New difficulties between Normal, Hard and Expert.
 
-NEEDS   Beat Saber 1.47.0 on PC, BSIPA and SongCore.
-        The free .NET Runtime from Microsoft, 6 or newer: https://dotnet.microsoft.com/download
-INSTALL 1. Close the game. Unpack this zip into your Beat Saber folder (the one with "Beat Saber.exe").
-        2. Double-click "Build levels.cmd" in UserData\OfficialHardPlus. It makes the levels from
-           your own copy of the game. All songs take about 20 minutes on a fast 16-core PC, and can take over an hour on a slower one. No internet is used.
-USE     Pick an official song, then a tab with two sabers and a letter:
-        N  Normal+ to Normal+++++
-        H  Hard+ to Hard+++++
-        E  Expert-----, Expert----, Expert---, Expert--, Expert- (more moments for both hands)
-UPDATE  After a new version, a game update or a new music pack, run "Build levels.cmd" again.
-REMOVE  Delete Plugins\OfficialHardPlus.dll and the folder UserData\OfficialHardPlus.
 
-No game file is changed, and no score from these steps is sent to a leaderboard.
-The levels you build are reworked from Beat Games' maps. They are for your own use: do not share them.
-Source, licence and safety notes: the beat-saber-level repo on GitHub.
+YOU NEED
+  - Beat Saber 1.47.0 on PC, from Steam
+  - BSIPA and SongCore (install them with BSManager)
+  - .NET Runtime, free from Microsoft
+
+  Not sure? Carry on. The installer tells you what is missing.
+
+
+INSTALL
+  1. Close Beat Saber.
+  2. In Steam, right-click Beat Saber, then Manage > Browse local files.
+  3. Copy the folders "Plugins" and "UserData" from this zip into the
+     folder that opens.
+  4. There, open "UserData", then "LevelUp". Double-click "Build levels".
+  5. Wait for DONE. Official songs take about 20 minutes on a fast PC,
+     over an hour on a slower one. Custom songs come next.
+     Do not start Beat Saber yet.
+  6. Start Beat Saber and pick a song. Look for the tabs N, H and E.
+
+
+CHOOSE YOUR DIFFICULTY
+  N   Normal is too easy      Normal+ to Normal+++++
+  H   Hard is too easy        Hard+ to Hard+++++
+  E   More with both hands    Expert----- (easiest) to Expert-
+
+  Not sure? Start with Hard+++.
+
+
+CUSTOM SONGS
+  New ones are upgraded for you while you are in the menus.
+  Double-click "Custom levels" to do it yourself, to put an original
+  back, or to turn this off.
+
+
+UPDATE
+  1. Close the game. Copy the new version over the old one.
+  2. Run "Build levels".
+  3. Run "Custom levels" and choose 3 to renew your custom songs.
+
+  New music pack? Close the game and run "Build levels" again.
+
+
+REMOVE
+  1. Close the game. Run "Custom levels", choose 5 and type yes to put
+     your originals back.
+  2. Delete Plugins\LevelUp.dll and the folder UserData\LevelUp.
+
+
+Please do not share the levels it makes. They are based on the work of
+Beat Games and of the mappers. Beat Saber belongs to Beat Games. This
+mod is not made or endorsed by them.

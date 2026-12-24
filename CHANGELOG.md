@@ -1,6 +1,23 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-24 - Level Up for Beat Saber (1.6.0)
+- **The project and the mod are now called Level Up for Beat Saber.** Why: the owner's choice of name. No mod on Nexus Mods or BeatMods and no project found on GitHub uses it. The mod's files are now `LevelUp.dll` and `UserData\LevelUp`; the skill keeps its name.
+- **Custom levels get the tabs N, H and E too.** Why: the owner tested them on three official songs and wants them everywhere.
+- **The mapper's own levels are in the last tab, with an icon of their own**: an arrow around a music note. Why: the owner wants to see at a glance where the originals are.
+- **New custom levels are upgraded by themselves.** Why: no Claude is needed for it, so no player should have to do it by hand. The mod starts the builder only while the game is open, so nothing is added to Windows start-up. It works in the menus and rests during a song.
+- **`Custom levels` is a menu to do the same by hand**, put originals back, or switch it off. Why: some players want to decide for each level. An original that was put back is not upgraded again.
+- **While the game runs, an original stays until the next start.** Why: the game has it in its song list, and removing it could break the song that is about to be played.
+- **All 8 tabs that were left out now pass.** Why: seven had only small misses, like two bars out of 60 that start off the beat, which now count as a note. For too few cuts with both hands there is a new attempt that makes room for them. Steps the owner tested stay the same.
+- **Missing programs are explained step by step** in the window, with the button names of the download page. Why: players who never installed a mod must be able to solve it alone.
+- **No trace of the PC that built it.** Why: the owner asked for it. The program held a folder name, and commits held the time zone. Both are gone, and the release and publish checks now look for them.
+- **Made difficulties of custom levels no longer put one hand in the way of the other.** Why: the check found it in five of the owner's levels, and only the steps had a repair. The fewest swings that solve it are left out.
+- **A slightly light difficulty is a note, not a failure**, when it is clearly busier or harder than the one below it. Why: a song with few sounds gives a light Hard, and the whole song was refused for it.
+- **A step may be up to 15% more tiring than most official levels at its speed**, with a note, when it still tires clearly less than the song's own Expert. Why: on a very long song two steps missed the limit by a little, and the song lost two whole tabs.
+- **Making room for both hands no longer costs the first beat of a bar.** Why: four or five bars of a song lost it, so three steps were refused.
+- **`Build levels` respects the switch for automatic upgrades, and says when the game version is another one.** Why: an audit read as a novice found that it changed custom songs of players who had said no.
+- **README, help page, skill guide, mod page and release notes rewritten.** Why: the old README mixed players, Claude users and developers. Each now has a page, in short steps, after looking at how well-liked projects do it.
+
 ## 2026-12-24 - Five steps in the E tab (1.5.0)
 - **Expert----- and Expert---- added**, at the speeds of Hard++ and Hard+++. Why: on fast songs the owner needs easier steps with both hands. The other three are unchanged, byte for byte. The baselines for every speed were there already (1,092 values checked, none missing).
 

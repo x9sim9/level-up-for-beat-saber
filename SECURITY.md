@@ -1,17 +1,18 @@
 # Security
-A skill is text an AI assistant obeys, plus programs it runs with your rights. A bad one can hide instructions, fetch code later, or read private files. So do not trust this one because it says so. Check it.
+This project has two downloads. The mod runs inside your game. The skill is text an AI assistant follows, plus programs it runs with your rights. A bad mod or skill can hide instructions, fetch code later, or read private files. So do not trust this one because it says so. Check it.
 
 ## What it does on your PC
 | | |
 |---|---|
 | Reads | Beat Saber's level files, your custom levels, and the Steam registry key and library list to find the game |
-| Writes | your custom levels (the original is packed inside the new one), `UserData\OfficialHardPlus` and `Plugins\OfficialHardPlus.dll` when you install the mod, and the work folder you name |
-| Runs | PowerShell scripts in this folder, `dotnet` to build and run `tools\levelkit`, and `git` |
+| Writes | your custom levels (the original is packed inside the new one and checked before the old folder goes), `UserData\LevelUp`, `Plugins\LevelUp.dll` when you install the mod, and a work folder in your temp folder |
+| Runs | PowerShell scripts in this folder, and `dotnet` for the level builder. The skill also uses `git` |
+| Runs by itself | when there is a new custom level while Beat Saber is open, the mod starts the level builder in the background. It may finish its work after you close the game. It has no window, works at the lowest priority and rests while you play. Nothing is added to Windows start-up. Turn it off with **Custom levels**, choice 7 |
 | Network | the tools and the mod make no connection. `dotnet build` may contact NuGet. `tools\Publish.ps1` pushes to GitHub and is for the maintainer only: off by default, and it needs a repo address |
 | Admin rights | none |
 | Scores | the mod gives its steps no leaderboard id, so the game has nothing to send them to |
 
-Undo: `tools\Optimise-Level.ps1 -All -Undo` brings the original levels back. Delete the two mod items above to remove the mod.
+Undo: **Custom levels**, choice 5, brings the original levels back (in the skill: `tools\Optimise-Level.ps1 -All -Undo`). Then delete `Plugins\LevelUp.dll` and `UserData\LevelUp` to remove the mod.
 
 ## What it never contains
 `tools\Check-Safety.ps1` fails when any of these is found, and runs before every publish and on GitHub for every change:

@@ -1,42 +1,68 @@
-[size=4][b]Extra steps between Normal, Hard and Expert, on the official songs you own[/b][/size]
+[size=5][b]Hard is too easy, but Expert is too fast?[/b][/size]
 
-Hard is comfortable, but Expert is too fast? This mod adds 15 steps in between, in three tabs. The music always plays at full speed, so you no longer need practice mode and its stretched sound.
+Level Up adds up to 15 new difficulties in between, for the official songs you own and for your custom songs. The music always plays at full speed.
 
+[size=4][b]What you get[/b][/size]
 [list]
-[*][b]N[/b]: Normal+ to Normal+++++, about what Hard asks at 70 to 90% speed
-[*][b]H[/b]: Hard+ to Hard+++++, about what Expert asks at 60 to 80% speed (70 to 90% on songs under 130 BPM)
-[*][b]E[/b]: Expert-----, Expert----, Expert---, Expert-- and Expert-, like H but one step faster, with more moments for both hands
+[*][b]Tab N:[/b] five steps from Normal to Hard
+[*][b]Tab H:[/b] five steps from Hard to Expert
+[*][b]Tab E:[/b] five steps below Expert, with more moves for both hands at once
+[*][b]Custom songs[/b] also get any missing difficulty from Easy to Expert+
+[*][b]New custom songs[/b] are upgraded for you while you are in the menus
 [/list]
+No official game file is changed, and the new difficulties on official songs never go to a leaderboard.
 
-[b]The levels are built on your PC[/b]
-The download holds no levels. A small program makes them from your own copy of the game, in one go. It uses no internet. The rules come from measuring all official levels: how fast hands move, how wrists turn, how much there is to read, and whether a wall or your other hand is in the way. No human mapper made these levels.
+In a custom song, Easy to Expert+ in the usual tab are new versions. [b]The mapper's own levels move to the last tab.[/b] The upgraded song counts as a new song, so its old scores do not show. You can put the original back at any time.
 
-[b]Needs[/b]
-[list]
-[*]Beat Saber 1.47.0 on PC
-[*]BSIPA
-[*]SongCore
-[*]The free .NET Runtime from Microsoft, version 6 or newer
-[/list]
-
-[b]Install[/b]
+[size=4][b]What you need[/b][/size]
 [list=1]
-[*]Close the game and unpack the zip into your Beat Saber folder.
-[*]Double-click "Build levels.cmd" in UserData\OfficialHardPlus. All songs take about 20 minutes on a fast 16-core PC, and can take over an hour on a slower one.
-[*]Pick an official song, then a tab with two sabers and an N, H or E.
+[*][b]Beat Saber 1.47.0 on PC, from Steam.[/b] It does not work on Quest without a PC.
+[*][b]BSIPA and SongCore.[/b] Get both in [url=https://github.com/Zagrios/bs-manager/releases/latest]BSManager[/url]. Download the file that starts with BSManager-Setup and ends in .exe, and open it. In BSManager, choose your Beat Saber version, open the [b]Mods[/b] tab, tick both and click [b]Install or update[/b].
+[*][b].NET Runtime[/b], free from Microsoft. Open [url=https://dotnet.microsoft.com/download/dotnet/10.0/runtime]this page[/url]. Under [b]Run console apps[/b], click [b]Download x64[/b]. Open the file and click [b]Install[/b]. Then restart your PC.
+[/list]
+Not sure if you have them? Carry on. The installer checks 2 and 3, and tells you what is missing and how to get it.
+
+[size=4][b]Install[/b][/size]
+Please install by hand. A mod manager cannot do step 5.
+[list=1]
+[*]Close Beat Saber.
+[*]On this page, open [b]Files[/b] and choose [b]Manual download[/b].
+[*]In Steam, right-click [b]Beat Saber[/b], then [b]Manage > Browse local files[/b]. A folder opens.
+[*]Open the zip. Copy the folders [b]Plugins[/b] and [b]UserData[/b] into the folder from step 3. If Windows asks, choose to replace the files.
+[*]In that folder, open [b]UserData[/b], then [b]LevelUp[/b]. Double-click [b]Build levels[/b].
+[*]Wait until the window says [b]DONE[/b]. Official songs take about 20 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
 [/list]
 
-[b]Remove[/b]
-Delete Plugins\OfficialHardPlus.dll and the folder UserData\OfficialHardPlus.
+[size=4][b]Check that it works[/b][/size]
+Start Beat Saber and pick a song. Next to the usual tab you see players with two sabers and an N, H or E. Not sure where to start? Try [b]Hard+++[/b].
 
-[b]Good to know[/b]
-[list]
-[*]It covers the music packs installed on your PC. New pack: run "Build levels.cmd" again.
-[*]No game file is changed. No score from these steps goes to a leaderboard.
-[*]On songs with a demanding Hard, the lowest H steps can be easier than Hard.
-[*]After a game update the mod may need a new version.
-[*]Please do not share the built levels: they are reworked from Beat Games' maps.
-[*]The source is on GitHub, in the same repo as the Claude skill that makes these levels.
-[/list]
+[size=4][b]Update or remove[/b][/size]
+[b]Update:[/b] close the game, copy the new version over the old one, and run [b]Build levels[/b]. Then run [b]Custom levels[/b] and choose [b]3[/b] to renew your custom songs.
 
-Beat Saber and its levels belong to Beat Games. This mod is not made or endorsed by them.
+[b]New music pack:[/b] close the game and run [b]Build levels[/b] again.
+
+[b]Remove:[/b] close the game, run [b]Custom levels[/b] and choose [b]5[/b] and type [b]yes[/b] to put your original songs back. Then delete Plugins\LevelUp.dll and the folder UserData\LevelUp.
+
+[size=4][b]Questions[/b][/size]
+[b]Windows warns me about the file. Why?[/b]
+Windows does that for files from the internet. If you downloaded it from this page, click [b]More info[/b], then [b]Run anyway[/b]. The scripts are plain text, so you can read them first.
+
+[b]Why does it build the levels on my PC?[/b]
+They are based on Beat Games' own levels, so they are not in the download. They are made from your copy of the game. This uses no internet.
+
+[b]Will it slow my game down?[/b]
+It only builds in the menus, uses about a quarter of the processor, and rests while you play a song.
+
+[b]A custom song shows twice.[/b]
+That is normal right after an upgrade. The old one goes when you next start the game.
+
+[b]I do not want my custom songs changed.[/b]
+Run [b]Custom levels[/b]. Choose [b]7[/b] to turn automatic upgrades off, and [b]5[/b] to put your originals back.
+
+[b]No new tabs?[/b]
+Check that LevelUp.dll is in the Plugins folder, then run [b]Build levels[/b] again. After a game update, wait for a new version of the mod.
+
+[size=4][b]Good to know[/b][/size]
+A program makes these levels by following patterns measured in the official ones. It cannot judge whether a level is fun. If something feels wrong, tell me the song, the difficulty and the time in the song.
+
+Please do not share the levels it makes. Beat Saber belongs to Beat Games. This mod is not made or endorsed by them.

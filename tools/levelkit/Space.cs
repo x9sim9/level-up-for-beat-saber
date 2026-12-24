@@ -10,6 +10,12 @@ public static class Space {
   // The other hand rests where the next cut must start, or in its path (down in the middle row ends on the block below). Fine in official levels only when there is time, or the second hand is already there.
   public static bool OnStart(Note a, Note b) => a.Dir < 8 && b.Dir < 8 && Math.Pow(EndOf(a).x - StartOf(b).x, 2) + Math.Pow(EndOf(a).y - StartOf(b).y, 2) < 1 || a.Dir < 8 && b.Dir < 8 && Seg(EndOf(a), StartOf(b), EndOf(b)) < .6;
   public static List<Cross> InWay(List<Note> n, double within = .45) => Crossings(n, within).Where(c => c.Start < 1 || c.Path < .6).ToList();
+  // Made difficulties of custom levels: when too many cuts start where the other hand rests, drop the fewest swings that solve it.
+  // Tries each side of the crossing, alone or with that hand's next swing (so down and up keep alternating), and takes what leaves the least trouble. Never adds an awkward cut.
+  public static int Repair(Map m, double per1000 = 6) { int start = m.Notes.Count; for (int turn = 0; turn < 60; turn++) { var way = InWay(m.Notes); if (1000.0 * way.Count / Math.Max(1, m.Notes.Count) <= per1000) break;
+      double Trouble(List<Note> n) => InWay(n).Count + 1.5 * Wrist.Bad(n, m.Diff).Count + 1.5 * Lanes.Bad(n, m.Diff).Count; double now = Trouble(m.Notes), best = now - .5; List<Note> pick = null;
+      foreach (var x in way) foreach (var q in new[] { x.B, x.A }) { var sw = Geo.Swings(m.Notes, q.Hand); int i = sw.FindIndex(s => s.Contains(q)); if (i < 0) continue; for (int two = 0; two < 2; two++) { if (i + two >= sw.Count) continue; var gone = sw[i].Concat(two == 1 ? sw[i + 1] : new List<Note>()).ToHashSet(); var left = m.Notes.Where(n => !gone.Contains(n)).ToList(); double t = Trouble(left) + .1 * gone.Count; if (t < best) { best = t; pick = left; } } }
+      if (pick == null) break; m.Notes = pick; } return start - m.Notes.Count; }
   static readonly System.Collections.Concurrent.ConcurrentBag<(double made, double real)> tally = new();
   public static double Count(List<Note> made, List<Note> real, double pass) { tally.Add((1000.0 * InWay(made).Count / made.Count, 1000.0 * InWay(real).Count / real.Count)); return pass; }
   public static string Tally() => $"made {Measure.Pct(tally.Select(x => x.made), .5):0.0} real {Measure.Pct(tally.Select(x => x.real), .5):0.0}";

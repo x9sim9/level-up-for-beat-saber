@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net6.0</TargetFramework><RollForward>Major</RollForward><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization><AssemblyName>levelkit</AssemblyName><RootNamespace>LevelKit</RootNamespace></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net6.0</TargetFramework><RollForward>Major</RollForward><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization><AssemblyName>levelkit</AssemblyName><RootNamespace>LevelKit</RootNamespace>  <!-- No folder names of the PC that built it in the program. -->
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=levelkit</PathMap>
+  </PropertyGroup>
   <ItemGroup><Reference Include="AssetsTools.NET"><HintPath>AssetsTools.NET.dll</HintPath></Reference><Reference Include="NVorbis"><HintPath>NVorbis.dll</HintPath></Reference></ItemGroup>
   <ItemGroup><None Include="icons\*.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

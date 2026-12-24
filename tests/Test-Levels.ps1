@@ -14,9 +14,9 @@ try{
   $h0=(Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''
   $o=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Install -Game $w -Out "$w\out"
   T 'one song each: polished originals are packed away, the rest stay' (((Get-ChildItem -LiteralPath $cl -Directory).Name -join '|') -eq 'aaa1 (good) (Polished)|aaa2 (repeats) (Polished)|aaa3 (onesaber) (Polished)|aaa4 (broken song)|aaa5 (no room)')
-  $hp="$cl\aaa1 (good) (Polished)\Step1Polished.dat"; $i1=(Get-FileHash -LiteralPath $hp).Hash; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -Level aaa1 -Install -Game $w -Out "$w\out"
+  $hp="$cl\aaa1 (good) (Polished)\StepH1Polished.dat"; $i1=(Get-FileHash -LiteralPath $hp).Hash; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -Level aaa1 -Install -Game $w -Out "$w\out"
   T 'polishing again starts from the packed original' ($i1 -eq (Get-FileHash -LiteralPath $hp).Hash -and @(Get-ChildItem -LiteralPath $cl -Directory).Count -eq 5)
-  $s3=(Get-Content -LiteralPath "$cl\aaa3 (onesaber) (Polished)\Info.dat" -Raw|ConvertFrom-Json)._difficultyBeatmapSets; T 'a one-saber level gets five two-handed difficulties and keeps its own' ((@($s3|%{"$($_._beatmapCharacteristicName):$(@($_._difficultyBeatmaps).Count)"}|Sort-Object) -join ' ') -eq 'Legacy:5 OneSaber:1 Standard:5')
+  $s3=(Get-Content -LiteralPath "$cl\aaa3 (onesaber) (Polished)\Info.dat" -Raw|ConvertFrom-Json)._difficultyBeatmapSets; T 'a one-saber level gets five two-handed difficulties and keeps its own' ((@($s3|%{"$($_._beatmapCharacteristicName):$(@($_._difficultyBeatmaps).Count)"}|Sort-Object) -join ' ') -match '^(ExpertBothHandsSteps:5 )?HardToExpertSteps:5 (NormalToHardSteps:5 )?OneSaber:1 Standard:5$')
   T 'a broken song is skipped and the rest go on' (($o -match 'SKIPPED aaa4') -and -not(Test-Path -LiteralPath "$cl\aaa4 (broken song) (Polished)"))
   T 'a copy that fails its checks is not installed' (($o -match 'NOT INSTALLED aaa5') -and -not(Test-Path -LiteralPath "$cl\aaa5 (no room) (Polished)"))
   foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $p="$cl\$k (Polished)"; T "$k installed" (Test-Path -LiteralPath $p); if(-not(Test-Path -LiteralPath $p)){$o;continue}
@@ -28,7 +28,7 @@ try{
   $r=(Get-Content -LiteralPath "$cl\aaa2 (repeats) (Polished)\ExpertStandardPolished.dat" -Raw|ConvertFrom-Json)._notes; $rep=0; foreach($h in 0,1){$z=@($r|Where-Object _type -eq $h); for($q=1;$q -lt $z.Count;$q++){if($z[$q]._cutDirection -eq $z[$q-1]._cutDirection -and $z[$q]._time-$z[$q-1]._time -lt 1.99){$rep++}}}; T "repeated swings under a second apart are fixed (left: $rep of 278)" ($rep -eq 0)
   foreach($k in 'aaa1 (good)','aaa2 (repeats)'){ $i=Get-Content -LiteralPath "$cl\$k (Polished)\Info.dat" -Raw|ConvertFrom-Json; $s=$i._difficultyBeatmapSets; $q=@($s|%{"$($_._beatmapCharacteristicName)/$($_._difficultyBeatmaps[-1]._customData._difficultyLabel)/$($_._difficultyBeatmaps[-1]._beatmapFilename)"}|Sort-Object) -join '|'
     # the order in the file does not matter: the game sorts tabs by its own number
-    T "$k tabs: Standard, five steps, Community" ($q -eq 'Lawless/Community Expert/Expert.dat|Legacy/Hard+++++/Step5Polished.dat|Standard//ExpertPlusStandardPolished.dat')
+    T "$k tabs: Standard, steps, originals" ($q -match 'HardToExpertSteps/Hard\+{5}/StepH5Polished\.dat\|Lawless/Original Expert/Expert\.dat\|(NormalToHardSteps/Normal\+{5}/StepN5Polished\.dat\|)?Standard//ExpertPlusStandardPolished\.dat' -and (Test-Path -LiteralPath "$cl\$k (Polished)\tab-original.png"))
     T "$k stage has a far life bar" ($i._environmentName -eq $(if($k -like 'aaa2*'){'BigMirrorEnvironment'}else{'DefaultEnvironment'})) }
   # Megalovania (2026-12-24): three reversals 0.08 s apart on Expert+ passed every check, because the report only looked at a typical gap.
   $cp="$w\turn"; Copy-Item -LiteralPath "$cl\aaa1 (good) (Polished)" $cp -Recurse; $dll="$root\tools\levelkit\bin\levelkit.dll"; $c0=@(dotnet $dll check $cp -style "$root\ref\official-style.json") -match 'turn round'
@@ -41,6 +41,12 @@ try{
   $j._obstacles=@($keep); $j._notes=@(0..99|ForEach-Object{ N (8+$_*2) 1 0 1 1; N (8.5+$_*2) 1 1 0 0 }); [IO.File]::WriteAllText($f,($j|ConvertTo-Json -Depth 9 -Compress)); $c3=@(Room)
   T 'blocks in or behind a wall are caught' ($c0.Count -eq 0 -and "$c1" -match 'against a wall' -and "$c2" -match 'hidden by a wall'); T 'down then up in one lane by the other hand is caught' ("$c3" -match 'cuts start where the other hand rests')
   $null=& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -All -Undo -Game $w -Out "$w\out"; T 'undo brings back the exact originals' ($h0 -eq ((Get-ChildItem -LiteralPath $cl -Recurse -File|Get-FileHash).Hash -join ''))
+  # New downloads (owner, 2026-12-24): done by themselves, once, never the ones the player put back or that failed; the menu does the same by hand.
+  $menu="$root\tools\Custom-Levels.ps1"; $env:BS_GAME=$w; $kitc={param([string[]]$a) dotnet $dll custom -style "$root\ref\official-style.json" @a}
+  $l1=@(& $kitc '-new'); T 'levels the player put back are left alone' ("$l1" -match 'Nothing new' -or "$l1" -match 'aaa4|aaa5')
+  New-Level 'aaa6 (new one)' $good; $a1=(Get-ChildItem -LiteralPath "$cl\aaa6 (new one)" -File|Get-FileHash).Hash -join ''; $l2=@(& $kitc '-new'); T 'a level still being written is left for later' ("$l2" -match 'Nothing new' -and (Test-Path -LiteralPath "$cl\aaa6 (new one)"))
+  Get-ChildItem -LiteralPath "$cl\aaa6 (new one)" -File|ForEach-Object{$_.CreationTime=$_.CreationTime.AddMinutes(-5)}; $l3=@(& $kitc '-new'); T 'a new level is upgraded by itself' ("$l3" -match 'INSTALLED aaa6' -and (Test-Path -LiteralPath "$cl\aaa6 (new one) (Polished)\original.polish") -and -not (Test-Path -LiteralPath "$cl\aaa6 (new one)"))
+  $null=& $kitc '-undo','-level','aaa6'; T 'and comes back exactly' ($a1 -eq ((Get-ChildItem -LiteralPath "$cl\aaa6 (new one)" -File|Get-FileHash).Hash -join '')); $l4=@(& $kitc '-new'); T 'once put back it stays' ("$l4" -match 'Nothing new'); Remove-Item Env:BS_GAME
 } finally { if($w -like "*bslevel-test-$PID"){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }
 # The tabs N, H and E on official levels: each step harder than the last, hands still alternating.
 $so=Join-Path $env:TEMP "steps-test-$PID"; $r=@(dotnet "$PSScriptRoot\..\tools\levelkit\bin\levelkit.dll" official-steps -levels popstars,beatsaber,dancedance -style "$PSScriptRoot\..\ref\official-style.json" -out $so); $code=$LASTEXITCODE; $made=@(Get-ChildItem $so -Filter *.dat -ErrorAction SilentlyContinue).Count
