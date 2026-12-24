@@ -7,7 +7,7 @@ Newest first. Each entry says what changed and why.
 - **Tabs N, H and E with 13 steps on official levels.** Why: the owner wants steps from Normal upwards, and harder ones with more for both hands. The old Expert-- and Expert- are now Hard++++ and Hard+++++. On three songs first, for a play test.
 - **New baselines: Hard at 70 to 90% and Expert at 95%, by tempo and genre; how official levels use both hands at once.** Why: each step needs a measured target.
 - **Apache 2.0 licence, with a separate name policy.** Why: anyone may change and fork it, but not under the original name. MIT and GPL say nothing about names.
-- **`SECURITY.md`, `Check-Safety.ps1` and a GitHub check.** Why: skills can carry hidden instructions, and users need a way to check this one.
+- **`SECURITY.md`, `Check-Safety.ps1` and a GitHub check.** Why: skills can carry hidden instructions, and users need a way to check this one. The check covers the test files too.
 
 ## 2026-12-24 - Ready to publish
 - **The tools find Beat Saber by themselves.** Why: they only worked in the folder of the PC they were made on.
