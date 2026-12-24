@@ -9,8 +9,8 @@ $programs=@{'tools\levelkit\AssetsTools.NET.dll'='2eb5ea9e2114245efc3fb457d4c182
 # An unpacked download has no git: then every file counts.
 $list=if(Test-Path "$Root\.git"){git -C $Root ls-files -c -o --exclude-standard}else{Get-ChildItem -LiteralPath $Root -Recurse -File -Force|ForEach-Object{$_.FullName.Substring($Root.Length+1)}|Where-Object{$_ -notmatch '(^|\\)(bin|obj|dist)\\'}}
 $all=@($list)|Where-Object{Test-Path -LiteralPath "$Root\$_"}|ForEach-Object{$_ -replace '/','\'}; if(-not $all){'FAIL no files found: give the skill folder with -Root';exit 1}
-$known='.md','.txt','.ps1','.cs','.csproj','.json','.yml','.png','.gitignore','.gitattributes',''
-$isText={ [IO.Path]::GetExtension($_) -notin '.png','.zip','.dll' }; $text=@($all|Where-Object $isText); $self='tools\Check-Safety.ps1'
+$known='.md','.txt','.ps1','.cs','.csproj','.json','.yml','.png','.jpg','.gitignore','.gitattributes',''
+$isText={ [IO.Path]::GetExtension($_) -notin '.png','.jpg','.zip','.dll' }; $text=@($all|Where-Object $isText); $self='tools\Check-Safety.ps1'
 function Find($files,$rx){ foreach($f in $files){ $i=0; foreach($l in [IO.File]::ReadAllLines("$Root\$f")){ $i++; if($l -cmatch $rx){"${f}:$i"} } } }
 T 'only known kinds of file' @($all|Where-Object{[IO.Path]::GetExtension($_) -notin $known -and -not $programs[$_]})
 T 'program files are the listed ones' @($all|Where-Object{[IO.Path]::GetExtension($_) -in '.dll','.exe','.com','.scr','.msi','.bat','.cmd','.vbs','.js','.jar'}|Where-Object{$programs[$_] -ne (Get-FileHash -LiteralPath "$Root\$_" -Algorithm SHA256).Hash.ToLower()})

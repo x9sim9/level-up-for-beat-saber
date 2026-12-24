@@ -65,6 +65,7 @@ Find what you see, then do what is next to it.
 | No new tabs after a game update | The mods need an update too. Check BSManager, then look for a new version of Level Up |
 | A new custom song has no **[Polished]** version | Stay in the menu for a few minutes. If it still does not come, close the game, run **Custom levels** and choose **2**. Type part of the song name. The window tells you why a song is skipped |
 | The same custom song twice | That is normal right after an upgrade. The old one goes when you next start the game |
+| The song list jumps back while I browse | A new level has just finished upgrading, so the list was refreshed. Pick your song again |
 | A tab called **Missing Characteristic** | The song was upgraded, but the mod is not running. Install the mod again, or put the original song back |
 
 ### The game is somewhere else

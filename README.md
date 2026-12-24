@@ -4,7 +4,7 @@
 
 You get up to 15 new difficulties for each song. They are easier because they ask less of you, not because the music is slowed down.
 
-![The new difficulties in the song menu](docs/images/tab-h.png)
+![The new difficulties in the song menu](docs/images/tab-h.jpg)
 
 - **Official songs** get three new tabs. Nothing in the game's own files changes.
 - **Custom songs** get them too, plus any missing difficulty from Easy to Expert+. New downloads are upgraded for you.
@@ -57,8 +57,8 @@ Each tab shows a player with two sabers and a letter. The more plus signs, the h
 
 Not sure? Start with **Hard+++** and go up or down from there.
 
-![The N tab](docs/images/tab-n.png)
-![The E tab](docs/images/tab-e.png)
+![The N tab](docs/images/tab-n.jpg)
+![The E tab](docs/images/tab-e.jpg)
 
 ## Custom songs
 
@@ -68,7 +68,7 @@ In the usual tab, Easy to Expert+ are then new versions made by Level Up.
 
 The mapper's own levels are in the last tab, the one with an arrow around a music note.
 
-![A custom song with the tab for the original levels](docs/images/tab-original.png)
+![A custom song with the tab for the original levels](docs/images/tab-original.jpg)
 
 Prefer to do it yourself? Double-click **Custom levels** in `UserData\LevelUp`. There you can:
 
