@@ -1,0 +1,4 @@
+#!/bin/sh
+# Publishes every commit once publishing is switched on (tools/Publish.ps1 -Activate). Until then it does nothing.
+[ "$(git config --local --get publish.on)" = "yes" ] || exit 0
+exec powershell -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/tools/Publish.ps1" -Push

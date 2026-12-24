@@ -10,7 +10,7 @@ leaves ONE song in the game (owner's choice): the original folder is packed insi
 and removed. Running the tool again starts from that original, so skill improvements reach levels already done; `-Undo` brings it back.
 A changed level counts as a new one in the game: its earlier scores no longer show.
 Tabs: Standard (Easy to Expert+), "Hard+ to Expert-" with the five steps (stored as `Legacy`), "Community (original)" (stored as `Lawless`).
-Installing mods or launching the game is the `game-mods` skill's job. Game notes: `its card in the game notes`.
+Installing mods or launching the game is the `game-mods` skill's job. Its notes on Beat Saber, if there are any, say which mods are installed.
 
 ## Commands
 ```
@@ -69,12 +69,11 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds a t
 - Game closed while files are copied. Compare neighbouring steps for jumps, not only each step with its goal.
 - New custom levels: the same command with `-Level <key>`. Add rock and pop ones to `ref\genres.json` by their key first.
 
-## Publishing plan (owner, 2026-12-24): NOT before the owner says the approval is there
-1. This skill as a public GitHub repo, including the new difficulty levels for the official songs.
-2. A mod on Nexus Mods that adds those levels to the official songs.
-3. Once the repo exists: every change to the skill is published to it automatically (hook or commit step, set up then, not now).
-- The owner gets the approval first. The levels are reworked from Beat Games' own maps, so it has to come from them and cover GitHub and Nexus. Until the owner says it is there: no remote, no push, no upload, also not private.
-- Keep the repo complete all the time: tools, mod source, reference data, tests, `README.md` (exactly how to use it), and the built levels (`levels\official-steps.zip`). Before the first push: a licence chosen by the owner, no paths or names from this PC, no community levels (their mappers own those).
+## Publishing
+- `tools\Publish.ps1 -Check` says what is still missing. Never push another way.
+- Once the owner has switched it on (`-Activate`), every commit is checked and then pushed by itself. A failed check keeps the commit on this PC and says why.
+- Keep the repo complete: tools, mod source, reference data, tests, `README.md`, and the built levels. After a change to the steps, build them again, replace `levels\official-steps.zip` and run `tools\New-ModPackage.ps1`.
+- Never add community levels, songs or personal details.
 
 ## Every change
 - `CHANGELOG.md`: one entry per change, newest first: what, and why.
@@ -85,7 +84,7 @@ Official files are never edited. Our own mod (`tools\officialhardplus`) adds a t
 - Levels using group lighting (newer environments) keep their lights as they are.
 - Arcs and chains stay in the Community tab only; new and remade difficulties have none.
 - It matches measurable official habits. It does not hear the melody or lyrics like a human mapper.
-- Files in `ref` hold counts only, no level content. `levels\official-steps.zip` does hold reworked official maps: it stays on this PC until the owner says the approval is there (see Publishing plan).
+- Files in `ref` hold counts only, no level content. `levels\official-steps.zip` does hold reworked official maps: it is published only with Beat Games' approval (`tools\Publish.ps1`).
 - Polished copies are for the owner's own use. Mappers own their levels: do not upload copies.
 
 ## Changing this skill

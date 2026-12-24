@@ -1,6 +1,7 @@
 # Builds OfficialHardPlus.dll against the installed game. Usage: build.ps1 -Out <folder>
-param([Parameter(Mandatory)][string]$Out,[string]$Game='C:\Program Files (x86)\Steam\steamapps\common\Beat Saber')
-$csc=(Get-ChildItem 'C:\Program Files\dotnet\sdk\*\Roslyn\bincore\csc.dll'|Sort-Object FullName|Select-Object -Last 1).FullName
+param([Parameter(Mandatory)][string]$Out,[string]$Game)
+$Game=& "$PSScriptRoot\..\Find-Game.ps1" $Game; New-Item -ItemType Directory -Force $Out|Out-Null; $Out=(Resolve-Path $Out).Path
+$csc=(Get-ChildItem "$(Split-Path (Get-Command dotnet).Source)\sdk\*\Roslyn\bincore\csc.dll"|Sort-Object FullName|Select-Object -Last 1).FullName
 $m="$Game\Beat Saber_Data\Managed"
 $refs=@(Get-ChildItem $m -Filter *.dll|ForEach-Object FullName)+"$Game\Libs\0Harmony.dll"|ForEach-Object{"-r:`"$_`""}
 $rsp=Join-Path $Out 'build.rsp'

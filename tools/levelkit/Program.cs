@@ -1,5 +1,5 @@
 using LevelKit; using System.Diagnostics; using System.Text.Json;
-var game = Environment.GetEnvironmentVariable("BS_GAME") ?? @"C:\Program Files (x86)\Steam\steamapps\common\Beat Saber"; string Arg(string n, string d = null) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : d; }
+var game = Find.Game(); string Arg(string n, string d = null) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : d; }
 switch (args.FirstOrDefault()) {
   case "study": { var o = Read.Official(game).Where(m => m.Diff >= 0).ToList(); var s = Study.Run(o); s.source = "Beat Saber " + File.ReadAllText(Path.Combine(game, "BeatSaberVersion.txt")).Trim(); File.WriteAllText(Arg("-out"), JsonSerializer.Serialize(s)); Console.WriteLine($"{s.source}: {s.levels} levels, {s.maps} maps, {s.notes} notes"); break; }
   case "table": { var s = Style.Load(Arg("-style")); foreach (var k in s.metrics["Expert"].Keys) Console.WriteLine(k.PadRight(17) + string.Join(" | ", Geo.DiffNames.Select(d => s.metrics[d].TryGetValue(k, out var b) ? $"{b.p5,6:0.##} {b.p50,6:0.##} {b.p95,6:0.##}" : ""))); foreach (var t in s.thinning) Console.WriteLine(t.Key + ": " + string.Join(", ", t.Value.Select(x => $"{x.Key} {x.Value:0.00}"))); break; }

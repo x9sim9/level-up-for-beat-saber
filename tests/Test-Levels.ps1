@@ -1,7 +1,7 @@
 # Runs in a throwaway game folder. Checks the promises SKILL.md makes, on small made-up levels.
 $ErrorActionPreference='Stop'; $fail=0; function T($n,$ok){ if($ok){"PASS $n"}else{"FAIL $n";$script:fail++} }
 $root=Split-Path (Split-Path $PSCommandPath); $tool="$root\tools\Optimise-Level.ps1"; $w=Join-Path $env:TEMP "bslevel-test-$PID"; $cl="$w\Beat Saber_Data\CustomLevels"
-$real='C:\Program Files (x86)\Steam\steamapps\common\Beat Saber\Beat Saber_Data\CustomLevels'; $egg=Get-ChildItem -LiteralPath $real -Recurse -File|Where-Object{$_.Extension -eq ".egg" -and $_.Length -gt 1MB}|Sort-Object Length|Select-Object -First 1
+$real="$(& "$root\tools\Find-Game.ps1")\Beat Saber_Data\CustomLevels"; $egg=Get-ChildItem -LiteralPath $real -Recurse -File|Where-Object{$_.Extension -eq ".egg" -and $_.Length -gt 1MB}|Sort-Object Length|Select-Object -First 1
 function New-Level($name,$notes,$mode='Standard',$stage='DefaultEnvironment'){ $d="$cl\$name"; New-Item -ItemType Directory -Force $d|Out-Null; Copy-Item -LiteralPath $egg.FullName "$d\song.egg"
   [IO.File]::WriteAllText("$d\Info.dat",(@{_version='2.0.0';_songName=$name;_songSubName='';_songAuthorName='t';_levelAuthorName='t';_beatsPerMinute=120;_songTimeOffset=0;_shuffle=0;_shufflePeriod=0.5;_previewStartTime=1;_previewDuration=5;_songFilename='song.egg';_coverImageFilename='c.jpg';_environmentName=$stage;_difficultyBeatmapSets=@(@{_beatmapCharacteristicName=$mode;_difficultyBeatmaps=@(@{_difficulty='Expert';_difficultyRank=7;_beatmapFilename='Expert.dat';_noteJumpMovementSpeed=12;_noteJumpStartBeatOffset=-1})})}|ConvertTo-Json -Depth 9))
   [IO.File]::WriteAllText("$d\Expert.dat",(@{_version='2.0.0';_notes=$notes;_obstacles=@();_events=@()}|ConvertTo-Json -Depth 5 -Compress)) }

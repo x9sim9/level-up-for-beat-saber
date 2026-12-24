@@ -12,7 +12,7 @@ It learns from the official levels in your own copy of the game: how fast they a
 - .NET SDK 6 or newer.
 - Close Beat Saber before installing anything.
 
-If your game is not in the default folder, add `-Game "<your Beat Saber folder>"` to the PowerShell commands, and set `BS_GAME` to that folder for the `levelkit` commands.
+The tools find the game in your Steam libraries. If they do not, add `-Game "<your Beat Saber folder>"` to the PowerShell commands, and set `BS_GAME` to that folder for the `levelkit` commands.
 
 ## Use it through Claude
 Put this folder in `.claude\skills\beat-saber-level` in your user folder. Then ask in plain words, for example "polish my custom level 56917" or "add the five steps to POP/STARS".
@@ -42,6 +42,9 @@ Restart Beat Saber. The song has `[Polished]` after its name and these tabs:
 The game counts it as a new song, so earlier scores on it do not show.
 
 ### Official levels
+The quick way uses the ready-made steps for 125 songs: run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\New-ModPackage.ps1`, then unpack `dist\OfficialHardPlus-<version>.zip` into your Beat Saber folder.
+
+To make the steps yourself, for example for a music pack that is not in the set:
 1. Build the tools: `dotnet build tools\levelkit -c Release -o tools\levelkit\bin`
 2. Build the levels: `dotnet tools\levelkit\bin\levelkit.dll official-steps -levels all -style ref\official-style.json -out <data folder>` (6 to 10 minutes). For a few songs, list them instead of `all`: `-levels popstars,beatsaber`. It writes a new `index.json` each time. The ready-made set is in `levels\official-steps.zip`.
 3. Build the mod: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\officialhardplus\build.ps1 -Out <mod folder>`
@@ -83,5 +86,10 @@ Each step asks about what the average official Expert asks when it is slowed dow
 - `ref\` - what was learned: `conventions.md` (rules and numbers), `lessons.md` (what went wrong and why), and the data files
 - `tools\levelkit` - the level tool, `tools\officialhardplus` - the mod
 - `levels\official-steps.zip` - the five steps for all 125 official songs, ready to copy
+- `publish\` - the text for the mod page and the readme inside the mod zip
+- `tools\Publish.ps1` - checks the repo and publishes it (`-Check` sends nothing)
 - `tests\Test-Levels.ps1` - run before and after every change
 - `CHANGELOG.md` - what changed and why
+
+## Licences
+The two included libraries are listed in `THIRD-PARTY-NOTICES.md`. The levels in `levels\official-steps.zip` are reworked from Beat Games' maps and are not covered by this repo's licence.

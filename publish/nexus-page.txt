@@ -1,0 +1,34 @@
+[size=4][b]Five new difficulties between Hard and Expert, on 125 official songs[/b][/size]
+
+Hard is comfortable, but Expert is too fast? This mod adds five steps in between: [b]Hard+, Hard++, Hard+++, Expert-- and Expert-[/b]. The music always plays at full speed, so you no longer need practice mode and its stretched sound.
+
+[b]How the steps are made[/b]
+Each step asks about as much as the average official Expert asks when it is slowed down.
+[list]
+[*]Songs under 130 BPM: 70, 75, 80, 85 and 90% of Expert
+[*]Songs at 130 BPM and up: 60, 65, 70, 75 and 80% of Expert
+[/list]
+They are built from each song's own Expert by a tool that measures how fast your hands move, how your wrists turn and how much there is to read. They are not made by a human mapper.
+
+[b]Needs[/b]
+[list]
+[*]Beat Saber 1.47.0 on PC
+[*]BSIPA
+[*]SongCore
+[/list]
+
+[b]Install[/b]
+Close the game and unpack the zip into your Beat Saber folder. Pick an official song, then the tab with two sabers and an H.
+
+[b]Remove[/b]
+Delete Plugins\OfficialHardPlus.dll and the folder UserData\OfficialHardPlus.
+
+[b]Good to know[/b]
+[list]
+[*]It covers 125 songs. Songs from other music packs get no new steps yet, and songs you do not own stay locked.
+[*]No game file is changed. No score from these steps goes to a leaderboard.
+[*]On songs with a demanding Hard, the lowest steps can be easier than Hard.
+[*]After a game update the mod may need a new version.
+[/list]
+
+Beat Saber and its levels belong to Beat Games.

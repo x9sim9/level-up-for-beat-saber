@@ -1,0 +1,2 @@
+# The hook runs in sh, which cannot read Windows line endings.
+hooks/* text eol=lf

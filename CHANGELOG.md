@@ -1,6 +1,12 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-24 - Ready to publish
+- **The tools find Beat Saber by themselves.** Why: they only worked in the folder of the PC they were made on.
+- **`New-ModPackage.ps1` builds, tests and packs the mod**, with a page text and a readme. Why: Nexus Mods needs one zip, and it must never be packed untested.
+- **`Publish.ps1` checks the repo and pushes every commit, once switched on.** Why: the owner wants changes published automatically, but nothing before approval. It is off by default and refuses a repo without a licence, with personal details, or with failing tests.
+- **Credits for the two included libraries.** Why: their licence asks for it.
+
 ## 2026-12-24 - Every level, all ten difficulties
 - **Custom levels are graded by what they ask, not by their label.** Why: labels are unreliable. A grader learned from every official difficulty, with tempo and genre, picks the right starting point. Tested on songs it had not seen: 75% exactly right, never more than one off.
 - **Custom levels get the five steps in their own tab**, replacing the single Hard+. Why: one halfway step was the wrong measure and could not fit every level.
