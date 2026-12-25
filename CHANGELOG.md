@@ -9,6 +9,7 @@ Newest first. Each entry says what changed and why.
 - **The README and skill guide show what the skill offers people who make levels.** Why: the owner sees that what it knows is useful for finishing, fixing and tuning a map. Building from only a song is called experimental, because there is no tool for it and nobody has tried it.
 - **The comparison with official levels was measured again: 91 to 98% in range, not 97 to 98%.** Why: the old figures were from before the wrist, lane and hand rules, and would have been published.
 - **The commands `mind` and `lanes` work again.** Why: they still looked for the steps outside the tabs, and stopped with an error.
+- **The tests no longer fail while Beat Saber is open.** Why: the tool rightly refuses to install while the game runs, but it also refused in the tests' own folder, which has no game in it.
 
 ## 2026-12-24 - Level Up for Beat Saber (1.6.0)
 - **The project and the mod are now called Level Up for Beat Saber.** Why: the owner's choice of name. No mod on Nexus Mods or BeatMods and no project found on GitHub uses it. The mod's files are now `LevelUp.dll` and `UserData\LevelUp`; the skill keeps its name.

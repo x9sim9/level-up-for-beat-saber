@@ -4,7 +4,9 @@ namespace LevelKit;
 // The upgraded folder holds its original packed (original.polish, a zip), checked by hash before the original folder is removed.
 public static class Custom {
   public const string End = " (Polished)", Pack = "original.polish", Report = "polish-report.txt", Wait = "original-still-here.txt";
-  static string levels, work, list; static bool GameRuns() => Process.GetProcessesByName("Beat Saber").Length > 0;
+  static string levels, work, list;
+  // A folder without the game's program cannot be the one that is running (the tests use such a folder). Paths are not compared: a folder link would fool that.
+  static bool GameRuns() => Process.GetProcessesByName("Beat Saber").Length > 0 && (levels == null || File.Exists(Path.Combine(levels, "..", "..", "Beat Saber.exe")));
   static readonly JsonSerializerOptions Nice = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
   // While a song is being played the mod keeps a file: this tool then rests, so the game has the PC to itself.
   static readonly string rest = Environment.GetEnvironmentVariable("LEVELUP_PAUSE"); static DateTime looked;
