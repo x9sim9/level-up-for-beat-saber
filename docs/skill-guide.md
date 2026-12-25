@@ -1,8 +1,14 @@
 # Use Level Up with Claude
 
-The skill teaches Claude how Level Up makes and checks levels. You ask in plain words, and Claude runs the tools for you.
+The skill gives Claude what we learned from 126 official songs: how swings flow, how much a player can read at once, what makes a level tiring, and what the official levels never do. It also gives Claude the tools to measure any level against that. You ask in plain words.
 
-**You do not need this to play.** The [mod](../README.md) works without Claude. Use the skill when you want to fix one song, understand a level, or change how levels are made.
+**Use it to:**
+
+- [make your own levels](#make-your-own-levels): finish the missing difficulties, or find out why a map feels wrong
+- [tune a level](#say-how-it-feels) to you or to somebody else
+- [change the rules](#change-the-rules) that levels are made by
+
+**You do not need this to play.** The [mod](../README.md) works without Claude.
 
 ## Install
 
@@ -27,6 +33,37 @@ Copy one of these and change the song. You can use its name, or the number at th
 - `Try to upgrade 56917, but do not install it yet. Tell me what you would change.`
 - `Upgrade all my custom songs and tell me which ones failed.`
 - `Put the original version of Crazy Shuffle back.`
+
+### Make your own levels
+
+Your map must be in the game's folder for custom levels. It needs one difficulty with at least 20 blocks.
+
+**Finish what is missing**
+
+- `I made only an Expert for my map Night Drive. Make the other difficulties, but do not install them yet.`
+- `Compare my Hard with the official ones at this tempo. Where is it too easy, and where too hard?`
+
+**Improve what you have**
+
+- `Check my map Night Drive for awkward swings, and tell me the time and the hand for each one.`
+- `Is my Expert really an Expert?`
+- `Which blocks are hidden by a wall, or cannot be reached because the other hand is there?`
+
+**Learn the craft**
+
+- `What do official Expert levels do before and after a moment for both hands?`
+- `How much time should I leave between two swings of one hand on a Hard at 128 BPM?`
+
+**Start from a song (experimental)**
+
+- `Help me build a Hard for my song. Start with the first 20 seconds, follow the rules of the official levels, and check it before we go on.`
+
+Good to know:
+
+- **There is no button that turns a song into a level.** Claude helps you build the first difficulty, and you decide what fits the music. The tools make the others from it. Building from only a song has not been tested much yet, so try a short part first.
+- **Your own blocks are kept** in the last tab. The usual tab gets new versions made by Level Up.
+- **Sharing your map?** The tabs N, H and E only show for players who have the mod. Everybody sees Easy to Expert+. Check the rules of the site you upload to about levels made with a tool.
+- **Only share levels made from your own map.** Others belong to Beat Games or to their mapper.
 
 ### Understand a level
 

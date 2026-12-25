@@ -10,7 +10,7 @@ This is the first public version.
 ## Download
 
 - **To play:** `Level-Up-mod-1.6.0.zip`
-- **To change how levels are made, with Claude:** `Level-Up-skill-1.6.0.zip`
+- **To make or improve levels yourself, with Claude:** `Level-Up-skill-1.6.0.zip`
 
 You do not need the files called "Source code".
 
@@ -24,7 +24,7 @@ First time? Follow the [full steps](https://github.com/OWNER/REPO#before-you-sta
 
 ## What is in it
 
-- Three new tabs with five difficulties each: N, H and E. [See how they work](https://github.com/OWNER/REPO#how-the-new-difficulties-work).
+- Three new tabs with five difficulties each: N, H and E. [See how they are made](https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md).
 - New custom songs are upgraded for you while you are in the menus. You can turn this off.
 - In custom songs, Easy to Expert+ are new versions. The mapper's own levels are kept in the last tab.
 

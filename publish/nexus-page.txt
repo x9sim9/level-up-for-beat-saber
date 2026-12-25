@@ -15,10 +15,18 @@ You know the song by heart, but the next difficulty is always one jump too far. 
 [/list]
 Not sure? Start with [b]Hard+++[/b]. The pictures on this page show each tab in the game.
 
-[size=4][b]How it works[/b][/size]
-Many players can finish Expert when the song is slowed down. So 126 official songs were measured to learn what a slowed Expert asks of you: how many swings, how much to read, how tiring it is. Each new difficulty asks the same, with the music at full speed. Hard+++, for example, asks about as much as an average Expert at 70% speed, or 80% on slower songs.
+[size=4][b]None of it is random[/b][/size]
+Level Up learned its rules from 126 official songs: what they do, and what they never ask of you. Click any of these to see how it works:
+[list]
+[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#where-your-wrist-is][b]Where your wrist is[/b][/url] after every swing, so the next block always follows on
+[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-much-you-have-to-read][b]How much you have to read[/b][/url] at once, so a pattern does not hit you faster than you can take it in
+[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-fast-each-hand-must-be][b]How fast each hand must be[/b][/url], compared with official songs of the same tempo
+[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-tiring-it-gets][b]How tiring it gets[/b][/url], so you make it to the end of the song
+[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#what-you-can-see-and-reach][b]What you can see and reach[/b][/url], so nothing hides behind a wall or your other hand
+[/list]
+Each new difficulty asks about as much of you as a slowed-down official level, with the music at full speed. Hard+++, for example, is like an average Expert at 70% speed, or 80% on slower songs. [url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-a-new-difficulty-is-made]See how one is made[/url].
 
-Every level is then checked: no blocks hidden by walls, no awkward wrist twists, no hand in the way of the other. The first steps in tab H are often a little easier than the official Hard. If they are too easy for you, start higher.
+The first steps in tab H are often a little easier than the official Hard. If they are too easy for you, start higher.
 
 [size=4][b]Good to know before you install[/b][/size]
 No official game file is changed, and the new difficulties on official songs never go to a leaderboard.

@@ -9,7 +9,7 @@ if($Off){ git -C $root config --local publish.on no; git -C $root config --local
 if($Push -and (git -C $root config --local --get publish.on) -ne 'yes'){'Publishing is off: nothing sent.'; exit 1}
 if($Activate -and -not $Remote){'Give the address of the GitHub repo with -Remote.'; exit 1}
 # The release notes name the repo: its address is known from now on.
-if($Activate -and $Remote -match 'github\.com[/:]([^/]+/[^/]+?)(\.git)?$'){ $name=$Matches[1]; foreach($f in 'publish\release-notes.md','tools\Check-Safety.ps1'){ $x=[IO.File]::ReadAllText("$root\$f"); [IO.File]::WriteAllText("$root\$f",$x.Replace('OWNER/REPO',$name)) }
+if($Activate -and $Remote -match 'github\.com[/:]([^/]+/[^/]+?)(\.git)?$'){ $name=$Matches[1]; foreach($f in 'publish\release-notes.md','publish\nexus-page.txt','tools\Check-Safety.ps1'){ $x=[IO.File]::ReadAllText("$root\$f"); [IO.File]::WriteAllText("$root\$f",$x.Replace('OWNER/REPO',$name)) }
   if(git -C $root status --porcelain -- publish tools){ $x=[IO.File]::ReadAllText("$root\CHANGELOG.md"); $i=$x.IndexOf("`n## "); [IO.File]::WriteAllText("$root\CHANGELOG.md",$x.Insert($i,"`n## $(Get-Date -Format yyyy-MM-dd) - Published at $name`n- **The release notes link to the GitHub repo.** Why: its address is known now.`n")); git -C $root commit -q -m "Name the GitHub repo in the release notes" -m "Why: the address is only known when the owner publishes." -- CHANGELOG.md publish/release-notes.md tools/Check-Safety.ps1 } }
 T 'a licence is chosen' (Test-Path "$root\LICENSE") 'no LICENSE file'
 foreach($f in 'README.md','CHANGELOG.md','SKILL.md','THIRD-PARTY-NOTICES.md','NOTICE','TRADEMARK.md','SECURITY.md'){ T "$f is there" (Test-Path "$root\$f") }

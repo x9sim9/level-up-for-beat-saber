@@ -94,7 +94,7 @@ Only the Steam version was tested.
 
 Some songs do not have every tab. A tab is only added when all five of its difficulties pass their checks.
 
-How hard is each one? See [the new difficulties, explained](difficulties.md#what-each-one-aims-for).
+How hard is each one? See [the 15 new difficulties](how-it-works.md#the-15-new-difficulties).
 
 ## Ask for help
 

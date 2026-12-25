@@ -4,10 +4,20 @@
 
 No more slowing the music down in practice mode. Every new difficulty plays at full speed, with the song sounding the way it should.
 
-- **Every custom song you download is ready to play at your level.** That great track with only an Expert+ map? It automatically gets the full range from Easy to Expert+, plus 15 new difficulties in between.
+- **Every custom song you download is ready to play at your level.** That great track with only an Expert+ map? It automatically gets [the full range from Easy to Expert+](docs/how-it-works.md#how-custom-songs-get-easy-to-expert), plus [15 new difficulties](docs/how-it-works.md#the-15-new-difficulties) in between.
 - **Every official song you own gets 15 new difficulties too.** Take 5 steps on the way from Normal to Hard, and 10 on the way from Hard to Expert.
 
-Pick a song you gave up on, start one step above what you can finish, and work your way up.
+**None of it is random.** Level Up learned its rules from [126 official songs](docs/how-it-works.md#what-we-learned-from-the-official-levels): what they do and what they never ask of you. Every new difficulty is built around how you really play:
+
+- [Where your wrist is](docs/how-it-works.md#where-your-wrist-is) after every swing, so the next block always follows on
+- [How much you have to read](docs/how-it-works.md#how-much-you-have-to-read) at once, so a pattern does not hit you faster than you can take it in
+- [How fast each hand must be](docs/how-it-works.md#how-fast-each-hand-must-be), compared with official songs of the same tempo
+- [How tiring it gets](docs/how-it-works.md#how-tiring-it-gets), so you make it to the end of the song
+- [What you can see and reach](docs/how-it-works.md#what-you-can-see-and-reach), so nothing hides behind a wall or your other hand
+
+Curious? Click any of them, or see [how a new difficulty is made](docs/how-it-works.md#how-a-new-difficulty-is-made).
+
+**Do you make levels yourself?** The same knowledge comes as [a skill for Claude](#make-your-own-levels). Use it to finish, fix and tune your own maps.
 
 ## See it in the game
 
@@ -25,9 +35,9 @@ Both are on the [Releases page](../../releases/latest).
 | I want to | Download | Do I need Claude? |
 |---|---|---|
 | Play the new difficulties | `Level-Up-mod` | No |
-| Change how levels are made, with Claude's help | `Level-Up-skill` | Yes. See the [skill guide](docs/skill-guide.md) |
+| Make or improve levels, with Claude's help | `Level-Up-skill` | Yes. See the [skill guide](docs/skill-guide.md) |
 
-Most people only need the mod. The rest of this page is about the mod.
+Most people only need the mod. The steps below are for the mod.
 
 ## Before you start
 
@@ -65,25 +75,18 @@ Each tab shows a player with two sabers and a letter. The more plus signs, the h
 
 Not sure? Start with **Hard+++** and go up or down from there.
 
-## How the new difficulties work
+## How it works
 
 **The idea:** many players can finish Expert when the song is slowed down. So we measured what a slowed Expert asks of you, and made levels that ask the same with the music at full speed.
 
-1. **Learn from the official levels.** We measured 126 official songs: how many swings, how much time for each hand, how much to read at once, and how tiring they are.
-2. **Set a target for each step.** Hard+++, for example, asks about as much as an average Expert played at 70% speed, or 80% on slower songs.
-3. **Compare like with like.** Each song is compared with official songs of a similar tempo and style.
-4. **Rework the level.** The program keeps the moments that carry the music, and picks blocks that flow from one swing to the next.
-5. **Check it.** No blocks hidden by walls, no awkward wrist twists, no hand in the way of the other. A level that fails is made again or left out.
+1. **Learn** from 629 official difficulties what makes a level flow, and what makes it hard.
+2. **Set a target** for each step, from official songs of a similar tempo. Hard+++, for example, asks about as much as an average Expert at 70% speed, or 80% on slower songs.
+3. **Rework** the song's own Hard or Expert. The moments that carry the music stay, and every block follows from where your hand is.
+4. **Check** wrists, reading, speed, stamina and sight again. A level that fails is made again or left out.
 
-| Tab | Made from | Asks as much as | On slower songs (under 130 BPM) |
-|---|---|---|---|
-| **N** | Hard | Hard at 70, 75, 80, 85, 90% speed | the same |
-| **H** | Expert | Expert at 60, 65, 70, 75, 80% speed | 70, 75, 80, 85, 90% |
-| **E** | Expert | Expert at 65, 70, 75, 80, 85% speed | 75, 80, 85, 90, 95% |
+The first steps in tab H are often [a little easier than the official Hard](docs/how-it-works.md#why-can-hard-feel-easier-than-hard). If they are too easy for you, start higher.
 
-The first steps in tab H are often a little easier than the official Hard. If they are too easy for you, start higher.
-
-**Want all of it?** [The new difficulties, explained](docs/difficulties.md) has the numbers for each one, every rule and the reason for it.
+**[Read how it works](docs/how-it-works.md).** It is written in plain words, with the numbers, the method and the code one click deeper.
 
 ## Custom songs
 
@@ -98,6 +101,20 @@ Prefer to do it yourself? Double-click **Custom levels** in `UserData\LevelUp`. 
 - upgrade one song, or all of them
 - put an original back
 - turn automatic upgrades off or on
+
+## Make your own levels
+
+Level Up also comes as a skill for [Claude](https://claude.com/claude-code), an AI assistant. It gives Claude everything we learned from the official levels, and the tools to measure a map against them.
+
+| You have | What it does for you |
+|---|---|
+| **One finished difficulty** | Makes the others, from Easy to Expert+, in the style of the official levels |
+| **A map that does not feel right** | Finds awkward swings, blocks hidden by walls, hands in each other's way and jumps in difficulty. Then fixes them |
+| **A label you are not sure of** | Tells you if your Expert really plays like an Expert |
+| **A player in mind** | Tunes a level to them: less for the left hand, more with both hands, slower to read |
+| **Only a song and an idea** | Helps you build it by the dos and don'ts of the official levels, and checks each part. This is new and experimental: it does not turn a song into a level by itself |
+
+Your own version is always kept. See the [skill guide](docs/skill-guide.md#make-your-own-levels) for how to install it and what to ask.
 
 ## Update or remove
 

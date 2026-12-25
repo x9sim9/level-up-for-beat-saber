@@ -31,7 +31,7 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 
 ## First rule: hand and wrist
 A block must follow from where the last cut of its colour left the hand: swipe up, then the next one is cut down from high. Read "Hand and wrist" in `ref\conventions.md` before making or changing any pattern, and never add, move or remove a block without walking that hand again.
-- See it: `dotnet tools\levelkit\bin\levelkit.dll wrist-scan <folder of levels> -style ref\official-style.json` (awkward cuts per 100 blocks), `flow -levels popstars -wrist ref\wrist.json` (each awkward move in the steps, with time and hand).
+- See it: `dotnet tools\levelkit\bin\levelkit.dll wrist-scan <folder of levels> -style ref\official-style.json` (awkward cuts per 100 blocks), `flow "<game>\UserData\LevelUp" -levels popstars -wrist ref\wrist.json` (each awkward move in the steps, with time and hand).
 - The report's `awkward` column must be near 0 for made difficulties.
 
 ## Second rule: a lane must be readable
@@ -54,7 +54,7 @@ Read "Walls and the other hand" in `ref\conventions.md`. No block in, against or
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
 ## Steps on official levels
-Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert----- to Expert- from Expert with more moments for both hands. Speeds and results: `docs\difficulties.md` (change it when `Baseline.StepSpeeds` or the rules change). Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
+Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert----- to Expert- from Expert with more moments for both hands. Speeds and results: `docs\how-it-works.md` (change it when `Baseline.StepSpeeds` or the rules change). Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
 Official files are never edited. Our own mod (`tools\mod`) adds the tabs while the game runs, from `<game>\UserData\LevelUp` (`index.json` + the `.dat` files).
 - Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
 - Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>` (every level that shall have the tab, or `-levels all`: it writes a new `index.json`; all 125 songs take 6 to 10 minutes). The owner's favourites: `favoritesLevelIds` in the game's `PlayerData.dat`. One line per step; a FAIL is never installed. `-tabs NHE` picks tabs. `... merge -from <folder> -into <folder>` puts single songs into an existing set.
@@ -97,6 +97,9 @@ Official files are never edited. Our own mod (`tools\mod`) adds the tabs while t
 - It matches measurable official habits. It does not hear the melody or lyrics like a human mapper.
 - Files in `ref` hold counts only, no level content. Built steps are reworked official maps and stay on the PC they were built on.
 - Polished copies are for the owner's own use. Mappers own their levels: do not upload copies.
+
+## Helping somebody build a level
+The tool needs one finished difficulty with 20 blocks or more; from that it makes the others. It does NOT turn a song into a level: say so when asked. For a level from scratch, use what is in `ref\conventions.md` as the guide while the person (or you, block by block) writes the first difficulty, then measure it with `scan`, `wrist-scan`, `rooms` and `grade`, fix what they show, and let the tool make the rest. This way of working has not been tried by the owner yet: call it experimental, start with one short part of the song, and let the person play it. Their own blocks stay in the last tab; tabs N, H and E only show for players who have the mod.
 
 ## Changing this skill
 Run `tests\Test-Levels.ps1` before and after. All must pass. A changed placement or density rule also needs `validate`, compared with the figures in `ref\conventions.md`.

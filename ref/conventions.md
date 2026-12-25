@@ -38,6 +38,7 @@ Read from the game's own scenes, all in `stages.json`. 7.8 m on most stages; 6.5
 | Hard to Expert | 97% | 95% | 80% |
 
 The style was learned from all 126 songs, these 25 included, so the figures are somewhat flattering. This measures style, not fun.
+Measured again on 2026-12-25, with the wrist, lane and hand rules: Expert+ to Expert 94%, Expert+ to Hard 98%, Expert to Normal 98%, Expert to Easy 98%, Expert to Expert+ 91%, Hard to Expert 93%. `docs\how-it-works.md` shows these.
 
 ## Demand: what a level asks, moment by moment (`Demand.cs`)
 - Burst (2 s): each swing costs more the sooner it follows the hand's last one, the further the hand travels, and the more awkward it is (turn, crossover, sideways, both hands doing different things). Stamina (40 s): arm work.

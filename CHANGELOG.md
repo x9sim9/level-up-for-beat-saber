@@ -3,9 +3,12 @@ Newest first. Each entry says what changed and why.
 
 ## 2026-12-25 - Say first why a player wants it (1.6.0)
 - **README, mod page and release notes open with what the player gets**: every custom song at your level, 15 new difficulties on every official song. Why: the owner found the two best features too far down, and wants the text to speak to a player.
-- **New page `docs/difficulties.md`, with a short version in the README:** how the difficulties are made, the target of each one and the rules. Why: players should understand what they play and why. The figures are the typical values of the 1,875 steps built on 125 official songs.
+- **New page `docs/how-it-works.md`, linked from every statement at the top of the README:** what was learned from the official levels, the five things that make a level hard, and how each difficulty is made. Plain words first, numbers and code behind a click. Why: players should understand what they play and why. The figures are the typical values of the 1,875 steps built on 125 official songs.
 - **It says openly that the first steps in tab H are often easier than Hard.** Why: Hard+ has more swings than the official Hard on only about a third of the songs. The help page said "some songs".
 - **All pictures are together near the top of the README.** Why: the owner wants to see at a glance how it looks.
+- **The README and skill guide show what the skill offers people who make levels.** Why: the owner sees that what it knows is useful for finishing, fixing and tuning a map. Building from only a song is called experimental, because there is no tool for it and nobody has tried it.
+- **The comparison with official levels was measured again: 91 to 98% in range, not 97 to 98%.** Why: the old figures were from before the wrist, lane and hand rules, and would have been published.
+- **The commands `mind` and `lanes` work again.** Why: they still looked for the steps outside the tabs, and stopped with an error.
 
 ## 2026-12-24 - Level Up for Beat Saber (1.6.0)
 - **The project and the mod are now called Level Up for Beat Saber.** Why: the owner's choice of name. No mod on Nexus Mods or BeatMods and no project found on GitHub uses it. The mod's files are now `LevelUp.dll` and `UserData\LevelUp`; the skill keeps its name.
