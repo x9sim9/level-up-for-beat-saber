@@ -1,14 +1,22 @@
 # Level Up for Beat Saber
 
-**Hard is too easy, but Expert is too fast? Level Up adds the difficulties in between.**
+**You know the song. Hard stopped making you sweat weeks ago, and Expert still knocks you out before the first chorus. Level Up fills that gap, so your next step up is finally within reach.**
 
-You get up to 15 new difficulties for each song. They are easier because they ask less of you, not because the music is slowed down.
+No more slowing the music down in practice mode. Every new difficulty plays at full speed, with the song sounding the way it should.
 
-![The new difficulties in the song menu](docs/images/tab-h.jpg)
+- **Every custom song you download is ready to play at your level.** That great track with only an Expert+ map? It automatically gets the full range from Easy to Expert+, plus 15 new difficulties in between.
+- **Every official song you own gets 15 new difficulties too.** Take 5 steps on the way from Normal to Hard, and 10 on the way from Hard to Expert.
 
-- **Official songs** get three new tabs. Nothing in the game's own files changes.
-- **Custom songs** get them too, plus any missing difficulty from Easy to Expert+. New downloads are upgraded for you.
-- **You keep the original levels.** On custom songs they move to a tab of their own.
+Pick a song you gave up on, start one step above what you can finish, and work your way up.
+
+## See it in the game
+
+| | |
+|---|---|
+| ![Normal+ to Normal+++++ in the song menu](docs/images/tab-n.jpg)<br>**Tab N:** 5 steps from Normal towards Hard | ![Hard+ to Hard+++++ in the song menu](docs/images/tab-h.jpg)<br>**Tab H:** 5 steps from Hard towards Expert |
+| ![Expert----- to Expert- in the song menu](docs/images/tab-e.jpg)<br>**Tab E:** 5 more towards Expert, with both hands together more often | ![A custom song with the mapper's own levels in the last tab](docs/images/tab-original.jpg)<br>**Custom songs:** all the new tabs, and the mapper's own levels in the last one |
+
+Click a picture to see it larger.
 
 ## Which download do I need?
 
@@ -45,20 +53,37 @@ New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows eac
 
 Not there? Go to [Something is not working](docs/help.md#something-is-not-working).
 
-## Choose your difficulty
+## Find your difficulty
 
 Each tab shows a player with two sabers and a letter. The more plus signs, the harder. For Expert it is the other way round: the more minus signs, the easier.
 
-| Tab | For you if | From easiest to hardest |
+| You are here | Go to | From easiest to hardest |
 |---|---|---|
-| **N** | Normal is too easy, Hard is too hard | Normal+ to Normal+++++ |
-| **H** | Hard is too easy, Expert is too fast | Hard+ to Hard+++++ |
-| **E** | You want more moves with both hands at once | Expert----- to Expert- |
+| Normal is too easy, Hard is too much | **N** | Normal+, Normal++, Normal+++, Normal++++, Normal+++++ |
+| Hard is too easy, Expert is too fast | **H** | Hard+, Hard++, Hard+++, Hard++++, Hard+++++ |
+| You want to use both hands together more | **E** | Expert-----, Expert----, Expert---, Expert--, Expert- |
 
 Not sure? Start with **Hard+++** and go up or down from there.
 
-![The N tab](docs/images/tab-n.jpg)
-![The E tab](docs/images/tab-e.jpg)
+## How the new difficulties work
+
+**The idea:** many players can finish Expert when the song is slowed down. So we measured what a slowed Expert asks of you, and made levels that ask the same with the music at full speed.
+
+1. **Learn from the official levels.** We measured 126 official songs: how many swings, how much time for each hand, how much to read at once, and how tiring they are.
+2. **Set a target for each step.** Hard+++, for example, asks about as much as an average Expert played at 70% speed, or 80% on slower songs.
+3. **Compare like with like.** Each song is compared with official songs of a similar tempo and style.
+4. **Rework the level.** The program keeps the moments that carry the music, and picks blocks that flow from one swing to the next.
+5. **Check it.** No blocks hidden by walls, no awkward wrist twists, no hand in the way of the other. A level that fails is made again or left out.
+
+| Tab | Made from | Asks as much as | On slower songs (under 130 BPM) |
+|---|---|---|---|
+| **N** | Hard | Hard at 70, 75, 80, 85, 90% speed | the same |
+| **H** | Expert | Expert at 60, 65, 70, 75, 80% speed | 70, 75, 80, 85, 90% |
+| **E** | Expert | Expert at 65, 70, 75, 80, 85% speed | 75, 80, 85, 90, 95% |
+
+The first steps in tab H are often a little easier than the official Hard. If they are too easy for you, start higher.
+
+**Want all of it?** [The new difficulties, explained](docs/difficulties.md) has the numbers for each one, every rule and the reason for it.
 
 ## Custom songs
 
@@ -67,8 +92,6 @@ Download songs as you always do. Level Up finds the new ones and upgrades them w
 In the usual tab, Easy to Expert+ are then new versions made by Level Up.
 
 The mapper's own levels are in the last tab, the one with an arrow around a music note.
-
-![A custom song with the tab for the original levels](docs/images/tab-original.jpg)
 
 Prefer to do it yourself? Double-click **Custom levels** in `UserData\LevelUp`. There you can:
 

@@ -94,17 +94,7 @@ Only the Steam version was tested.
 
 Some songs do not have every tab. A tab is only added when all five of its difficulties pass their checks.
 
-### How hard is each one?
-
-The new difficulties are compared with official levels that are slowed down. **Hard+** at full speed asks about as much of you as an average Expert level at 60% speed. On songs slower than 130 beats a minute it is 70%.
-
-| Tab | Compared with | Slow songs (under 130 BPM) | Faster songs |
-|---|---|---|---|
-| **N** | Hard | 70, 75, 80, 85, 90% | the same |
-| **H** | Expert | 70, 75, 80, 85, 90% | 60, 65, 70, 75, 80% |
-| **E** | Expert | 75, 80, 85, 90, 95% | 65, 70, 75, 80, 85% |
-
-Some songs have a very hard Hard. On those, the first steps in the H tab can be easier than Hard.
+How hard is each one? See [the new difficulties, explained](difficulties.md#what-each-one-aims-for).
 
 ## Ask for help
 

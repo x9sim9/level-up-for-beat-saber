@@ -1,15 +1,26 @@
-[size=5][b]Hard is too easy, but Expert is too fast?[/b][/size]
+[size=5][b]Hard stopped making you sweat. Expert still knocks you out. Play what comes in between.[/b][/size]
 
-Level Up adds up to 15 new difficulties in between, for the official songs you own and for your custom songs. The music always plays at full speed.
+You know the song by heart, but the next difficulty is always one jump too far. Level Up fills that gap, so your next step up is finally within reach. And you never have to slow the music down in practice mode again.
 
 [size=4][b]What you get[/b][/size]
 [list]
-[*][b]Tab N:[/b] five steps from Normal to Hard
-[*][b]Tab H:[/b] five steps from Hard to Expert
-[*][b]Tab E:[/b] five steps below Expert, with more moves for both hands at once
-[*][b]Custom songs[/b] also get any missing difficulty from Easy to Expert+
-[*][b]New custom songs[/b] are upgraded for you while you are in the menus
+[*][b]Every custom song you download, ready at your level.[/b] It automatically gets the full range from Easy to Expert+, plus 15 new difficulties in between
+[*][b]Every official song you own gets 15 new difficulties too.[/b] Take 5 steps on the way from Normal to Hard, and 10 on the way from Hard to Expert
 [/list]
+[size=4][b]Find your difficulty[/b][/size]
+[list]
+[*][b]Tab N:[/b] Normal is too easy, Hard is too much. Normal+ to Normal+++++
+[*][b]Tab H:[/b] Hard is too easy, Expert is too fast. Hard+ to Hard+++++
+[*][b]Tab E:[/b] the same climb with both hands together more often. Expert----- (easiest) to Expert-
+[/list]
+Not sure? Start with [b]Hard+++[/b]. The pictures on this page show each tab in the game.
+
+[size=4][b]How it works[/b][/size]
+Many players can finish Expert when the song is slowed down. So 126 official songs were measured to learn what a slowed Expert asks of you: how many swings, how much to read, how tiring it is. Each new difficulty asks the same, with the music at full speed. Hard+++, for example, asks about as much as an average Expert at 70% speed, or 80% on slower songs.
+
+Every level is then checked: no blocks hidden by walls, no awkward wrist twists, no hand in the way of the other. The first steps in tab H are often a little easier than the official Hard. If they are too easy for you, start higher.
+
+[size=4][b]Good to know before you install[/b][/size]
 No official game file is changed, and the new difficulties on official songs never go to a leaderboard.
 
 In a custom song, Easy to Expert+ in the usual tab are new versions. [b]The mapper's own levels move to the last tab.[/b] The upgraded song counts as a new song, so its old scores do not show. You can put the original back at any time.

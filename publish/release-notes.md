@@ -1,6 +1,11 @@
 # Level Up for Beat Saber 1.6.0
 
-The first public version. It adds up to 15 difficulties between Normal, Hard and Expert, to official and custom songs.
+Hard too easy, Expert too much? Your next step up is now within reach, with the music at full speed.
+
+- **Every custom song you download** automatically gets the full range from Easy to Expert+, plus 15 new difficulties in between.
+- **Every official song you own** gets 15 new difficulties too: 5 on the way from Normal to Hard, and 10 on the way from Hard to Expert.
+
+This is the first public version.
 
 ## Download
 
@@ -19,8 +24,7 @@ First time? Follow the [full steps](https://github.com/OWNER/REPO#before-you-sta
 
 ## What is in it
 
-- Three new tabs for official songs: N, H and E.
-- The same tabs for custom songs, plus any missing difficulty from Easy to Expert+.
+- Three new tabs with five difficulties each: N, H and E. [See how they work](https://github.com/OWNER/REPO#how-the-new-difficulties-work).
 - New custom songs are upgraded for you while you are in the menus. You can turn this off.
 - In custom songs, Easy to Expert+ are new versions. The mapper's own levels are kept in the last tab.
 

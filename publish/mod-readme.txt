@@ -1,5 +1,9 @@
 LEVEL UP FOR BEAT SABER
-New difficulties between Normal, Hard and Expert.
+Your next step up is finally within reach.
+
+  - Every custom song you download gets the full range from Easy to
+    Expert+, plus 15 new difficulties in between.
+  - Every official song you own gets 15 new difficulties too.
 
 
 YOU NEED

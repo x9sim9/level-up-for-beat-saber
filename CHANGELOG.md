@@ -1,6 +1,12 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-25 - Say first why a player wants it (1.6.0)
+- **README, mod page and release notes open with what the player gets**: every custom song at your level, 15 new difficulties on every official song. Why: the owner found the two best features too far down, and wants the text to speak to a player.
+- **New page `docs/difficulties.md`, with a short version in the README:** how the difficulties are made, the target of each one and the rules. Why: players should understand what they play and why. The figures are the typical values of the 1,875 steps built on 125 official songs.
+- **It says openly that the first steps in tab H are often easier than Hard.** Why: Hard+ has more swings than the official Hard on only about a third of the songs. The help page said "some songs".
+- **All pictures are together near the top of the README.** Why: the owner wants to see at a glance how it looks.
+
 ## 2026-12-24 - Level Up for Beat Saber (1.6.0)
 - **The project and the mod are now called Level Up for Beat Saber.** Why: the owner's choice of name. No mod on Nexus Mods or BeatMods and no project found on GitHub uses it. The mod's files are now `LevelUp.dll` and `UserData\LevelUp`; the skill keeps its name.
 - **Custom levels get the tabs N, H and E too.** Why: the owner tested them on three official songs and wants them everywhere.

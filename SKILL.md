@@ -54,7 +54,7 @@ Read "Walls and the other hand" in `ref\conventions.md`. No block in, against or
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
 ## Steps on official levels
-Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert----- to Expert- from Expert with more moments for both hands. Speeds: `docs\help.md`, "How hard is each one?". Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
+Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert----- to Expert- from Expert with more moments for both hands. Speeds and results: `docs\difficulties.md` (change it when `Baseline.StepSpeeds` or the rules change). Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
 Official files are never edited. Our own mod (`tools\mod`) adds the tabs while the game runs, from `<game>\UserData\LevelUp` (`index.json` + the `.dat` files).
 - Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
 - Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>` (every level that shall have the tab, or `-levels all`: it writes a new `index.json`; all 125 songs take 6 to 10 minutes). The owner's favourites: `favoritesLevelIds` in the game's `PlayerData.dat`. One line per step; a FAIL is never installed. `-tabs NHE` picks tabs. `... merge -from <folder> -into <folder>` puts single songs into an existing set.
