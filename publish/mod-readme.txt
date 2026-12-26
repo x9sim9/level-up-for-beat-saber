@@ -1,14 +1,16 @@
 LEVEL UP FOR BEAT SABER
-Your next step up is finally within reach.
+Slide any difficulty to exactly what you can handle.
 
+  - Every difficulty gets a slider from 50% to 100%. The music always
+    plays at full speed. Only the blocks get easier.
   - Every custom song you download gets the full range from Easy to
-    Expert+, plus 15 new difficulties in between.
-  - Every official song you own gets 15 new difficulties too.
+    Expert+, each with the slider.
 
 
 YOU NEED
   - Beat Saber 1.47.0 on PC, from Steam
-  - BSIPA and SongCore (install them with BSManager)
+  - BSIPA, SongCore and BeatSaberMarkupLanguage
+    (install them with BSManager)
   - .NET Runtime, free from Microsoft
 
   Not sure? Carry on. The installer tells you what is missing.
@@ -20,18 +22,19 @@ INSTALL
   3. Copy the folders "Plugins" and "UserData" from this zip into the
      folder that opens.
   4. There, open "UserData", then "LevelUp". Double-click "Build levels".
-  5. Wait for DONE. Official songs take about 20 minutes on a fast PC,
-     over an hour on a slower one. Custom songs come next.
+  5. Wait for DONE. It takes 15 minutes or more.
      Do not start Beat Saber yet.
-  6. Start Beat Saber and pick a song. Look for the tabs N, H and E.
+  6. Start Beat Saber and pick a song. Look for the tab LU.
 
 
-CHOOSE YOUR DIFFICULTY
-  N   Normal is too easy      Normal+ to Normal+++++
-  H   Hard is too easy        Hard+ to Hard+++++
-  E   More with both hands    Expert----- (easiest) to Expert-
+FIND YOUR LEVEL
+  1. Pick a song and open the tab LU. Choose a difficulty.
+  2. Move "Speed". Not sure? Take the difficulty that is just too hard
+     for you and start at 75%.
+  3. Found the perfect spot? Press the heart to save it as a favourite.
 
-  Not sure? Start with Hard+++.
+  Life         up to 500%, so you can take more damage before you fail
+  No crouching takes out the walls you have to duck under
 
 
 CUSTOM SONGS

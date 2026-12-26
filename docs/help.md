@@ -13,7 +13,7 @@ You do this once. It takes about 10 minutes.
 
 Start Beat Saber from Steam. When you see the menu, close it.
 
-### 2. Add BSIPA and SongCore
+### 2. Add the other mods
 
 The easiest way is BSManager, a free program for Beat Saber mods.
 
@@ -22,7 +22,7 @@ The easiest way is BSManager, a free program for Beat Saber mods.
 3. Open the file to install BSManager.
 4. Open BSManager and choose your Steam version of Beat Saber on the left. It shows the version number, which should be **1.47.0**.
 5. Open the **Mods** tab.
-6. Tick **BSIPA** and **SongCore**, then click **Install or update**. Other mods they need are added for you.
+6. Tick **BSIPA**, **SongCore** and **BeatSaberMarkupLanguage**, then click **Install or update**. Other mods they need are added for you.
 7. Start Beat Saber once more, then close it.
 
 Does BSManager say that no mods are available yet for your version? Then the game was updated a short time ago. Wait until the mods have caught up.
@@ -51,7 +51,7 @@ Find what you see, then do what is next to it.
 | **Beat Saber was not found** | Your game is not in a Steam folder. See [the game is somewhere else](#the-game-is-somewhere-else) |
 | **Beat Saber was started meanwhile** | Close the game and run **Build levels** again. Nothing was changed |
 | **another upgrade is running** | Level Up is still finishing a song. Wait a few minutes and try again |
-| **LEFT OUT ...** | Nothing to do. One tab of that song did not pass a check, so it was not added |
+| **LEFT OUT ...** | Nothing to do. A few speeds did not pass a check. The slider plays the nearest one |
 | **SKIPPED** or **NOT INSTALLED** | Nothing to do. That song cannot be upgraded, and stays as it was |
 | **more than one level matches** | Type more of the song name |
 | The window closed by itself | Double-click **Build levels** again. Finished levels are only put in place at the end, so nothing is broken |
@@ -60,12 +60,13 @@ Find what you see, then do what is next to it.
 
 | You see | Do this |
 |---|---|
-| No new tabs on any song | Check that `LevelUp.dll` is in the `Plugins` folder of the game. Then run **Build levels** again |
-| No new tabs on one official song | Did you add its music pack later? Run **Build levels** again. Still nothing? A few songs cannot get the new tabs |
-| No new tabs after a game update | The mods need an update too. Check BSManager, then look for a new version of Level Up |
+| No **LU** tab on any song | Check that `LevelUp.dll` is in the `Plugins` folder of the game. Then run **Build levels** again |
+| No **LU** tab on one official song | Did you add its music pack later? Run **Build levels** again. Still nothing? Ask for help below |
+| No **LU** tab after a game update | The mods need an update too. Check BSManager, then look for a new version of Level Up |
 | A new custom song has no **[Polished]** version | Stay in the menu for a few minutes. If it still does not come, close the game, run **Custom levels** and choose **2**. Type part of the song name. The window tells you why a song is skipped |
 | The same custom song twice | That is normal right after an upgrade. The old one goes when you next start the game |
 | The song list jumps back while I browse | A new level has just finished upgrading, so the list was refreshed. Pick your song again |
+| The heart is grey | This song already has five favourites. Remove one first |
 | A tab called **Missing Characteristic** | The song was upgraded, but the mod is not running. Install the mod again, or put the original song back |
 
 ### The game is somewhere else
@@ -87,14 +88,11 @@ Only the Steam version was tested.
 | Tab picture | Holds |
 |---|---|
 | The usual tab | Easy to Expert+ |
-| Two sabers and **N** | Normal+ to Normal+++++ |
-| Two sabers and **H** | Hard+ to Hard+++++ |
-| Two sabers and **E** | Expert----- to Expert-, with more moves for both hands at once |
+| Two sabers and **LU** | Easy to Expert+, each with a slider from 50% to 100% |
+| Two sabers and a **heart** | Your favourites for this song. The tab is only there when you have saved one |
 | An arrow around a music note | The mapper's original levels (custom songs only) |
 
-Some songs do not have every tab. A tab is only added when all five of its difficulties pass their checks.
-
-How hard is each one? See [the 15 new difficulties](how-it-works.md#the-15-new-difficulties).
+How much easier is each speed? See [what each speed asks of you](how-it-works.md#what-each-speed-asks-of-you).
 
 ## Ask for help
 
@@ -104,4 +102,4 @@ Open an [issue](../../../issues) and tell us:
 2. the name of the song
 3. your Beat Saber version
 
-If a level feels wrong, add the difficulty and the time in the song. "Hard++ on POP/STARS, at 1:20, the left hand cannot get there" is perfect.
+If a level feels wrong, add the difficulty and the time in the song. "Expert at 70% on POP/STARS, at 1:20, the left hand cannot get there" is perfect.

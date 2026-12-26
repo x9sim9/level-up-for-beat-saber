@@ -65,35 +65,35 @@ Good to know:
 - **From a song takes more than one try.** Claude splits the song into voice, drums, bass and the rest, writes a first difficulty that follows them, and makes the others from it. You play it and say what feels wrong. It has been tried on one song so far.
 - **It needs extra tools the first time**, about 3 GB. Claude asks before it downloads them. Everything else in this guide works without them.
 - **Your own blocks are kept** in the last tab. The usual tab gets new versions made by Level Up.
-- **Sharing your map?** The tabs N, H and E only show for players who have the mod. Everybody sees Easy to Expert+. Check the rules of the site you upload to about levels made with a tool.
+- **Sharing your map?** The LU tab only shows for players who have the mod. Everybody sees Easy to Expert+. Check the rules of the site you upload to about levels made with a tool.
 - **Only share levels made from your own map.** Others belong to Beat Games or to their mapper.
 
 ### Understand a level
 
 - `How hard is RAWFEAR really? The mapper calls it Expert.`
 - `Why does the Expert level of LEGACY feel so awkward for my left hand?`
-- `Compare Hard++ and Hard+++ on POP/STARS. What gets harder?`
+- `Compare Expert at 70% and 80% on POP/STARS. What gets harder?`
 - `Which of my custom songs have blocks behind walls?`
 
 ### Say how it feels
 
 Name the song, the difficulty and the time. That is enough for Claude to find the spot.
 
-- `Dance, Dance on Hard++: at about 1:10 the left hand is too fast. Take a look.`
-- `Damage on Expert--- is a good challenge, but Expert-- is too big a jump.`
-- `On songs over 170 BPM, all the H steps are too hard for me. Make them easier.`
+- `Dance, Dance, Expert at 70%: at about 1:10 the left hand is too fast. Take a look.`
+- `Damage on Expert at 75% is a good challenge, but 80% is too big a jump.`
+- `On songs over 170 BPM, Expert at 60% is still too hard for me. Make it easier.`
 
 ### Official songs
 
-- `Build the new difficulties for POP/STARS and Damage only.`
-- `I bought a new music pack. Add the new difficulties to it.`
+- `Build the slider levels for POP/STARS and Damage only.`
+- `I bought a new music pack. Add the slider to it.`
 - `Beat Saber was updated. Check that everything still works, and learn the new levels.`
 
 ### Change the rules
 
 Ask for a test on a few songs first. Install everywhere only when you like the result.
 
-- `I want more moves for both hands in the H tab. Try it on three songs I know.`
+- `I want more moves for both hands. Try it on three songs I know.`
 - `Never put two colours behind each other in one lane. Show me what that does to the levels before you install it.`
 - `Undo the last change to the rules and build my test songs again.`
 
@@ -126,7 +126,7 @@ Each upgraded song has a file `polish-report.txt` in its folder.
 | `Mapper's Expert: plays as Hard (2.2)` | Measured against official levels, this Expert is really a Hard. 0 is Easy, 4 is Expert+ |
 | `Hard: remade from Expert: 594 blocks` | Which difficulty it was made from |
 | `NOTE` | A small difference from the goal. Fine to play |
-| `LEFT OUT tab E` | One of its five difficulties failed a check, so the tab was not added |
-| `FAIL` | A check failed. If `LEFT OUT` follows, only that tab is missing. If not, the song is not installed |
+| `LEFT OUT 2 speeds` | Two speeds failed a check. The slider plays the nearest one |
+| `FAIL` | A check failed. The song is not installed. After `work` in a line with a speed, it only means a little lighter or heavier than planned |
 
 Want to change the code? See [For developers](development.md).

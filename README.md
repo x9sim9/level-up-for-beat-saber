@@ -2,12 +2,14 @@
 
 **You know the song. Hard stopped making you sweat weeks ago, and Expert still knocks you out before the first chorus. Level Up fills that gap, so your next step up is finally within reach.**
 
-No more slowing the music down in practice mode. Every new difficulty plays at full speed, with the song sounding the way it should.
+Pick a song, pick a difficulty, and slide it to exactly the level you want. The music always plays at full speed. Only the blocks get easier.
 
-- **Every custom song you download is ready to play at your level.** That great track with only an Expert+ map? It automatically gets [the full range from Easy to Expert+](docs/how-it-works.md#how-custom-songs-get-easy-to-expert), plus [15 new difficulties](docs/how-it-works.md#the-15-new-difficulties) in between.
-- **Every official song you own gets 15 new difficulties too.** Take 5 steps on the way from Normal to Hard, and 10 on the way from Hard to Expert.
+- **Every difficulty gets a slider from 50% to 100%.** Love how Expert feels, but cannot keep up yet? Play it at 70% today and 75% next week. It is still [that song's Expert, with its own challenges](docs/how-it-works.md#what-makes-a-song-special-stays).
+- **Every custom song you download is ready to play at your level.** That great track with only an Expert+ map? It automatically gets [the full range from Easy to Expert+](docs/how-it-works.md#how-custom-songs-get-easy-to-expert), each with the slider.
+- **Save your favourites.** Found the perfect spot? Press the heart, and it is one click away next time.
+- **Play it your way.** Get up to five times the life, or take out the walls that make you crouch.
 
-**None of it is random.** Level Up learned its rules from [126 official songs](docs/how-it-works.md#what-we-learned-from-the-official-levels): what they do and what they never ask of you. Every new difficulty is built around how you really play:
+**None of it is random.** Level Up learned its rules from [126 official songs](docs/how-it-works.md#what-we-learned-from-the-official-levels): what they do and what they never ask of you. Every level it makes is built around how you really play:
 
 - [Where your wrist is](docs/how-it-works.md#where-your-wrist-is) after every swing, so the next block always follows on
 - [How much you have to read](docs/how-it-works.md#how-much-you-have-to-read) at once, so a pattern does not hit you faster than you can take it in
@@ -15,16 +17,18 @@ No more slowing the music down in practice mode. Every new difficulty plays at f
 - [How tiring it gets](docs/how-it-works.md#how-tiring-it-gets), so you make it to the end of the song
 - [What you can see and reach](docs/how-it-works.md#what-you-can-see-and-reach), so nothing hides behind a wall or your other hand
 
-Curious? Click any of them, or see [how a new difficulty is made](docs/how-it-works.md#how-a-new-difficulty-is-made).
+Curious? Click any of them, or see [how a level is made easier](docs/how-it-works.md#how-a-level-is-made-easier).
 
 **Do you make levels yourself?** The same knowledge comes as [a skill for Claude](#make-your-own-levels). Use it to finish, fix and tune your own maps.
 
 ## See it in the game
 
-| | |
+| The LU tab | The favourites tab |
 |---|---|
-| ![Normal+ to Normal+++++ in the song menu](docs/images/tab-n.jpg)<br>**Tab N:** 5 steps from Normal towards Hard | ![Hard+ to Hard+++++ in the song menu](docs/images/tab-h.jpg)<br>**Tab H:** 5 steps from Hard towards Expert |
-| ![Expert----- to Expert- in the song menu](docs/images/tab-e.jpg)<br>**Tab E:** 5 more towards Expert, with both hands together more often | ![A custom song with the mapper's own levels in the last tab](docs/images/tab-original.jpg)<br>**Custom songs:** all the new tabs, and the mapper's own levels in the last one |
+| [![A custom song in the tab LU, set to Expert at 80%](docs/images/slider.jpg)](docs/images/slider.jpg) | [![A saved favourite named Expert 80%, with a bin to remove it](docs/images/favourites.jpg)](docs/images/favourites.jpg) |
+| Pick a difficulty, then set **Speed** and **Life**. The heart saves it | Your saved picks for this song. The bin removes one |
+
+This is a custom song. Its last tab, an arrow around a music note, holds the mapper's own levels.
 
 Click a picture to see it larger.
 
@@ -34,19 +38,20 @@ Both are on the [Releases page](../../releases/latest).
 
 | I want to | Download | Do I need Claude? |
 |---|---|---|
-| Play the new difficulties | `Level-Up-mod` | No |
+| Play | `Level-Up-mod` | No |
 | Make or improve levels, with Claude's help | `Level-Up-skill` | Yes. See the [skill guide](docs/skill-guide.md) |
 
 Most people only need the mod. The steps below are for the mod.
 
 ## Before you start
 
-You need these four things. If 2, 3 or 4 is missing, the installer stops and tells you how to get it.
+You need these five things. If one of 2 to 5 is missing, the installer stops and tells you how to get it.
 
 1. **Beat Saber 1.47.0 on PC, from Steam.** Start it once, then close it.
 2. **BSIPA**, which lets the game use mods.
 3. **SongCore**, which adds custom songs and extra tabs.
-4. **.NET Runtime**, a free program from Microsoft.
+4. **BeatSaberMarkupLanguage**, which draws the sliders.
+5. **.NET Runtime**, a free program from Microsoft.
 
 New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows each click.
 
@@ -58,33 +63,47 @@ New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows eac
 4. Open your Downloads folder and double-click the **Level-Up-mod** file. It is a zip: folders packed into one file.
 5. Copy the two folders inside it, **Plugins** and **UserData**, into the game's folder. If Windows asks, choose to replace the files.
 6. In the game's folder, open **UserData**, then **LevelUp**. Double-click **Build levels**.
-7. Wait until the window says **DONE**. Official songs take about 20 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
-8. Start Beat Saber and pick a song. You should see the new tabs next to the usual one.
+7. Wait until the window says **DONE**. The official songs take about 15 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
+8. Start Beat Saber and pick a song. You should see the new **LU** tab next to the usual one.
 
 Not there? Go to [Something is not working](docs/help.md#something-is-not-working).
 
-## Find your difficulty
+## Find your level
 
-Each tab shows a player with two sabers and a letter. The more plus signs, the harder. For Expert it is the other way round: the more minus signs, the easier.
+1. Pick a song and open the **LU** tab: two sabers with the letters LU. LU is short for Level Up.
+2. Choose a difficulty.
+3. Move **Speed** to where you want it. 100% is the level as it was made. Lower is easier.
+4. Press **Play**.
 
-| You are here | Go to | From easiest to hardest |
-|---|---|---|
-| Normal is too easy, Hard is too much | **N** | Normal+, Normal++, Normal+++, Normal++++, Normal+++++ |
-| Hard is too easy, Expert is too fast | **H** | Hard+, Hard++, Hard+++, Hard++++, Hard+++++ |
-| You want to use both hands together more | **E** | Expert-----, Expert----, Expert---, Expert--, Expert- |
+| You are here | Start with |
+|---|---|
+| Easy is too easy, Normal is too much | **Normal** at 75% |
+| Normal is too easy, Hard is too much | **Hard** at 75% |
+| Hard is too easy, Expert is too much | **Expert** at 75% |
+| Expert is too easy, Expert+ is too much | **Expert+** at 75% |
 
-Not sure? Start with **Hard+++** and go up or down from there.
+Go up or down 5% from there. Level Up remembers your choice for every song and difficulty.
+
+### More you can set
+
+| | What it does |
+|---|---|
+| **Heart** | Saves this difficulty and speed in the **favourites** tab, the one with a heart. Each song can have five |
+| **Bin** | Removes a favourite. It asks first |
+| **Life** | From 100% to 500%. At 200% you can take twice the damage before you fail |
+| **No crouching** | Takes out the walls you have to duck under. Walls you step around stay |
+
+Life and No crouching stay as you set them, on every song. They only work in Level Up's own tabs, so the normal levels and their leaderboards are never affected.
 
 ## How it works
 
-**The idea:** many players can finish Expert when the song is slowed down. So we measured what a slowed Expert asks of you, and made levels that ask the same with the music at full speed.
+**The idea:** many players can finish Expert when the song is slowed down. So we measured what a slowed Expert asks of you, and make levels that ask the same with the music at full speed.
 
 1. **Learn** from 629 official difficulties what makes a level flow, and what makes it hard.
-2. **Set a target** for each step, from official songs of a similar tempo. Hard+++, for example, asks about as much as an average Expert at 70% speed, or 80% on slower songs.
-3. **Rework** the song's own Hard or Expert. The moments that carry the music stay, and every block follows from where your hand is.
-4. **Check** wrists, reading, speed, stamina and sight again. A level that fails is made again or left out.
-
-The first steps in tab H are often [a little easier than the official Hard](docs/how-it-works.md#why-can-hard-feel-easier-than-hard). If they are too easy for you, start higher.
+2. **Set a target** for each speed: what this very level would ask of you if it were slowed down that much.
+3. **Find what makes the level special**, such as long runs, wide swings or off-beat blocks, and protect it.
+4. **Take away** as little as possible elsewhere, until every moment is within the target. Every block still follows from where your hand is.
+5. **Check** wrists, reading, speed, stamina and sight again.
 
 **[Read how it works](docs/how-it-works.md).** It is written in plain words, with the numbers, the method and the code one click deeper.
 
@@ -130,7 +149,7 @@ Your own version is always kept. See the [skill guide](docs/skill-guide.md#make-
 ## Questions
 
 **Does it change my scores?**
-Scores on the usual official difficulties are not touched. The new difficulties on official songs never go to a leaderboard. An upgraded custom song counts as a new song, so its old scores do not show.
+Scores on the usual official difficulties are not touched. Levels in Level Up's own tabs never go to a leaderboard. An upgraded custom song counts as a new song, so its old scores do not show.
 
 **Does it work on Quest?**
 No, only on PC. A Quest headset connected to a PC is fine, as long as the game runs on the PC.

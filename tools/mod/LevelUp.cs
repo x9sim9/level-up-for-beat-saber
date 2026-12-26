@@ -7,384 +7,182 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using HMUI;
 using IPA;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace LevelUp
 {
-    // Adds up to three tabs of named steps to official levels listed in UserData\LevelUp\index.json:
-    // N (from Normal towards Hard), H (from Hard towards Expert) and E (like H, with more moments for both hands).
-    // Nothing in the game's own files changes, and their scores are never sent to a leaderboard.
+    // Three tabs on every song it has levels for: LU (the usual difficulties with a speed from 50% to 100%), Remix (a new version of the level)
+    // and the player's favourites. The song always plays at full speed. Nothing in the game's own files changes, and scores are never sent.
     [Plugin(RuntimeOptions.SingleStartInit)]
     public class Plugin
     {
         [Init]
         public void Init(IPA.Logging.Logger logger)
         {
-            State.Write = s => logger.Info(s);
-            State.WriteError = s => logger.Error(s);
+            Store.Write = s => logger.Info(s); Store.WriteError = s => logger.Error(s);
             // Before SongCore reads the songs.
-            try { NewLevels.Finish(NewLevels.Levels); } catch (Exception e) { State.WriteError("Old copies stay for now: " + e.Message); }
+            try { NewLevels.Finish(NewLevels.Levels); } catch (Exception e) { Store.WriteError("Old copies stay for now: " + e.Message); }
         }
 
         [OnStart]
         public void OnStart()
         {
-            Official();
-            try { NewLevels.Start(); } catch (Exception e) { State.WriteError("New custom levels are not upgraded by themselves: " + e.Message); }
-        }
-
-        void Official()
-        {
             try
             {
-                var folder = Path.Combine(IPA.Utilities.UnityGame.UserDataPath, "LevelUp");
-                if (!System.IO.File.Exists(Path.Combine(folder, "index.json"))) { State.Register(TabIconPatch.Icon); /* custom levels use the tab types too */ State.Write("No levels built yet. Close the game and run \"Build levels.cmd\" in " + folder); return; }
-                State.Load(folder);
-                State.Register(TabIconPatch.Icon);
-                State.PatchAll(new Harmony("levelup.beatsaber"));
-                State.Write("Ready: extra steps for " + string.Join(", ", State.Levels.Keys));
+                var folder = Path.Combine(IPA.Utilities.UnityGame.UserDataPath, "LevelUp"); Store.Load(folder); Tabs.Register(Pictures.Icon); Patches.Place(new Harmony("levelup.beatsaber")); CustomSongs.Follow();
+                Store.Write(Store.Levels.Count == 0 ? "No official levels built yet. Close the game and run \"Build levels.cmd\" in " + folder : "Ready: " + Store.Levels.Count + " official levels");
             }
-            catch (Exception e) { State.WriteError("Not active, official levels are as usual: " + e); }
+            catch (Exception e) { Store.WriteError("Not active, levels are as usual: " + e); }
+            try { NewLevels.Start(); } catch (Exception e) { Store.WriteError("New custom levels are not upgraded by themselves: " + e.Message); }
         }
 
         [OnExit]
         public void OnExit() { }
     }
 
-    public class Entry { public string Name, File; public float Speed, Offset; public int Notes, Walls, Bombs; }
-
-    public static class State
+    public static class Tabs
     {
-        // A song with only an H tab uses the game's own "Legacy" tab type for it. Songs that have a real Legacy tab (their first maps), and songs with
-        // more than one of our tabs, use tab types of their own, registered with SongCore. The tabs then stand in the order N, H, E.
-        public const BeatmapCharacteristic Tab = BeatmapCharacteristic.Legacy;
-        public static readonly string[] Letters = { "N", "H", "E" };
-        static readonly string[] ownNames = { "NormalToHardSteps", "HardToExpertSteps", "ExpertBothHandsSteps" };
-        public static string Hint(string letter) { return letter == "N" ? "Two sabers, steps between Normal and Hard" : letter == "E" ? "Two sabers, steps below Expert with more for both hands at once" : "Two sabers, steps between Hard and Expert"; }
+        public static readonly string[] Names = { "LU", "RX", "FAV" };
+        // SongCore's names for them; LevelUpN, H and E belonged to version 1.
+        static readonly string[] ids = { "LevelUpSpeed", "LevelUpRemix", "LevelUpFavourites" };
+        static readonly string[] hints = { "Level Up: pick a difficulty and a speed", "Remix: a new version of this level", "Your favourites" };
         public static readonly Dictionary<string, BeatmapCharacteristic> Own = new Dictionary<string, BeatmapCharacteristic>();
-        static readonly HashSet<string> useOwn = new HashSet<string>();
-        public static BeatmapCharacteristic TabOf(string levelId, string letter)
-        {
-            BeatmapCharacteristic c; if (letter == "H" && !useOwn.Contains(levelId)) return Tab;
-            return Own.TryGetValue(letter, out c) ? c : (BeatmapCharacteristic)(-1);
-        }
-        // Level, tab letter, difficulty button.
-        public static Dictionary<string, Dictionary<string, Dictionary<BeatmapDifficulty, Entry>>> Levels = new Dictionary<string, Dictionary<string, Dictionary<BeatmapDifficulty, Entry>>>();
-        public static string LetterOf(string levelId, BeatmapCharacteristic tab)
-        {
-            Dictionary<string, Dictionary<BeatmapDifficulty, Entry>> t; if (levelId == null || !Levels.TryGetValue(levelId, out t)) return null;
-            foreach (var l in t.Keys) if (TabOf(levelId, l) == tab) return l;
-            return null;
-        }
-        // Set only while the game writes the difficulty names of one of our tabs.
-        public static Dictionary<BeatmapDifficulty, Entry> Naming;
-        public static Action<string> Write = s => { };
-        public static Action<string> WriteError = s => { };
+        public static string Of(BeatmapCharacteristic c) { foreach (var o in Own) if (o.Value == c) return o.Key; return null; }
 
-        public static void Load(string folder)
-        {
-            Levels.Clear(); useOwn.Clear(); RealLegacy.Clear();
-            foreach (var x in (JArray)JObject.Parse(System.IO.File.ReadAllText(Path.Combine(folder, "index.json")))["levels"])
-            {
-                var tabs = new Dictionary<string, Dictionary<BeatmapDifficulty, Entry>>();
-                // Older lists have one set of steps per song: the H tab.
-                var list = x["tabs"] != null ? ((JArray)x["tabs"]).Select(t => new KeyValuePair<string, JToken>((string)t["letter"], t["steps"])) : new[] { new KeyValuePair<string, JToken>("H", x["steps"]) };
-                foreach (var t in list)
-                {
-                    var all = new Dictionary<BeatmapDifficulty, Entry>();
-                    foreach (var s in (JArray)t.Value)
-                    {
-                        var f = Path.Combine(folder, (string)s["file"]);
-                        if (System.IO.File.Exists(f)) all[(BeatmapDifficulty)(int)s["slot"]] = Read(s, f);
-                    }
-                    if (all.Count > 0 && Letters.Contains(t.Key)) tabs[t.Key] = all;
-                }
-                if (tabs.Count == 0) continue;
-                var id = (string)x["levelId"]; Levels[id] = tabs; if ((bool?)x["hasLegacy"] == true) RealLegacy.Add(id); if ((bool?)x["hasLegacy"] == true || tabs.Count > 1 || !tabs.ContainsKey("H")) useOwn.Add(id);
-            }
-        }
-
-        // SongCore gives tab types it registers the numbers after the game's own six, in order. Without SongCore only songs that can use the Legacy type get a tab.
+        // SongCore gives the tab types it registers the numbers after the game's own six, in order.
         public static void Register(Func<string, Sprite> icon)
         {
-            Own.Clear();
-            try
+            Own.Clear(); var c = Type.GetType("SongCore.Collections, SongCore"); if (c == null) throw new Exception("SongCore is not installed");
+            for (int k = 0; k < Names.Length; k++)
             {
-                var c = Type.GetType("SongCore.Collections, SongCore"); if (c == null) throw new Exception("SongCore is not installed");
-                for (int k = 0; k < Letters.Length; k++)
-                {
-                    var l = Letters[k]; Sprite i = null; try { i = icon(l); } catch (Exception e) { WriteError("Tab " + l + " without a picture: " + e.Message); }
-                    c.GetMethod("RegisterCustomCharacteristic").Invoke(null, new object[] { i, Hint(l), Hint(l), ownNames[k], ownNames[k], false, false, 89 + k });
-                    int n = 6; foreach (var x in (System.Collections.IEnumerable)c.GetProperty("customCharacteristics").GetValue(null, null)) { if (((BeatmapCharacteristicSO)x).serializedName == ownNames[k]) { Own[l] = (BeatmapCharacteristic)n; break; } n++; }
-                    if (!Own.ContainsKey(l)) throw new Exception("tab type " + l + " was not accepted");
-                }
-            }
-            catch (Exception e)
-            {
-                WriteError("Songs that need tab types of their own get fewer tabs: " + e.Message); Own.Clear();
-                foreach (var id in useOwn.ToList()) if (!RealLegacy.Contains(id) && Levels[id].ContainsKey("H")) { var h = Levels[id]["H"]; Levels[id].Clear(); Levels[id]["H"] = h; useOwn.Remove(id); } else Levels.Remove(id);
-            }
-        }
-        static readonly HashSet<string> RealLegacy = new HashSet<string>();
-
-        static Entry Read(JToken x, string f)
-        {
-            return new Entry { Name = (string)x["name"], File = f, Speed = (float)x["speed"], Offset = (float)x["offset"], Notes = (int)x["notes"], Walls = (int)x["walls"], Bombs = (int)x["bombs"] };
-        }
-
-        public static void PatchAll(Harmony h)
-        {
-            // The leaderboard guard goes first: if it cannot be placed, no tab is added.
-            foreach (var t in new[] { typeof(LeaderboardPatch), typeof(MapPatch), typeof(MapAsyncPatch), typeof(LightsPatch), typeof(LightsAsyncPatch), typeof(ContainsPatch), typeof(TabPatch) })
-                h.CreateClassProcessor(t).Patch();
-            // Names only: if the game changed here, the tab still works with the game's own names.
-            try { foreach (var t in new[] { typeof(NamePatch), typeof(SongScreenPatch), typeof(ButtonsPatch), typeof(TitleBarPatch) }) h.CreateClassProcessor(t).Patch(); }
-            catch (Exception e) { WriteError("Steps keep the game's own names: " + e); }
-            try { h.CreateClassProcessor(typeof(TabIconPatch)).Patch(); }
-            catch (Exception e) { WriteError("The tab keeps the game's own icon: " + e); }
-        }
-
-        public static bool Ours(in BeatmapKey k)
-        {
-            var l = LetterOf(k.levelId, k.characteristic); return l != null && Levels[k.levelId][l].ContainsKey(k.difficulty);
-        }
-
-        public static string FileOf(in BeatmapKey k)
-        {
-            var e = Levels[k.levelId][LetterOf(k.levelId, k.characteristic)][k.difficulty]; Write(e.Name + " loaded: " + k.levelId); return System.IO.File.ReadAllText(e.File);
-        }
-
-        public static Dictionary<BeatmapDifficulty, Entry> NamesFor(string levelId, BeatmapCharacteristic tab)
-        {
-            var l = LetterOf(levelId, tab); return l == null ? null : Levels[levelId][l];
-        }
-
-        public static BeatmapKey Expert(in BeatmapKey k)
-        {
-            return new BeatmapKey(k.levelId, k.gameplayType, BeatmapCharacteristic.Standard, BeatmapDifficulty.Expert);
-        }
-
-        public static void AddTab(BeatmapLevel level)
-        {
-            Dictionary<string, Dictionary<BeatmapDifficulty, Entry>> tabs;
-            if (level == null || level.levelID == null || !Levels.TryGetValue(level.levelID, out tabs)) return;
-            var x = level.GetDifficultyBeatmapData(GameplayType.BeatSaber, BeatmapCharacteristic.Standard, BeatmapDifficulty.Expert); if (x == null) return;
-            foreach (var letter in Letters.Where(tabs.ContainsKey).ToList())
-            {
-                var steps = tabs[letter]; var tab = TabOf(level.levelID, letter); if ((int)tab < 0) continue;
-                if (level.GetCharacteristics(GameplayType.BeatSaber).Contains(tab))
-                {
-                    // Already there: ours from an earlier pass, or one the game made. Never put our maps into a tab of the game.
-                    if (steps.All(s => { var o = level.GetDifficultyBeatmapData(GameplayType.BeatSaber, tab, s.Key); return o != null && o.notesCount == s.Value.Notes && o.noteJumpMovementSpeed == s.Value.Speed; })) continue;
-                    tabs.Remove(letter); if (tabs.Count == 0) Levels.Remove(level.levelID); WriteError("No " + letter + " tab, the game has its own there: " + level.levelID); continue;
-                }
-                foreach (var s in steps)
-                {
-                    var e = s.Value;
-                    level.AddBeatmapBasicData(GameplayType.BeatSaber, tab, s.Key, new BeatmapBasicData(e.Speed, e.Offset, x.environmentName, x.beatmapColorScheme,
-                    e.Notes, e.Notes, e.Walls, e.Bombs, x.mappers, x.lighters));
-                }
-                Write("Tab added: " + level.levelID + " " + letter + " (" + string.Join(", ", steps.Values.Select(s => s.Name)) + ")");
+                Sprite i = null; try { i = icon("tab-icon-" + Names[k]); } catch (Exception e) { Store.WriteError("Tab " + Names[k] + " without a picture: " + e.Message); }
+                c.GetMethod("RegisterCustomCharacteristic").Invoke(null, new object[] { i, hints[k], hints[k], ids[k], ids[k], false, false, 89 + k });
+                int n = 6; foreach (var x in (System.Collections.IEnumerable)c.GetProperty("customCharacteristics").GetValue(null, null)) { if (((BeatmapCharacteristicSO)x).serializedName == ids[k]) { Own[Names[k]] = (BeatmapCharacteristic)n; break; } n++; }
+                if (!Own.ContainsKey(Names[k])) { Own.Clear(); throw new Exception("tab type " + Names[k] + " was not accepted"); }
             }
         }
     }
 
-    [HarmonyPatch]
-    public static class TabPatch
+    public static class Pictures
     {
-        public static IEnumerable<MethodBase> TargetMethods()
+        static readonly Dictionary<string, Sprite> made = new Dictionary<string, Sprite>();
+        public static byte[] Png(string name) { using (var s = typeof(Pictures).Assembly.GetManifestResourceStream("LevelUp." + name + ".png")) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); } }
+        public static Sprite Icon(string name)
         {
-            return typeof(BeatmapLevelExtensions).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(m => m.ReturnType == typeof(BeatmapLevel) && (m.Name == "ToRuntime" || m.Name == "ToCensoredRuntime"));
-        }
-        public static void Postfix(BeatmapLevel __result)
-        {
-            try { State.AddTab(__result); } catch (Exception e) { State.WriteError("No extra tab: " + e.Message); }
+            Sprite i; if (made.TryGetValue(name, out i) && i != null) return i;
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; if (!ImageConversion.LoadImage(t, Png(name))) throw new Exception("picture not readable: " + name);
+            bool round = name == "button"; i = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect, round ? new Vector4(50, 50, 50, 50) : Vector4.zero); i.name = "LevelUp " + name; i.hideFlags = HideFlags.HideAndDontSave; made[name] = i; return i;
         }
     }
 
-    [HarmonyPatch(typeof(BeatmapLevelDataSO), "GetBeatmapString")]
-    public static class MapPatch
+    public static class Patches
     {
-        public static bool Prefix(ref BeatmapKey beatmapKey, ref string __result)
+        public static void Place(Harmony h)
         {
-            if (!State.Ours(beatmapKey)) return true;
-            __result = State.FileOf(beatmapKey); return false;
+            // The leaderboard guard goes first: if it cannot be placed, no tab is added. The tabs go last, so a tab never appears without what it needs.
+            foreach (var t in new[] { typeof(LeaderboardPatch), typeof(MapPatch), typeof(MapAsyncPatch), typeof(LightsPatch), typeof(LightsAsyncPatch), typeof(ContainsPatch), typeof(CachePatch), typeof(SameMapPatch), typeof(SongCorePatch), typeof(NamePatch), typeof(SongScreenPatch), typeof(ButtonsPatch), typeof(TitleBarPatch), typeof(LifePatch), typeof(PlayingPatch), typeof(PanelTextPatch), typeof(PanelPatch), typeof(TabPatch) }) h.CreateClassProcessor(t).Patch();
         }
+        public static IEnumerable<MethodBase> Both(string method) { yield return AccessTools.Method(typeof(BeatmapLevelDataSO), method); yield return AccessTools.Method(typeof(FileSystemBeatmapLevelData), method); }
     }
 
-    [HarmonyPatch(typeof(BeatmapLevelDataSO), "GetBeatmapStringAsync")]
-    public static class MapAsyncPatch
+    [HarmonyPatch] public static class TabPatch
     {
-        public static bool Prefix(ref BeatmapKey beatmapKey, ref Task<string> __result)
-        {
-            if (!State.Ours(beatmapKey)) return true;
-            __result = Task.FromResult(State.FileOf(beatmapKey)); return false;
-        }
+        public static IEnumerable<MethodBase> TargetMethods() { return typeof(BeatmapLevelExtensions).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(m => m.ReturnType == typeof(BeatmapLevel) && (m.Name == "ToRuntime" || m.Name == "ToCensoredRuntime")); }
+        public static void Postfix(BeatmapLevel __result) { try { Store.AddTabs(__result); } catch (Exception e) { Store.WriteError("No extra tabs: " + e); } }
     }
 
-    // The steps use Expert's own light show.
-    [HarmonyPatch(typeof(BeatmapLevelDataSO), "GetLightshowString")]
-    public static class LightsPatch { public static void Prefix(ref BeatmapKey beatmapKey, out BeatmapKey __state) { __state = beatmapKey; if (State.Ours(beatmapKey)) beatmapKey = State.Expert(beatmapKey); } public static void Postfix(ref BeatmapKey beatmapKey, BeatmapKey __state) { beatmapKey = __state; } }
+    // The map: our file, or at 100% on LU the level's own map. "No crouching" works on the text of either.
+    [HarmonyPatch] public static class MapPatch
+    {
+        public static IEnumerable<MethodBase> TargetMethods() { return Patches.Both("GetBeatmapString"); }
+        [HarmonyPriority(Priority.First)] public static bool Prefix(ref BeatmapKey beatmapKey, ref string __result, out BeatmapKey __state) { __state = beatmapKey; var p = Store.Find(beatmapKey); if (p == null) return true; var t = Store.TextOf(beatmapKey, p); if (t == null) { beatmapKey = Store.Own(beatmapKey, p); return true; } __result = t; return false; }
+        [HarmonyPriority(Priority.Last)] public static void Postfix(ref BeatmapKey beatmapKey, ref string __result, BeatmapKey __state) { beatmapKey = __state; var p = Store.Find(__state); if (p != null && Store.StepOf(__state.levelId, p) == null) __result = Store.Finish(__result); }
+    }
+    [HarmonyPatch] public static class MapAsyncPatch
+    {
+        public static IEnumerable<MethodBase> TargetMethods() { return Patches.Both("GetBeatmapStringAsync"); }
+        [HarmonyPriority(Priority.First)] public static bool Prefix(ref BeatmapKey beatmapKey, ref Task<string> __result, out BeatmapKey __state) { __state = beatmapKey; var p = Store.Find(beatmapKey); if (p == null) return true; var t = Store.TextOf(beatmapKey, p); if (t == null) { beatmapKey = Store.Own(beatmapKey, p); return true; } __result = Task.FromResult(t); return false; }
+        [HarmonyPriority(Priority.Last)] public static void Postfix(ref BeatmapKey beatmapKey, ref Task<string> __result, BeatmapKey __state) { beatmapKey = __state; var p = Store.Find(__state); if (p != null && Store.StepOf(__state.levelId, p) == null) __result = Later(__result); }
+        static async Task<string> Later(Task<string> t) { return Store.Finish(await t); }
+    }
+    // The light show is always the level's own, of the same difficulty.
+    [HarmonyPatch] public static class LightsPatch
+    {
+        public static IEnumerable<MethodBase> TargetMethods() { return Patches.Both("GetLightshowString"); }
+        [HarmonyPriority(Priority.First)] public static void Prefix(ref BeatmapKey beatmapKey, out BeatmapKey __state) { __state = beatmapKey; var p = Store.Find(beatmapKey); if (p != null) beatmapKey = Store.Own(beatmapKey, p); }
+        public static void Postfix(ref BeatmapKey beatmapKey, BeatmapKey __state) { beatmapKey = __state; }
+    }
+    [HarmonyPatch] public static class LightsAsyncPatch
+    {
+        public static IEnumerable<MethodBase> TargetMethods() { return Patches.Both("GetLightshowStringAsync"); }
+        [HarmonyPriority(Priority.First)] public static void Prefix(ref BeatmapKey beatmapKey, out BeatmapKey __state) { __state = beatmapKey; var p = Store.Find(beatmapKey); if (p != null) beatmapKey = Store.Own(beatmapKey, p); }
+        public static void Postfix(ref BeatmapKey beatmapKey, BeatmapKey __state) { beatmapKey = __state; }
+    }
+    [HarmonyPatch] public static class ContainsPatch
+    {
+        public static IEnumerable<MethodBase> TargetMethods() { return Patches.Both("ContainsBeatmapData"); }
+        public static bool Prefix(ref BeatmapKey beatmapKey, ref bool __result) { if (Store.Find(beatmapKey) == null) return true; __result = true; return false; }
+    }
+    [HarmonyPatch(typeof(LeaderboardIdsModel), "TryGetPlatformLeaderboardId")] public static class LeaderboardPatch { public static bool Prefix(ref BeatmapKey beatmapKey, ref bool __result) { if (Tabs.Of(beatmapKey.characteristic) == null) return true; __result = false; return false; } }
 
-    [HarmonyPatch(typeof(BeatmapLevelDataSO), "GetLightshowStringAsync")]
-    public static class LightsAsyncPatch { public static void Prefix(ref BeatmapKey beatmapKey, out BeatmapKey __state) { __state = beatmapKey; if (State.Ours(beatmapKey)) beatmapKey = State.Expert(beatmapKey); } public static void Postfix(ref BeatmapKey beatmapKey, BeatmapKey __state) { beatmapKey = __state; } }
+    // The game keeps the last loaded map by its key, and our key is the same at every speed and with or without crouching.
+    [HarmonyPatch(typeof(BeatmapDataLoader), "CreateOrGetTransformedBeatmapDataAsync")] public static class CachePatch { [HarmonyPriority(Priority.First)] public static void Prefix(BeatmapDataLoader __instance, BeatmapKey beatmapKey) { if (Store.Find(beatmapKey) != null && Store.Stale(beatmapKey)) __instance.ClearLastUsedBeatmapCache(); } }
+    [HarmonyPatch(typeof(BeatmapDataCache), "AreSameBeatmapDataCached")] public static class SameMapPatch
+    {
+        static readonly FieldInfo key = AccessTools.Field(typeof(BeatmapDataCache.CacheKey), "_beatmapKey");
+        public static void Postfix(ref BeatmapDataCache.CacheKey __0, ref bool __result) { if (!__result) return; var k = (BeatmapKey)key.GetValue(__0); if (Store.Find(k) != null && Store.Stale(k)) __result = false; }
+    }
+    // SongCore keeps the last map too, by song and difficulty. "Not the selected difficulty" is its own way to say: read it again.
+    [HarmonyPatch] public static class SongCorePatch
+    {
+        public static MethodBase TargetMethod() { return AccessTools.Method(AccessTools.TypeByName("SongCore.Hooks.BeatmapLevelCache.BeatmapLevelCache"), "DifficultyMatches"); }
+        public static void Postfix(BeatmapKey __0, ref bool __result) { if (Store.Find(__0) != null) __result = false; }
+    }
 
-    [HarmonyPatch(typeof(BeatmapLevelDataSO), "ContainsBeatmapData")]
-    public static class ContainsPatch { public static bool Prefix(ref BeatmapKey beatmapKey, ref bool __result) { if (!State.Ours(beatmapKey)) return true; __result = true; return false; } }
-
-    [HarmonyPatch(typeof(LeaderboardIdsModel), "TryGetPlatformLeaderboardId")]
-    public static class LeaderboardPatch { public static bool Prefix(ref BeatmapKey beatmapKey, ref bool __result) { if (!State.Ours(beatmapKey)) return true; __result = false; return false; } }
-    // ---- names ----
-    [HarmonyPatch(typeof(BeatmapDifficultyMethods), "Name")]
-    public static class NamePatch { public static void Postfix(BeatmapDifficulty difficulty, ref string __result) { Entry e; if (State.Naming != null && State.Naming.TryGetValue(difficulty, out e)) __result = e.Name; } }
-
+    // ---- names: only favourites have names of their own, on the buttons, the title bar, the pause and the results screens ----
+    [HarmonyPatch(typeof(BeatmapDifficultyMethods), "Name")] public static class NamePatch { public static Dictionary<BeatmapDifficulty, string> Now; public static void Postfix(BeatmapDifficulty difficulty, ref string __result) { string n; if (Now != null && Now.TryGetValue(difficulty, out n)) __result = n; } }
     // The buttons do not know their level, so remember it while the song screen fills them.
-    [HarmonyPatch]
-    public static class SongScreenPatch
+    [HarmonyPatch] public static class SongScreenPatch
     {
         public static StandardLevelDetailView View;
-        public static IEnumerable<MethodBase> TargetMethods()
-        {
-            return typeof(StandardLevelDetailView).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(m => m.Name == "SetContent" && m.GetParameters().Length > 2 || m.Name == "HandleBeatmapCharacteristicSegmentedControlControllerDidSelectBeatmapCharacteristic");
-        }
-        public static void Prefix(StandardLevelDetailView __instance) { View = __instance; }
+        public static IEnumerable<MethodBase> TargetMethods() { return typeof(StandardLevelDetailView).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(m => m.Name == "SetContent" && m.GetParameters().Length > 2 || m.Name == "HandleBeatmapCharacteristicSegmentedControlControllerDidSelectBeatmapCharacteristic"); }
+        public static void Prefix(StandardLevelDetailView __instance, object[] __args) { View = __instance; if (__args.Length > 2) Panel.Remember(__instance, __args); }
         public static void Finalizer() { View = null; }
     }
-
-    [HarmonyPatch(typeof(BeatmapDifficultySegmentedControlController), "SetData")]
-    public static class ButtonsPatch
+    [HarmonyPatch(typeof(BeatmapDifficultySegmentedControlController), "SetData")] public static class ButtonsPatch
     {
-        static readonly AccessTools.FieldRef<StandardLevelDetailView, BeatmapLevel> Level = AccessTools.FieldRefAccess<StandardLevelDetailView, BeatmapLevel>("_beatmapLevel");
-        static readonly AccessTools.FieldRef<StandardLevelDetailView, BeatmapCharacteristicSegmentedControlController> Tabs = AccessTools.FieldRefAccess<StandardLevelDetailView, BeatmapCharacteristicSegmentedControlController>("_beatmapCharacteristicSegmentedControlController");
-        public static void Prefix()
-        {
-            var v = SongScreenPatch.View; if (ReferenceEquals(v, null)) return;
-            try { var l = Level(v); State.Naming = l == null ? null : State.NamesFor(l.levelID, Tabs(v).selectedBeatmapCharacteristic); } catch (Exception e) { State.WriteError("No step names: " + e.Message); }
-        }
-        public static void Finalizer() { State.Naming = null; }
+        public static void Prefix() { var v = SongScreenPatch.View; if (ReferenceEquals(v, null)) return; try { var l = Screen.Level(v); NamePatch.Now = l == null ? null : Store.NamesFor(l.levelID, Screen.Tabs(v).selectedBeatmapCharacteristic); } catch (Exception e) { Store.WriteError("No favourite names: " + e.Message); } }
+        public static void Finalizer() { NamePatch.Now = null; }
     }
-
-    // Two sabers with the tab's letter, and a plain hover text, only on our tabs of our levels. A real Legacy tab elsewhere keeps the clock.
-    [HarmonyPatch(typeof(IconSegmentedControl), "SetData")]
-    public static class TabIconPatch
-    {
-        static readonly AccessTools.FieldRef<StandardLevelDetailView, BeatmapLevel> Level = AccessTools.FieldRefAccess<StandardLevelDetailView, BeatmapLevel>("_beatmapLevel");
-        static readonly AccessTools.FieldRef<StandardLevelDetailView, BeatmapCharacteristicSegmentedControlController> Tabs = AccessTools.FieldRefAccess<StandardLevelDetailView, BeatmapCharacteristicSegmentedControlController>("_beatmapCharacteristicSegmentedControlController");
-        static readonly AccessTools.FieldRef<BeatmapCharacteristicSegmentedControlController, IconSegmentedControl> Control = AccessTools.FieldRefAccess<BeatmapCharacteristicSegmentedControlController, IconSegmentedControl>("_segmentedControl");
-        static readonly AccessTools.FieldRef<BeatmapCharacteristicSegmentedControlController, List<BeatmapCharacteristic>> Shown = AccessTools.FieldRefAccess<BeatmapCharacteristicSegmentedControlController, List<BeatmapCharacteristic>>("_currentlyAvailableBeatmapCharacteristics");
-        static readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>(); static bool failed;
-        // Where the tab with this letter is drawn, or -1.
-        public static int Place(IconSegmentedControl control, int count, string letter)
-        {
-            var v = SongScreenPatch.View; if (ReferenceEquals(v, null)) return -1;
-            var t = Tabs(v); if (ReferenceEquals(t, null) || !ReferenceEquals(Control(t), control)) return -1;
-            var l = Level(v); var s = Shown(t); return l == null || s == null || s.Count != count || State.LetterOf(l.levelID, State.TabOf(l.levelID, letter)) != letter ? -1 : s.IndexOf(State.TabOf(l.levelID, letter));
-        }
-        public static void Prefix(IconSegmentedControl __instance, IconSegmentedControl.DataItem[] __0)
-        {
-            if (failed || __0 == null) return;
-            try { foreach (var l in State.Letters) { int i = Place(__instance, __0.Length, l); if (i >= 0) __0[i] = new IconSegmentedControl.DataItem(Icon(l), State.Hint(l), true); } }
-            catch (Exception e) { failed = true; State.WriteError("The tab keeps the game's own icon: " + e.Message); }
-        }
-        public static byte[] Png(string letter)
-        {
-            using (var s = typeof(TabIconPatch).Assembly.GetManifestResourceStream("LevelUp.tab-icon-" + letter + ".png")) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
-        }
-        public static Sprite Icon(string letter)
-        {
-            Sprite icon; if (icons.TryGetValue(letter, out icon) && icon != null) return icon;
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            if (!ImageConversion.LoadImage(t, Png(letter))) throw new Exception("picture not readable");
-            icon = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), 200); icon.name = "TwoSabers" + letter; icons[letter] = icon; icon.hideFlags = HideFlags.HideAndDontSave; State.Write("Two-saber icon with " + letter + " ready"); return icon;
-        }
-    }
-
-    // The title bar on the song, pause and results screens.
-    [HarmonyPatch]
-    public static class TitleBarPatch
+    [HarmonyPatch] public static class TitleBarPatch
     {
         public static MethodBase TargetMethod() { return AccessTools.AsyncMoveNext(AccessTools.Method(typeof(LevelBar), "SetupData")); }
-        public static void Prefix(BeatmapLevel ___beatmapLevel, BeatmapCharacteristic ___beatmapCharacteristic) { State.Naming = ___beatmapLevel == null ? null : State.NamesFor(___beatmapLevel.levelID, ___beatmapCharacteristic); }
-        public static void Finalizer() { State.Naming = null; }
+        public static void Prefix(BeatmapLevel ___beatmapLevel, BeatmapCharacteristic ___beatmapCharacteristic, BeatmapDifficulty ___beatmapDifficulty) { NamePatch.Now = ___beatmapLevel == null ? null : Store.TitleFor(___beatmapLevel.levelID, ___beatmapCharacteristic, ___beatmapDifficulty); }
+        public static void Finalizer() { NamePatch.Now = null; }
     }
 
-    // Upgrades new custom levels while the player is in the menus, with the level builder in UserData\LevelUp\builder. That is a plain program on this PC:
-    // no internet, a quarter of the processor at the lowest priority, and it rests while a song is played.
-    public static class NewLevels
+    // ---- life ----
+    // Which song is played: only our tabs get the longer life.
+    [HarmonyPatch] public static class PlayingPatch
     {
-        public const string End = " (Polished)", Wait = "original-still-here.txt";
-        public static string Home { get { return Path.Combine(IPA.Utilities.UnityGame.UserDataPath, "LevelUp"); } }
-        public static string Levels { get { return Path.Combine(IPA.Utilities.UnityGame.InstallPath, "Beat Saber_Data", "CustomLevels"); } }
-        static string Playing { get { return Path.Combine(Home, "playing.flag"); } }
-        static System.Diagnostics.Process work;
+        public static float Life = 1;
+        public static MethodBase TargetMethod() { return AccessTools.GetDeclaredConstructors(typeof(GameplayCoreSceneSetupData)).First(c => c.GetParameters().Length > 5); }
+        public static void Postfix(GameplayCoreSceneSetupData __instance) { var k = __instance.beatmapKey; Life = Tabs.Of(k.characteristic) == null ? 1 : Store.Life / 100f; if (Life > 1) Store.Write("Life " + Store.Life + "%"); }
+    }
+    // The bar shrinks slower: 200% takes twice the damage. What good cuts give stays the same. "4 lives" and "1 life" keep their own rules.
+    [HarmonyPatch(typeof(GameEnergyCounter), "ProcessEnergyChange")] public static class LifePatch { public static void Prefix(GameEnergyCounter __instance, ref float energyChange) { energyChange = Damage(energyChange, PlayingPatch.Life, __instance.energyType == GameplayModifiers.EnergyType.Bar && !__instance.instaFail); } public static float Damage(float change, float life, bool bar) { return change < 0 && bar && life > 1 ? change / life : change; } }
 
-        // Same rule as Custom.cs: an original that stayed because the game was running goes, unless somebody changed it.
-        public static void Finish(string levels)
+    // Custom songs: their Level Up files stand in a folder "levelup" next to the song's own files.
+    public static class CustomSongs
+    {
+        public static void Follow()
         {
-            if (!Directory.Exists(levels)) return;
-            foreach (var d in Directory.GetDirectories(levels, "*" + End))
-            {
-                var w = Path.Combine(d, Wait); if (!System.IO.File.Exists(w)) continue; var o = d.Substring(0, d.Length - End.Length);
-                if (Directory.Exists(o))
-                {
-                    if (Stamp(o) != System.IO.File.ReadAllText(w) || !System.IO.File.Exists(Path.Combine(d, "original.polish"))) { State.Write("Kept, it was changed: " + o); continue; }
-                    foreach (var f in Directory.GetFiles(o, "*", SearchOption.AllDirectories)) System.IO.File.SetAttributes(f, FileAttributes.Normal); Directory.Delete(o, true);
-                }
-                System.IO.File.Delete(w);
-            }
+            var t = Type.GetType("SongCore.Loader, SongCore"); var e = t.GetEvent("SongsLoadedEvent", BindingFlags.Static | BindingFlags.Public); var f = AccessTools.Field(t, "SongsLoadedEvent");
+            var d = Delegate.CreateDelegate(e != null ? e.EventHandlerType : f.FieldType, typeof(CustomSongs).GetMethod("Loaded")); if (e != null) e.AddEventHandler(null, d); else f.SetValue(null, Delegate.Combine((Delegate)f.GetValue(null), d));
         }
-        public static string Stamp(string dir)
+        public static void Loaded(object loader, System.Collections.Concurrent.ConcurrentDictionary<string, BeatmapLevel> songs)
         {
-            return string.Join("\n", new DirectoryInfo(dir).GetFiles("*", SearchOption.AllDirectories).OrderBy(f => f.FullName, StringComparer.Ordinal).Select(f => f.FullName.Substring(dir.Length + 1) + "|" + f.Length + "|" + f.LastWriteTimeUtc.Ticks));
-        }
-        public static bool Wanted(string home)
-        {
-            var f = Path.Combine(home, "settings.json"); return !System.IO.File.Exists(f) || (bool?)JObject.Parse(System.IO.File.ReadAllText(f))["upgradeNewLevels"] != false;
-        }
-        public static int Count(string levels, string home)
-        {
-            if (!Directory.Exists(levels)) return 0; var f = Path.Combine(home, "left-alone.json"); var left = System.IO.File.Exists(f) ? JObject.Parse(System.IO.File.ReadAllText(f)) : new JObject();
-            return Directory.GetDirectories(levels).Count(d => !d.EndsWith(End) && System.IO.File.Exists(Path.Combine(d, "Info.dat")) && !Directory.Exists(d + End) && left[Path.GetFileName(d)] == null);
-        }
-        public static void Start()
-        {
-            if (System.IO.File.Exists(Playing)) System.IO.File.Delete(Playing);
-            if (!Wanted(Home)) { State.Write("New custom levels are left as they are (settings.json)"); return; }
-            if (!System.IO.File.Exists(Path.Combine(Home, "builder", "levelkit.dll"))) { State.Write("No level builder in " + Home + ", new custom levels stay as they are"); return; }
-            var o = new GameObject("LevelUp new levels") { hideFlags = HideFlags.HideAndDontSave }; UnityEngine.Object.DontDestroyOnLoad(o); o.AddComponent<Watch>();
-        }
-        public static bool InSong() { for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).name == "GameCore") return true; return false; }
-        static int before; static float quiet;
-        // Every few seconds: keep the flag right, start work when a new level is there, and show the result when it is done.
-        public static void Look()
-        {
-            bool song = InSong(); if (song != System.IO.File.Exists(Playing)) { if (song) System.IO.File.WriteAllText(Playing, ""); else System.IO.File.Delete(Playing); }
-            if (song) return;
-            if (work != null)
-            {
-                if (!work.HasExited) return; int now = Made(); State.Write("New custom levels: finished, " + (now - before) + " upgraded" + (work.ExitCode == 0 ? "" : ", exit code " + work.ExitCode)); work.Dispose(); work = null; if (now != before) Refresh(); else quiet = Time.unscaledTime + 60; return;
-            }
-            if (Time.unscaledTime < quiet) return; int n = Count(Levels, Home); if (n == 0) return;
-            before = Made(); var b = Path.Combine(Home, "builder"); var game = IPA.Utilities.UnityGame.InstallPath;
-            var p = new System.Diagnostics.ProcessStartInfo("dotnet", "\"" + Path.Combine(b, "levelkit.dll") + "\" custom -new -style \"" + Path.Combine(b, "ref", "official-style.json") + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = b };
-            p.EnvironmentVariables["BS_GAME"] = game.TrimEnd('\\'); p.EnvironmentVariables["LEVELUP_PAUSE"] = Playing; p.EnvironmentVariables["DOTNET_PROCESSOR_COUNT"] = Math.Max(2, Environment.ProcessorCount / 4).ToString();
-            work = System.Diagnostics.Process.Start(p); try { work.PriorityClass = System.Diagnostics.ProcessPriorityClass.Idle; } catch (Exception) { }
-            State.Write("New custom levels: upgrading " + n + " in the background");
-        }
-        static int Made() { return Directory.Exists(Levels) ? Directory.GetDirectories(Levels, "*" + End).Length : 0; }
-        static void Refresh()
-        {
-            var t = Type.GetType("SongCore.Loader, SongCore"); var l = t == null ? null : t.GetField("Instance").GetValue(null); if (l != null) t.GetMethod("RefreshSongs").Invoke(l, new object[] { false });
-        }
-        class Watch : MonoBehaviour
-        {
-            float next = 20; int fails;
-            void Update()
-            {
-                if (Time.unscaledTime < next) return; next = Time.unscaledTime + 3;
-                try { Look(); } catch (Exception e) { State.WriteError("New custom levels: " + e.Message + (e is System.ComponentModel.Win32Exception ? ". Is the .NET Runtime installed?" : "")); if (++fails >= 3) enabled = false; next = Time.unscaledTime + 60; }
-            }
+            int n = 0; foreach (var s in songs) try { if (Store.LoadSong(s.Value.levelID, Path.Combine(s.Key, "levelup"))) { Store.AddTabs(s.Value); n++; } } catch (Exception e) { Store.WriteError("No Level Up tabs for " + s.Key + ": " + e.Message); } Store.Write("Custom songs with Level Up tabs: " + n);
         }
     }
 }

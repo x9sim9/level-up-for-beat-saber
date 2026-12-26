@@ -1,6 +1,20 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-26 - One slider instead of fifteen difficulties (2.0.0)
+- **New tab LU: every difficulty from 50% to 100% in steps of 5, with the music at full speed.** It replaces the tabs N, H and E. Why: the owner played it against them and prefers it, because it gives finer control. Each speed comes from the level itself, so its own challenges stay.
+- **Favourites:** a heart saves up to five picks a song in a tab of their own, a bin removes one after asking. Why: the owner wants the perfect spot one click away. The heart has a plus sign and the tab shows the two-saber player, so neither looks like the game's own favourites.
+- **Life from 100% to 500%, and No crouching.** Remembered on every song, and only in our own tabs. Why: the owner wants to play through a song first, and not every player can duck. Walls that pass over the head stay: the game puts them at 1.9 m or higher.
+- **Remix, for official songs, on request only (`-Remix`):** a new level from cut patterns of other official levels, as hard as the original. Why: something new for a song the player has mastered. Not in the player texts yet: the owner has to judge it first.
+- **The mod now needs BeatSaberMarkupLanguage.** Why: it draws the sliders and the question before a favourite is deleted. The installer says so when it is missing.
+- **Building a song takes about 15 seconds instead of 3 minutes on the PC it was measured on.** Why: the slider needs 50 levels a song instead of 15. The placement built the same tables again for every try; ten levels compared file by file came out the same. It also stops at the first try that passes close to its target.
+- **The whole panel sits a little higher, and its rows are closer together.** Why: seen in the game, the menu's floor hid Practice and Play when they were moved down. The panel has no more height to give; further options can go beside No crouching or in the game's MODS tab.
+- **The row with Practice and Play takes presses of its own.** Why: the game only accepts a press inside the panel's own rectangle, so the lowered buttons could be seen but not pressed.
+- **Building all songs writes them.** Why: without song names the reader left out what a level needs to be saved again, and every song counted as done with no files. A test now builds one song that way.
+- **A remix that still has a fault is left out**, after up to nine tries. Why: Remix must never ask for something the official levels would not.
+- **Seen in the real game** (1.47.0, virtual headset): the speed and life sliders, No crouching, saving, playing and deleting favourites, a remix, and a custom song. Failing on purpose took 11.1 seconds of the song at 100% life and 20.4 at 500%, as calculated from the blocks. The README pictures come from that session.
+- **What is usual in official levels is now a file, `ref/lessons.json`.** Why: every custom song would otherwise read all official levels first.
+
 ## 2026-12-26 - A level from only a song
 - **New method `ref/from-a-song.md` with tools in `tools/listen`:** split a song into instruments, see its parts, write a first difficulty in phrases, and let the level tool make the rest. Why: the owner played a Hard made this way and found it good enough for the skill. Before, the skill could only say that it does not turn a song into a level.
 - **It knows what official levels follow, and how they go from build-up to drop**, measured on all 125 official songs and split by genre. Why: the first try fitted the music, but the owner missed the flow into the drop.

@@ -1,6 +1,6 @@
 # How Level Up works
 
-**In short:** Level Up studied how the official levels are built, learned what makes them flow, and uses those rules to make new difficulties. Nothing is placed at random.
+**In short:** Level Up studied how the official levels are built, learned what makes them flow, and uses those rules to make levels easier, or to make the ones a song is missing. Nothing is placed at random.
 
 New to this? Read the plain text and skip the grey **Technical details** lines. Want to dig deeper? Click them to open the numbers.
 
@@ -11,8 +11,9 @@ New to this? Read the plain text and skip the grey **Technical details** lines. 
   - [How fast each hand must be](#how-fast-each-hand-must-be)
   - [How tiring it gets](#how-tiring-it-gets)
   - [What you can see and reach](#what-you-can-see-and-reach)
-- [How a new difficulty is made](#how-a-new-difficulty-is-made)
-- [The 15 new difficulties](#the-15-new-difficulties)
+- [How a level is made easier](#how-a-level-is-made-easier)
+- [What each speed asks of you](#what-each-speed-asks-of-you)
+- [Life and no crouching](#life-and-no-crouching)
 - [How custom songs get Easy to Expert+](#how-custom-songs-get-easy-to-expert)
 - [How well does it work?](#how-well-does-it-work)
 - [What it cannot do](#what-it-cannot-do)
@@ -137,89 +138,83 @@ You cannot cut what you cannot see. So Level Up also checks:
 
 - Walls: the player's head leans or ducks as the walls ask, and a sight line runs to every block. A wall in the way is made shorter, then left out.
 - Same colour, same lane, within 0.3 s: in official levels up to Expert, the next arrow is opposite or nearly opposite in 85 to 98% of cases.
-- Other colour, same lane, within 0.3 s: by chance it would be 25% of the time. Official Hard does it in 0 to 2% of cases, Expert in 1 to 5%. In 94% of the new difficulties it does not happen at all, and in the rest only in a few blocks per 1,000.
+- Other colour, same lane, within 0.3 s: by chance it would be 25% of the time. Official Hard does it in 0 to 2% of cases, Expert in 1 to 5%.
 - Code: [View.cs](../tools/levelkit/View.cs), [Lanes.cs](../tools/levelkit/Lanes.cs), [Space.cs](../tools/levelkit/Space.cs).
 
 </details>
 
-## How a new difficulty is made
+## How a level is made easier
 
 It started with a player who could finish Hard, but could only finish Expert in practice mode, slowed to between 60 and 80%. Slowing down works, but it makes the music sound bad.
 
 So the question was: **what does a slowed Expert ask of you, and can a level ask the same with the music at full speed?**
 
-1. **Set the target.** The official levels are measured as if they were slowed down. Hard+++, for example, aims at an average Expert at 70% speed, or 80% on slower songs.
-2. **Choose the moments.** The program starts from the song's own Hard or Expert, and keeps the moments that carry the music.
-3. **Place the blocks.** Each one has to follow from where that hand is, stay readable, and leave enough time.
-4. **Stay with the song.** Every bar starts on a moment the original level plays, so it never drifts away from the music.
-5. **Check it.** The five things above are all measured again. A difficulty that fails is made again. If one of the five in a tab still fails, that song does not get that tab.
+1. **Set the target.** The level is measured as if it were slowed down: how much there is to read, how hard each arm works, how long you get to rest. This is done for every moment of the song, not only on average.
+2. **Find what makes it special.** See the next section.
+3. **Take blocks away where it asks too much.** The least important ones go first: off the beat, not in the difficulty below, close to other blocks.
+4. **Let the hands settle.** When a block goes, the ones around it are turned so your swings still follow each other.
+5. **Put back what fits.** If the level is now easier than its target, the best blocks come back.
+6. **Check it.** Everything in the section above is measured again. A speed with a fault you would run into is left out, and the slider plays the nearest one.
+
+At 100% nothing is changed: you play the level itself.
+
+### What makes a song special stays
+
+A good Expert teaches you something: long runs, crossed hands, blocks between the beats. If that goes, an easier version is only a duller one.
+
+So each level is compared with all official levels of the same difficulty. What it does much more than the others is its lesson. Those moments are the last to lose blocks. And as in the original, they start gently and ask more as the song goes on.
 
 <details>
 <summary>Technical details</summary>
 
-- Expert is measured at 60 to 95% speed and Hard at 70 to 90%, in real seconds, for each tempo group.
-- Total work matches the target within 7%, unless the song's own level is too light to reach it.
-- Bars with the same rhythm get the same answer, so a song's repeats stay repeats.
-- A failed step is tried again with longer gaps, then with 5% less work, then tied less closely to the original placements. The first clean one wins.
-- Patterns shared by several official levels get a small bonus. A larger one made levels bland.
-- Code: [Steps.cs](../tools/levelkit/Steps.cs), [Refit.cs](../tools/levelkit/Refit.cs).
+- Limits per moment: the most the slowed level asks within 1.5 seconds, for reading and arm work of each hand, for both together, and for stamina.
+- A hand may go at the level's own pace for a short burst of 2 to 6 swings, depending on the speed. A longer run must leave the time the slowed level gives.
+- Lessons: up to three per level, where it is above three quarters of the official levels of that difficulty.
+- Blocks fly slower, by the same percentage (never under 8 m/s), and still appear at the level's own distance. So you see each one for longer.
+- Code: [Slide.cs](../tools/levelkit/Slide.cs), [Lessons.cs](../tools/levelkit/Lessons.cs), [Place.cs](../tools/levelkit/Place.cs).
 
 </details>
 
-## The 15 new difficulties
+## What each speed asks of you
 
-**Aims at** is the speed of an average official level that asks about the same of you. Slower songs are under 130 beats a minute (BPM).
+This is the typical total work a second in all official levels: our combined score for reading and moving. The higher, the harder.
 
-**Swings a second** and **time to react** are what the finished difficulties came out at: the typical value on 125 official songs. Time to react is how long you see a block before you must cut it.
+| Difficulty | 50% | 60% | 70% | 80% | 90% | 100% |
+|---|---|---|---|---|---|---|
+| **Easy** | 3.4 | 4.1 | 4.9 | 5.6 | 6.4 | 7.2 |
+| **Normal** | 5.0 | 6.1 | 7.4 | 8.6 | 9.9 | 11.1 |
+| **Hard** | 7.9 | 9.9 | 11.8 | 13.9 | 16.2 | 18.4 |
+| **Expert** | 11.3 | 14.2 | 17.3 | 20.6 | 24.0 | 27.6 |
+| **Expert+** | 16.6 | 20.7 | 25.3 | 30.0 | 34.9 | 40.2 |
 
-### Tab N: on the way from Normal to Hard
+And this is how many swings a second it takes:
 
-Made from the song's Hard.
+| Difficulty | 50% | 60% | 70% | 80% | 90% | 100% |
+|---|---|---|---|---|---|---|
+| **Easy** | 0.7 | 0.9 | 1.0 | 1.2 | 1.3 | 1.4 |
+| **Normal** | 1.1 | 1.3 | 1.5 | 1.7 | 1.9 | 2.2 |
+| **Hard** | 1.6 | 1.9 | 2.3 | 2.6 | 2.9 | 3.2 |
+| **Expert** | 2.1 | 2.6 | 3.0 | 3.4 | 3.9 | 4.3 |
+| **Expert+** | 2.5 | 3.0 | 3.5 | 4.0 | 4.5 | 5.1 |
 
-| Difficulty | Aims at | Swings a second, slower / faster songs | Time to react, slower / faster songs |
-|---|---|---|---|
-| *Official Normal* | | *2.0 / 2.2* | *1.3 / 1.3 s* |
-| **Normal+** | Hard at 70% | 2.2 / 2.5 | 1.8 / 1.9 s |
-| **Normal++** | Hard at 75% | 2.4 / 2.7 | 1.7 / 1.8 s |
-| **Normal+++** | Hard at 80% | 2.6 / 2.8 | 1.6 / 1.7 s |
-| **Normal++++** | Hard at 85% | 2.7 / 3.0 | 1.5 / 1.6 s |
-| **Normal+++++** | Hard at 90% | 2.8 / 3.1 | 1.4 / 1.5 s |
-| *Official Hard* | | *3.0 / 3.4* | *1.3 / 1.3 s* |
+These are the targets. Some levels end up lighter, mostly Easy and Normal at low speeds: they have so few blocks that taking one away is a big step.
 
-### Tab H: on the way from Hard to Expert
+So the difficulties overlap. Expert at 50% asks about as much as a full Normal, and Expert at about 75% as much as a full Hard.
 
-Made from the song's Expert.
+## Life and no crouching
 
-| Difficulty | Aims at Expert at, slower / faster songs | Swings a second, slower / faster songs | Time to react, slower / faster songs |
-|---|---|---|---|
-| *Official Hard* | | *3.0 / 3.4* | *1.3 / 1.3 s* |
-| **Hard+** | 70 / 60% | 2.8 / 3.0 | 1.4 / 1.5 s |
-| **Hard++** | 75 / 65% | 3.2 / 3.3 | 1.3 / 1.4 s |
-| **Hard+++** | 80 / 70% | 3.5 / 3.5 | 1.2 / 1.3 s |
-| **Hard++++** | 85 / 75% | 3.6 / 3.7 | 1.1 / 1.2 s |
-| **Hard+++++** | 90 / 80% | 3.7 / 4.0 | 1.1 / 1.1 s |
-| *Official Expert* | | *4.0 / 4.5* | *0.9 / 0.9 s* |
+**Life** divides the damage you take. At 200% a missed block costs half as much. What you gain from good cuts stays the same. If you play with the game's own 1 life or 4 lives setting, that setting counts.
 
-### Tab E: the same climb, with both hands together more often
+**No crouching** takes out a wall only if you would have to duck under it: it covers both middle lanes at head height. Walls you step around stay, and so do walls that pass above your head.
 
-Made from the song's Expert. In the H tab your hands mostly take turns. Here both hands cut at the same moment about 1 time in 6. In an official Expert it is about 1 in 9.
+<details>
+<summary>Technical details</summary>
 
-| Difficulty | Aims at Expert at, slower / faster songs | Swings a second, slower / faster songs | Time to react, slower / faster songs |
-|---|---|---|---|
-| **Expert-----** | 75 / 65% | 3.3 / 3.3 | 1.3 / 1.4 s |
-| **Expert----** | 80 / 70% | 3.5 / 3.5 | 1.2 / 1.3 s |
-| **Expert---** | 85 / 75% | 3.8 / 3.8 | 1.1 / 1.2 s |
-| **Expert--** | 90 / 80% | 4.0 / 4.0 | 1.1 / 1.1 s |
-| **Expert-** | 95 / 85% | 4.1 / 4.2 | 1.0 / 1.1 s |
-| *Official Expert* | | *4.0 / 4.5* | *0.9 / 0.9 s* |
+- The game puts the bottom of a wall at 0.1 m plus 0.6 m for each row. Walls that start in row 1 or 2 and reach row 3 are at head height. From row 3 up (1.9 m) they pass over you.
+- A wall over one middle lane goes too, when another wall closes the other lane at the same time.
+- Code: [Store.cs](../tools/mod/Store.cs), [LevelUp.cs](../tools/mod/LevelUp.cs).
 
-### Why can Hard+ feel easier than Hard?
-
-Because it often is. Hard+ is an easier Expert, not a harder Hard. How hard an official Hard is differs a lot from song to song.
-
-On most songs, Hard+ has slightly fewer swings than the official Hard, and it is calmer to read. By Hard+++ most songs have passed it. If the first steps are too easy for you, start higher.
-
-The same goes for the top: on slower songs, **Expert-** has about as many swings as Expert. It is easier because its patterns are simpler to read and you see each block sooner.
+</details>
 
 ## How custom songs get Easy to Expert+
 
@@ -227,7 +222,7 @@ The same goes for the top: on slower songs, **Expert-** has about as many swings
 2. **Make what is missing.** Easier ones keep the strongest beats and get simpler patterns. Harder ones get blocks where the music has a hit.
 3. **Remake the existing ones** in the style of the official levels, using the moments the mapper chose.
 4. **Fix what often goes wrong:** blocks that appear too close, scenery that is too near, washed-out block colours, and dark or missing light shows.
-5. **Add the tabs N, H and E**, made from the finished Normal, Hard and Expert.
+5. **Add the slider** to all five, made from the finished levels.
 
 The mapper's own levels are kept with their blocks unchanged, in the last tab.
 
@@ -269,7 +264,7 @@ That shows it follows the same habits. It does not show that a level is fun. Onl
 ## What it cannot do
 
 - It follows patterns that can be measured. It does not hear a melody the way a person does.
-- There are no arcs (the curved trails between blocks) or chains in the new difficulties.
-- If an official Expert is unusually light, its steps are close together, because there is little to take away.
+- There are no arcs (the curved trails between blocks) or chains in the levels it makes. At 100% on the slider you play the level as it was made, with its arcs.
+- A level that is already light has little to take away. Easy at 50% can feel close to Easy at 60%.
 
 Does a level feel wrong? [Tell us](help.md#ask-for-help) the song, the difficulty and the time in the song. Many of these rules came from exactly that.

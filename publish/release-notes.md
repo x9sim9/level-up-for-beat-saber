@@ -1,16 +1,17 @@
-# Level Up for Beat Saber 1.6.0
+# Level Up for Beat Saber 2.0.0
 
-Hard too easy, Expert too much? Your next step up is now within reach, with the music at full speed.
+Hard too easy, Expert too much? Slide to exactly what you can handle, with the music at full speed.
 
-- **Every custom song you download** automatically gets the full range from Easy to Expert+, plus 15 new difficulties in between.
-- **Every official song you own** gets 15 new difficulties too: 5 on the way from Normal to Hard, and 10 on the way from Hard to Expert.
+- **Every difficulty gets a slider** from 50% to 100%, on every official song you own.
+- **Every custom song you download** automatically gets the full range from Easy to Expert+, each with the slider.
+- **Favourites, up to 500% life and No crouching** let you play it your way.
 
 This is the first public version.
 
 ## Download
 
-- **To play:** `Level-Up-mod-1.6.0.zip`
-- **To make or improve levels yourself, with Claude:** `Level-Up-skill-1.6.0.zip`
+- **To play:** `Level-Up-mod-2.0.0.zip`
+- **To make or improve levels yourself, with Claude:** `Level-Up-skill-2.0.0.zip`
 
 You do not need the files called "Source code".
 
@@ -24,11 +25,13 @@ First time? Follow the [full steps](https://github.com/OWNER/REPO#before-you-sta
 
 ## What is in it
 
-- Three new tabs with five difficulties each: N, H and E. [See how they are made](https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md).
+- One new tab, **LU**, with a speed slider for every difficulty. [See how the levels are made](https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md).
+- A **favourites** tab for up to five saved picks a song.
+- **Life** and **No crouching**, remembered on every song.
 - New custom songs are upgraded for you while you are in the menus. You can turn this off.
 - In custom songs, Easy to Expert+ are new versions. The mapper's own levels are kept in the last tab.
 
 ## Good to know
 
 - Made for Beat Saber 1.47.0 on PC, from Steam.
-- Some songs do not get every tab. A tab is only added when all its difficulties pass their checks.
+- Needs BSIPA, SongCore and BeatSaberMarkupLanguage.

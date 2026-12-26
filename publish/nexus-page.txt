@@ -1,19 +1,17 @@
-[size=5][b]Hard stopped making you sweat. Expert still knocks you out. Play what comes in between.[/b][/size]
+[size=5][b]Hard is too easy. Expert knocks you out. Slide to exactly what you can handle.[/b][/size]
 
-You know the song by heart, but the next difficulty is always one jump too far. Level Up fills that gap, so your next step up is finally within reach. And you never have to slow the music down in practice mode again.
+Level Up gives every difficulty a slider from 50% to 100%. The music always plays at full speed. Only the blocks get easier. So you never have to slow a song down in practice mode again.
 
 [size=4][b]What you get[/b][/size]
 [list]
-[*][b]Every custom song you download, ready at your level.[/b] It automatically gets the full range from Easy to Expert+, plus 15 new difficulties in between
-[*][b]Every official song you own gets 15 new difficulties too.[/b] Take 5 steps on the way from Normal to Hard, and 10 on the way from Hard to Expert
+[*][b]A slider for every difficulty of every official song you own.[/b] Play Expert at 70% today and at 75% next week. It is still that song's Expert, with its own challenges
+[*][b]Every custom song you download, ready at your level.[/b] It automatically gets the full range from Easy to Expert+, each with the slider
+[*][b]Favourites.[/b] Press the heart to save the perfect spot, up to five for each song
+[*][b]Up to five times the life[/b], if you want to finish a song first and get good at it later
+[*][b]No crouching.[/b] One tick takes out the walls you have to duck under. Walls you step around stay
 [/list]
-[size=4][b]Find your difficulty[/b][/size]
-[list]
-[*][b]Tab N:[/b] Normal is too easy, Hard is too much. Normal+ to Normal+++++
-[*][b]Tab H:[/b] Hard is too easy, Expert is too fast. Hard+ to Hard+++++
-[*][b]Tab E:[/b] the same climb with both hands together more often. Expert----- (easiest) to Expert-
-[/list]
-Not sure? Start with [b]Hard+++[/b]. The pictures on this page show each tab in the game.
+[size=4][b]Find your level[/b][/size]
+Pick a song and open the [b]LU[/b] tab. Choose a difficulty, move [b]Speed[/b], and play. Not sure? Take the difficulty that is just too hard for you and start at [b]75%[/b]. Your choice is remembered for every song.
 
 [size=4][b]None of it is random[/b][/size]
 Level Up learned its rules from 126 official songs: what they do, and what they never ask of you. Click any of these to see how it works:
@@ -24,19 +22,17 @@ Level Up learned its rules from 126 official songs: what they do, and what they 
 [*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-tiring-it-gets][b]How tiring it gets[/b][/url], so you make it to the end of the song
 [*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#what-you-can-see-and-reach][b]What you can see and reach[/b][/url], so nothing hides behind a wall or your other hand
 [/list]
-Each new difficulty asks about as much of you as a slowed-down official level, with the music at full speed. Hard+++, for example, is like an average Expert at 70% speed, or 80% on slower songs. [url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-a-new-difficulty-is-made]See how one is made[/url].
-
-The first steps in tab H are often a little easier than the official Hard. If they are too easy for you, start higher.
+Each speed asks about as much of you as the slowed-down level would, with the music at full speed. [url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-a-level-is-made-easier]See how it is made[/url].
 
 [size=4][b]Good to know before you install[/b][/size]
-No official game file is changed, and the new difficulties on official songs never go to a leaderboard.
+No official game file is changed, and levels in the LU tab never go to a leaderboard.
 
 In a custom song, Easy to Expert+ in the usual tab are new versions. [b]The mapper's own levels move to the last tab.[/b] The upgraded song counts as a new song, so its old scores do not show. You can put the original back at any time.
 
 [size=4][b]What you need[/b][/size]
 [list=1]
 [*][b]Beat Saber 1.47.0 on PC, from Steam.[/b] It does not work on Quest without a PC.
-[*][b]BSIPA and SongCore.[/b] Get both in [url=https://github.com/Zagrios/bs-manager/releases/latest]BSManager[/url]. Download the file that starts with BSManager-Setup and ends in .exe, and open it. In BSManager, choose your Beat Saber version, open the [b]Mods[/b] tab, tick both and click [b]Install or update[/b].
+[*][b]BSIPA, SongCore and BeatSaberMarkupLanguage.[/b] Get all three in [url=https://github.com/Zagrios/bs-manager/releases/latest]BSManager[/url]. Download the file that starts with BSManager-Setup and ends in .exe, and open it. In BSManager, choose your Beat Saber version, open the [b]Mods[/b] tab, tick them and click [b]Install or update[/b].
 [*][b].NET Runtime[/b], free from Microsoft. Open [url=https://dotnet.microsoft.com/download/dotnet/10.0/runtime]this page[/url]. Under [b]Run console apps[/b], click [b]Download x64[/b]. Open the file and click [b]Install[/b]. Then restart your PC.
 [/list]
 Not sure if you have them? Carry on. The installer checks 2 and 3, and tells you what is missing and how to get it.
@@ -49,11 +45,11 @@ Please install by hand. A mod manager cannot do step 5.
 [*]In Steam, right-click [b]Beat Saber[/b], then [b]Manage > Browse local files[/b]. A folder opens.
 [*]Open the zip. Copy the folders [b]Plugins[/b] and [b]UserData[/b] into the folder from step 3. If Windows asks, choose to replace the files.
 [*]In that folder, open [b]UserData[/b], then [b]LevelUp[/b]. Double-click [b]Build levels[/b].
-[*]Wait until the window says [b]DONE[/b]. Official songs take about 20 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
+[*]Wait until the window says [b]DONE[/b]. The official songs take about 15 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
 [/list]
 
 [size=4][b]Check that it works[/b][/size]
-Start Beat Saber and pick a song. Next to the usual tab you see players with two sabers and an N, H or E. Not sure where to start? Try [b]Hard+++[/b].
+Start Beat Saber and pick a song. Next to the usual tab you see a player with two sabers and the letters LU.
 
 [size=4][b]Update or remove[/b][/size]
 [b]Update:[/b] close the game, copy the new version over the old one, and run [b]Build levels[/b]. Then run [b]Custom levels[/b] and choose [b]3[/b] to renew your custom songs.
@@ -78,7 +74,7 @@ That is normal right after an upgrade. The old one goes when you next start the 
 [b]I do not want my custom songs changed.[/b]
 Run [b]Custom levels[/b]. Choose [b]7[/b] to turn automatic upgrades off, and [b]5[/b] to put your originals back.
 
-[b]No new tabs?[/b]
+[b]No LU tab?[/b]
 Check that LevelUp.dll is in the Plugins folder, then run [b]Build levels[/b] again. After a game update, wait for a new version of the mod.
 
 [size=4][b]Good to know[/b][/size]

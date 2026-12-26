@@ -1,5 +1,6 @@
 using LevelKit; using System.Diagnostics; using System.Text.Json;
 var game = Find.Game(); string Arg(string n, string d = null) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : d; }
+if (Environment.GetEnvironmentVariable("LU_QUIET") is { Length: > 0 } mask && OperatingSystem.IsWindows()) { var me = Process.GetCurrentProcess(); me.PriorityClass = ProcessPriorityClass.BelowNormal; me.ProcessorAffinity = (IntPtr)Convert.ToInt64(mask, 16); }
 switch (args.FirstOrDefault()) {
   case "study": { var o = Read.Official(game).Where(m => m.Diff >= 0).ToList(); var s = Study.Run(o); s.source = "Beat Saber " + File.ReadAllText(Path.Combine(game, "BeatSaberVersion.txt")).Trim(); File.WriteAllText(Arg("-out"), JsonSerializer.Serialize(s)); Console.WriteLine($"{s.source}: {s.levels} levels, {s.maps} maps, {s.notes} notes"); break; }
   case "table": { var s = Style.Load(Arg("-style")); foreach (var k in s.metrics["Expert"].Keys) Console.WriteLine(k.PadRight(17) + string.Join(" | ", Geo.DiffNames.Select(d => s.metrics[d].TryGetValue(k, out var b) ? $"{b.p5,6:0.##} {b.p50,6:0.##} {b.p95,6:0.##}" : ""))); foreach (var t in s.thinning) Console.WriteLine(t.Key + ": " + string.Join(", ", t.Value.Select(x => $"{x.Key} {x.Value:0.00}"))); break; }
@@ -13,6 +14,7 @@ switch (args.FirstOrDefault()) {
   case "official-steps": return Steps.Official(game, Arg("-levels") == "all" ? null : Arg("-levels").Split(",").Select(x => x.ToLowerInvariant()).ToHashSet(), Arg("-out"), Arg("-style"), Arg("-tabs") ?? "NHE", args.Contains("-leave-out"));
   case "flow": return Flow.Files(game, Arg("-levels").Split(",").ToHashSet(), args[1], Arg("-wrist"));
   case "wrist-scan": Style.Load(Arg("-style")); foreach (var d in Directory.GetDirectories(args[1]).OrderBy(x => x)) try { foreach (var m in Read.Folder(d).maps.Where(m => m.Diff >= 0 && m.Notes.Count > 20)) Console.WriteLine($"{Path.GetFileName(d)}|{m.Set}|{m.Diff}|{100.0 * Wrist.Bad(m.Notes, m.Diff).Count / m.Notes.Count:0.0}"); } catch (Exception e) { Console.WriteLine($"{Path.GetFileName(d)}|unreadable: {e.Message.Split((char)10)[0]}"); } break;
+  case "allspeeds": return AllSpeeds.Learn(game, Arg("-style"), Arg("-out"), Arg("-old"));
   case "baseline": return Baseline.Learn(game, Arg("-style"), Arg("-out"), Arg("-levels")?.Split(",").ToHashSet());
   case "view": return View.Explore(game, Arg("-dir") ?? Path.Combine(game, "UserData", "LevelUp"), (Arg("-levels") ?? "damage,idontcare,lvlinsane,ittakesme,goneforgood,untamed,waitingallnight").Split(",").ToHashSet());
   case "rooms": return SpaceB.Custom(game, Arg("-dir") ?? Path.Combine(game, "Beat Saber_Data", "CustomLevels"), Arg("-find") ?? "");
@@ -23,6 +25,11 @@ switch (args.FirstOrDefault()) {
   case "genre": return Baseline.Genre(game, Arg("-style"));
   case "patterns": return Patterns.Learn(game, Arg("-out"));
   case "lanes": return Arg("-out") != null ? Lanes.Learn(game, Arg("-out")) : Arg("-levels") == null ? Lanes.Explore(game) : Lanes.Files(game, Arg("-levels").Split(",").ToHashSet(), args[1]);
+  case "usual": return Lessons.Write(game, Arg("-out"));
+  case "levels": return Extras.Official(game, Arg("-levels", "all") == "all" ? null : Arg("-levels").Split(",").Select(x => x.ToLowerInvariant()).ToHashSet(), Arg("-out"), Arg("-style"), (Arg("-remix") ?? "").Split(",", StringSplitOptions.RemoveEmptyEntries).Select(x => x.ToLowerInvariant()).ToHashSet(), int.Parse(Arg("-jobs", "4")), int.Parse(Arg("-first", "0")));
+  case "slide": return Slide.Run(game, Arg("-levels").Split(","), Arg("-out"), Arg("-style"), Arg("-steps", null), Arg("-diffs", "3"));
+  case "remix": return Remix.Run(game, Arg("-levels").Split(","), Arg("-out"), Arg("-style"), Arg("-diffs", "3"), int.Parse(Arg("-seed", "1")));
+  case "lessons": return Lessons.Report(game, Arg("-levels").Split(","), int.Parse(Arg("-diff", "3")));
   case "draft": return Draft.Run(args[1], Arg("-out"), Style.Load(Arg("-style")), double.Parse(Arg("-keep", "2"), System.Globalization.CultureInfo.InvariantCulture));
   case "notes": return Notes.Run(game, Arg("-folder"), Arg("-out"));
   case "mind": return Arg("-levels") == null ? Study2.Everything(game, Arg("-style")) : Study2.Songs(game, Arg("-levels").Split(",").ToHashSet(), Path.Combine(game, "UserData/LevelUp"), Arg("-style"), double.Parse(Arg("-from", "0")), double.Parse(Arg("-to", "999")));

@@ -8,6 +8,11 @@ public static class Patterns {
   static int G(double gap) => gap < .22 ? 0 : gap < .42 ? 1 : gap < .8 ? 2 : 3;
   // l and r are Geo.State values (each hand seen as the right hand), or -1. Swapping them is the mirror image.
   public static string Key(int l0, int r0, double g1, int l1, int r1, double g2, int l2, int r2) { string A(int a, int b, int c, int d, int e, int f) => $"{a},{b};{G(g1)};{c},{d};{G(g2)};{e},{f}"; var x = A(l0, r0, l1, r1, l2, r2); var y = A(r0, l0, r1, l1, r2, l2); return string.CompareOrdinal(x, y) < 0 ? x : y; }
+  // The same key as a number, for placement: making and looking up millions of texts took half its time.
+  static long Code(int l0, int r0, double g1, int l1, int r1, double g2, int l2, int r2) { long A(int a, int b, int c, int d, int e, int f) { long x = a + 1; x = x << 7 | (uint)(b + 1); x = x << 2 | (uint)G(g1); x = x << 7 | (uint)(c + 1); x = x << 7 | (uint)(d + 1); x = x << 2 | (uint)G(g2); x = x << 7 | (uint)(e + 1); return x << 7 | (uint)(f + 1); } return Math.Min(A(l0, r0, l1, r1, l2, r2), A(r0, l0, r1, l1, r2, l2)); }
+  static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Set_, Dictionary<long, double>> worth = new();
+  static Dictionary<long, double> Worths(Set_ s) => worth.GetValue(s, q => { var gap = new[] { .1, .3, .6, 1 }; var d = new Dictionary<long, double>(q.levels.Count); foreach (var (k, _) in q.levels) { var v = k.Split(',', ';').Select(int.Parse).ToArray(); d[Code(v[0], v[1], gap[v[2]], v[3], v[4], gap[v[5]], v[6], v[7])] = Worth(k); } return d; });
+  public static double Worth(int l0, int r0, double g1, int l1, int r1, double g2, int l2, int r2) => Worths(set).GetValueOrDefault(Code(l0, r0, g1, l1, r1, g2, l2, r2));
   public static int Levels(string key) => set.levels.GetValueOrDefault(key);
   // How much a pattern is worth in placement: nothing when no two official levels share it.
   public static double Worth(string key) { int n = Levels(key); return n < 2 ? 0 : Math.Min(4, 1.2 + Math.Log(n)); }

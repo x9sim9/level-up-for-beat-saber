@@ -1,6 +1,6 @@
 ---
 name: beat-saber-level
-description: Optimise Beat Saber community (custom) levels to the standard of the official levels - fix blocks that appear too close, awkward or repeated swings, hidden blocks, missing or dark light shows, and create every missing difficulty from Easy to Expert+, plus in-between steps (Normal+, Hard+, Expert- and so on) on official and custom levels. Grades what difficulty a level really is. Also checks a level against the official style and relearns that style after a game update. Use whenever the user wants custom levels or songs in Beat Saber improved, polished, rebalanced, checked, or given more difficulties.
+description: Optimise Beat Saber community (custom) levels to the standard of the official levels - fix blocks that appear too close, awkward or repeated swings, hidden blocks, missing or dark light shows, and create every missing difficulty from Easy to Expert+, plus a speed slider from 50% to 100% for every difficulty and remixes of official levels. Grades what difficulty a level really is. Also checks a level against the official style and relearns that style after a game update. Use whenever the user wants custom levels or songs in Beat Saber improved, polished, rebalanced, checked, or given more difficulties.
 ---
 
 # Level Up for Beat Saber
@@ -9,7 +9,7 @@ Makes a polished version of a community level, `<folder> (Polished)`, shown with
 leaves ONE song in the game (owner's choice): the original folder is packed inside it as `original.polish` (a zip, checked by hash)
 and removed. Running the tool again starts from that original, so skill improvements reach levels already done; `-Undo` brings it back.
 A changed level counts as a new one in the game: its earlier scores no longer show.
-Tabs: Standard (Easy to Expert+), N, H and E with five steps each (tab types our mod registers with SongCore, so the mod must be installed), and last "Original levels by the mapper" (stored as `Lawless`, icon `tab-original.png`).
+Tabs: Standard (Easy to Expert+), LU (every difficulty with a slider, made by our mod from `<song>\levelup`), favourites and RX when there are any, and last "Original levels by the mapper" (stored as `Lawless`, icon `tab-original.png`).
 None of this needs Claude: `tools\levelkit\Custom.cs` does it. The mod starts it for new downloads (`NewLevels` in `LevelUp.cs`); players have a menu, `tools\Custom-Levels.ps1`. Levels in `UserData\LevelUp\left-alone.json` (failed, or put back by the player) are not tried again by themselves.
 Installing mods or launching the game is the `game-mods` skill's job. Its notes on Beat Saber, if there are any, say which mods are installed.
 
@@ -31,7 +31,7 @@ How close rebuilt difficulties come to the real official ones: `... validate -st
 
 ## First rule: hand and wrist
 A block must follow from where the last cut of its colour left the hand: swipe up, then the next one is cut down from high. Read "Hand and wrist" in `ref\conventions.md` before making or changing any pattern, and never add, move or remove a block without walking that hand again.
-- See it: `dotnet tools\levelkit\bin\levelkit.dll wrist-scan <folder of levels> -style ref\official-style.json` (awkward cuts per 100 blocks), `flow "<game>\UserData\LevelUp" -levels popstars -wrist ref\wrist.json` (each awkward move in the steps, with time and hand).
+- See it: `dotnet tools\levelkit\bin\levelkit.dll wrist-scan <folder of levels> -style ref\official-style.json` (awkward cuts per 100 blocks), `flow "<game>\UserData\LevelUp" -levels popstars -wrist ref\wrist.json` (older folders of steps: each awkward move, with time and hand).
 - The report's `awkward` column must be near 0 for made difficulties.
 
 ## Second rule: a lane must be readable
@@ -48,30 +48,30 @@ Read "Walls and the other hand" in `ref\conventions.md`. No block in, against or
 - Stage: a stage whose life bar and scenery sit closer than 6 m (`ref\stages.json`, e.g. Kaleidoscope and BTS 3.7 m) is changed to BigMirror (7.8 m, like most official stages). Newer stages with group lights cannot be swapped; the report says so.
 - Existing difficulties: remade in the official style from the difficulty above (Expert+ from the one below), favouring the moments the mapper chose. The mapper's own blocks are kept exactly, with the official distance and speed, in the last tab, "Original levels by the mapper", as "Original Hard" and so on. The game allows five difficulties in a tab, so they cannot be a sixth button after Expert+.
 - Real difficulty: each original is graded against the official levels of its tempo and genre (`ref\conventions.md`, "What difficulty is it really?"). Its label is not used, only shown in the report. See it: `... grade <folder of levels> -style ref\official-style.json`; relearn and test: `... grade -style ref\official-style.json`.
-- Steps: the same three tabs as on official levels, made from the finished Normal, Hard and Expert. A tab with a step that fails its check is left out.
+- Slider: every finished difficulty at 50 to 95%, in `levelup\index.json` in the song's folder.
 - Block colours: a mapper's near-white or very bright colours are deepened to the official range, same hue (`Paint.cs`). Levels only set a colour; block model and textures always come from the game.
 - Missing difficulties: easier ones keep the strongest beats and get new, simpler patterns; harder ones add blocks where the music has a hit.
 - Lights: a level with none gets a full light show from the music; an existing show is kept and only gets missing laser movement and light in long dark stretches.
 
-## Steps on official levels
-Three tabs (`Steps.N`, `.H`, `.E`): N = Normal+ to Normal+++++ from Hard, H = Hard+ to Hard+++++ from Expert, E = Expert----- to Expert- from Expert with more moments for both hands. Speeds and results: `docs\how-it-works.md` (change it when `Baseline.StepSpeeds` or the rules change). Rules and reasons: `ref\conventions.md`, "The five steps" and "Both hands at once".
-Official files are never edited. Our own mod (`tools\mod`) adds the tabs while the game runs, from `<game>\UserData\LevelUp` (`index.json` + the `.dat` files).
-- Measure: `dotnet tools\levelkit\bin\levelkit.dll demand [-levels popstars,beatsaber]` shows what each difficulty asks, and Expert at 90 to 60% speed.
-- Make: `... official-steps -levels popstars,beatsaber,dancedance -style ref\official-style.json -out <folder>` (every level that shall have the tab, or `-levels all`: it writes a new `index.json`; all 125 songs take 6 to 10 minutes). The owner's favourites: `favoritesLevelIds` in the game's `PlayerData.dat`. One line per step; a FAIL is never installed. `-tabs NHE` picks tabs. `... merge -from <folder> -into <folder>` puts single songs into an existing set.
-- Baselines per speed and tempo range: `... baseline -style ref\official-style.json -out ref\expert-speeds.json` (also part of `-Restudy`). Genre check: `... genre -style ref\official-style.json`. New songs: add rock and pop ones to `ref\genres.json`.
-- See what a level asks of the head and of each hand at any speed: `... mind -style ref\official-style.json -levels dancedance -from 0 -to 25` (reads the installed steps; without -levels: all official levels).
-- Build: `tools\mod\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> -Data <folder>`. Rebuild and test after a game update.
-- Tab icons: `icon.ps1` draws `tab-icon-N`, `-H` and `-E.png` (two-saber player with the letter, own drawing); the mod puts them on our tabs only (`TabIconPatch`).
-- 13 songs (Linkin Park, High Hopes, Radioactive) have a real Legacy tab with their first maps. They keep it; the steps get a tab type of their own there, registered with SongCore (`hasLegacy` in `index.json`). The mod never puts a map into a tab the game made.
-- Not made: ArtTeamTest, PerformanceTest and Metronome, test levels the game never shows. A `NOTE` on a step = a little lighter than meant, still good to play. A `FAIL` is never installed.
-- Songs with more than one of our tabs also use own types (order N, H, E). On all other songs the H tab uses the game's Legacy tab type; the mod writes the step names on the buttons and title bars. Scores have no leaderboard id, so none is sent: keep that patch first in `PatchAll`.
+## The slider, favourites, remixes (the mod, `tools\mod`)
+Official files are never edited. The mod adds its tabs while the game runs, from `<game>\UserData\LevelUp\index.json` (official songs) and `<song>\levelup\index.json` (custom songs): `tabs.LU` and `tabs.RX`, per difficulty a list of `{percent, file, speed, offset, notes, walls, bombs}`. LU at 100% is the level's own map and has no file; RX has one.
+- Make: `... levels -levels popstars,damage -style ref\official-style.json -out <folder> [-remix damage]` (`Extras.cs`). `-levels all` for everything. `tools\Build-Levels.ps1` does this and puts it in the game; `-Remix a,b` or `-Remix all` adds remixes. Working while the owner plays: set `LU_QUIET=FFFF0000` (hex mask of processors) first.
+- One speed (`Slide.cs`): limits per moment come from the same level slowed down; least important blocks go first; the level's lessons (`Lessons.cs`, usual values in `ref\lessons.json`, remake with `... usual -out ref\lessons.json` after a game update) go last. `work` outside 90-108% in the report = a little light or heavy, still written. Any other fault = that speed is left out and the slider takes the nearest.
+- Remix (`Remix.cs`): the song's phrases get cut patterns from phrases of other official levels of the same difficulty, chosen by rhythm, work and flow; repeated phrases repeat, hands swapped the second time. Then only the cuts that are a problem are changed (`Slide.Ease`). As hard as the original (work 90-108%, grade within 0.35).
+- Baselines of all official levels at 50-100%, by BPM range and genre, rock split into slower and faster: `ref\all-speeds.json` (`... allspeeds`).
+- Player choices (speeds, five favourites a song, life, no crouching): `UserData\LevelUp\my-choices.json`. Life divides damage in `GameEnergyCounter.ProcessEnergyChange`. No crouching: `Crouch.Remove` in `Store.cs` (walls over both middle lanes that start in row 1 or 2; row 3 and up passes over the head).
+- The panel under the difficulty buttons is in `Panel.cs`. New controls: one more row there and one more property in `Store`. The menu floor is right below: anything lower than now is hidden, so the panel sits `Raise` higher and there is no room for another row. Put a new option beside No crouching or in the game's MODS tab. Practice and Play need their own raycaster there (`OwnCanvas`): outside the panel's rectangle the game ignores presses.
+- The game and SongCore keep the last map in memory under song + difficulty. `Store.Now` names the exact map; without it the slider shows a new percentage and plays the old map (2026-12-26).
+- Build: `tools\mod\build.ps1 -Out <folder>`. Test: `test.ps1 -Bin <folder> [-Data <built levels>]`. Rebuild and test after a game update. Icons: `icon.ps1`.
+- The first version's tabs N, H and E are gone (owner, 2026-12-26: the slider gives finer control). `Steps.cs` and `Refit.cs` still hold their rules, which the placement and checks share.
+- Not made: ArtTeamTest, PerformanceTest and Metronome, test levels the game never shows. Our tabs have no leaderboard id, so no score is sent: keep that patch first in `PatchAll`.
 - Remove: delete `Plugins\LevelUp.dll` and `UserData\LevelUp`.
 
-## Rollout to everything (done 2026-12-24, on the owner's word)
-- Every official level with a Hard and an Expert, and every custom level, has the tabs N, H and E where the steps pass.
+## Rollout to everything
+- Every official level and every custom level has the LU tab.
 - To apply a changed skill to everything again: ask the owner first, then
   1. custom: `Optimise-Level.ps1 -All -Out <work folder>`, read the report, then the same with `-Install`. It starts from each packed original.
-  2. official: `tools\Build-Levels.ps1` (all songs, about 20 minutes, in the background). It swaps the levels in the game only when all are ready.
+  2. official: `tools\Build-Levels.ps1` (all songs, in the background). It swaps the levels in the game only when all are ready.
 - Game closed while files are copied. Compare neighbouring steps for jumps, not only each step with its goal.
 - New custom levels: the same command with `-Level <key>`. Add rock and pop ones to `ref\genres.json` by their key first.
 
@@ -91,7 +91,7 @@ Official files are never edited. Our own mod (`tools\mod`) adds the tabs while t
 - Commit message: first line what changed; body `Why:` the decision and its reason (who asked, what was measured, what was rejected). `tests\Test-Levels.ps1` checks the last commit for it.
 
 ## Limits - say these, do not hide them
-- Only `Standard` mode is polished; a level with only one-saber difficulties gets two-handed ones made from them (blocks shared between the hands). The two "(Built in)" songs only get the steps. Levels that need special mods, whose song cannot be read, or that already have a Lawless tab are skipped.
+- Only `Standard` mode is polished; a level with only one-saber difficulties gets two-handed ones made from them (blocks shared between the hands). The two "(Built in)" songs only get the slider. Levels that need special mods, whose song cannot be read, or that already have a Lawless tab are skipped.
 - Levels using group lighting (newer environments) keep their lights as they are.
 - Arcs and chains stay in the tab for the originals only; new and remade difficulties have none.
 - It matches measurable official habits. It does not hear the melody or lyrics like a human mapper.
@@ -99,7 +99,7 @@ Official files are never edited. Our own mod (`tools\mod`) adds the tabs while t
 - Polished copies are for the owner's own use. Mappers own their levels: do not upload copies.
 
 ## Helping somebody build a level
-The level tool needs one finished difficulty with 20 blocks or more. From that it makes the others. Their own blocks stay in the last tab; tabs N, H and E only show for players who have the mod.
+The level tool needs one finished difficulty with 20 blocks or more. From that it makes the others. Their own blocks stay in the last tab; the tab LU only shows for players who have the mod.
 
 **From only a song:** follow `ref\from-a-song.md`. It splits the song into instruments, decides what each part follows, and you write the first difficulty phrase by phrase with the flow official levels have. Say before you start: it needs about 3 GB of listening tools, it was tried on one song, and only the person can say if it is fun. Make 30 to 60 seconds first and let them play it.
 

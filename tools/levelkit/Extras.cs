@@ -1,0 +1,24 @@
+using System.Text.Json; using System.Text.Json.Nodes;
+namespace LevelKit;
+// The files behind the mod's tabs: LU (every difficulty at 50% to 95%, 100% is the level itself) and RX (a remix of every difficulty at 50% to 100%).
+// Official songs: <out>\index.json with all songs. Custom songs: <song folder>\levelup\index.json with that song alone.
+public static class Extras {
+  static readonly JsonSerializerOptions Nice = new() { WriteIndented = true };
+  public static (JsonObject tabs, int bad, int hard, string log) Song(string id, Dictionary<int, Map> by, Style st, string dir, Func<Map, (Map m, string text, int faults)> remix = null) {
+    var u = Lessons.Usuals(st.From); Baseline.Use(Path.Combine(Path.GetDirectoryName(st.From), "expert-speeds.json")); Directory.CreateDirectory(dir); foreach (var m in by.Values) m.Tempo ??= new Tempo(m.Bpm);
+    var jobs = by.Where(q => q.Value.Notes.Count >= 20).SelectMany(q => remix == null ? new[] { (d: q.Key, rx: false) } : new[] { (d: q.Key, rx: false), (d: q.Key, rx: true) }).ToList();
+    var res = jobs.AsParallel().AsOrdered().WithDegreeOfParallelism(10).Select(j => { var x = by[j.d]; string tab = j.rx ? "RX" : "LU", text = ""; int bad = 0, hard = 0; var steps = new List<object>(); Map below = null;
+      if (j.rx) { var (m, t, f) = remix(x); text += t; if (f > 0) return (j.d, tab, steps, bad: f, hard: 1, text: $"[{tab}] {Geo.Label(j.d)}\n{text}LEFT OUT: the remix still has a fault\n"); m.Tempo ??= x.Tempo; x = m; var file = $"{id}-RX{j.d}-100.dat"; Write.Save(Path.Combine(dir, file), Write.Beatmap(m, true)); steps.Add(Slide.Entry(100, file, m)); }
+      else below = by.GetValueOrDefault(j.d - 1); var (s, b, h, l) = Slide.Speeds(x, below ?? x, Lessons.Of(x, u[j.d]), st, Slide.Percents, tab, id, dir); steps.InsertRange(0, s);
+      return (j.d, tab, steps, bad: bad + b, hard: hard + h, text: $"[{tab}] {Geo.Label(j.d)}, {x.Notes.Count} blocks\n{text}{l}"); }).ToList();
+    var tabs = new JsonObject(); foreach (var g in res.Where(r => r.steps.Count > 0).GroupBy(r => r.tab)) tabs[g.Key] = JsonSerializer.SerializeToNode(g.OrderBy(r => r.d).Select(r => new { diff = r.d, r.steps })); return (tabs, res.Sum(r => r.bad), res.Sum(r => r.hard), string.Concat(res.Select(r => r.text))); }
+  public static void Index(string dir, JsonObject tabs) => File.WriteAllText(Path.Combine(dir, "index.json"), new JsonObject { ["tabs"] = tabs }.ToJsonString(Nice));
+  static int done;
+  // first: only that many of the shortest songs, for the tests. rx: which songs get a remix too ("all", or names).
+  public static int Official(string game, HashSet<string> want, string dir, string style, HashSet<string> rx, int jobs, int first = 0) {
+    // Read.Official without names is for counting only: it drops what a level needs to be written again.
+    want ??= Read.Official(game).Select(m => m.Level.ToLowerInvariant()).ToHashSet(); var st = Style.Load(style); Grade.Load(style); Directory.CreateDirectory(dir); List<Map> all = null; Lessons.Usual[] u = Lessons.Usuals(style); if (rx.Count > 0) { all = Read.Official(game).Where(m => m.Diff is >= 0 and < 5 && m.Notes.Count > 40 && m.Njs > 0).ToList(); foreach (var m in all) m.Tempo ??= new Tempo(m.Bpm); }
+    var songs = Read.Official(game, want).Where(m => m.Diff is >= 0 and < 5 && m.Notes.Count >= 20 && m.Njs > 0 && !Steps.Test.Contains(m.Level)).GroupBy(m => m.Level).OrderBy(g => g.Key).ToList(); if (first > 0) songs = songs.OrderBy(g => g.Sum(m => m.Notes.Count)).Take(first).ToList(); var levels = new JsonNode[songs.Count]; int bad = 0, hard = 0, failed = 0; var logs = new string[songs.Count];
+    Parallel.For(0, songs.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i => { var g = songs[i]; try { var by = g.GroupBy(m => m.Diff).ToDictionary(q => q.Key, q => q.First()); bool mix = rx.Contains("all") || rx.Contains(g.Key.ToLowerInvariant()); var r = Song(g.Key, by, st, dir, mix ? x => Remix.One(x, all.Where(q => q.Diff == x.Diff).ToList(), u[x.Diff], st, style, 1) : null); levels[i] = new JsonObject { ["levelId"] = g.Key, ["tabs"] = r.tabs }; logs[i] = $"{g.Key}\n{r.log}"; Interlocked.Add(ref bad, r.bad); Interlocked.Add(ref hard, r.hard); } catch (Exception e) { Interlocked.Increment(ref failed); logs[i] = ""; Console.WriteLine($"NOT MADE {g.Key}: {e.Message}"); } Console.WriteLine($"DONE {Interlocked.Increment(ref done)} {songs.Count} {g.Key}"); });
+    File.WriteAllText(Path.Combine(dir, "index.json"), new JsonObject { ["gameVersion"] = File.ReadAllText(Path.Combine(game, "BeatSaberVersion.txt")).Trim(), ["levels"] = new JsonArray(levels.Where(l => l != null).ToArray()) }.ToJsonString(Nice)); foreach (var l in logs) Console.Write(l); Console.WriteLine($"{songs.Count} songs, {failed} not made, {bad} steps off plan, {hard} of them left out"); return failed == 0 && songs.Count > 0 ? 0 : 1; }
+}
