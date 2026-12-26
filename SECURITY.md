@@ -6,9 +6,9 @@ This project has two downloads. The mod runs inside your game. The skill is text
 |---|---|
 | Reads | Beat Saber's level files, your custom levels, and the Steam registry key and library list to find the game |
 | Writes | your custom levels (the original is packed inside the new one and checked before the old folder goes), `UserData\LevelUp`, `Plugins\LevelUp.dll` when you install the mod, and a work folder in your temp folder |
-| Runs | PowerShell scripts in this folder, and `dotnet` for the level builder. The skill also uses `git` |
+| Runs | PowerShell scripts in this folder, and `dotnet` for the level builder. For a level from a song also Python, with the scripts in `tools\listen`. The skill also uses `git` |
 | Runs by itself | when there is a new custom level while Beat Saber is open, the mod starts the level builder in the background. It may finish its work after you close the game. It has no window, works at the lowest priority and rests while you play. Nothing is added to Windows start-up. Turn it off with **Custom levels**, choice 7 |
-| Network | the tools and the mod make no connection. `dotnet build` may contact NuGet. `tools\Publish.ps1` pushes to GitHub and is for the maintainer only: off by default, and it needs a repo address |
+| Network | the mod and the scripts here make no connection. Only when you make a level from a song: Python packages you agree to install first, and they download two trained models at first use. `dotnet build` may contact NuGet. `tools\Publish.ps1` pushes to GitHub and is for the maintainer only: off by default, and it needs a repo address |
 | Admin rights | none |
 | Scores | the mod gives its steps no leaderboard id, so the game has nothing to send them to |
 

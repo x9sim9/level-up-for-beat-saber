@@ -56,11 +56,14 @@ Your map must be in the game's folder for custom levels. It needs one difficulty
 
 **Start from a song (experimental)**
 
-- `Help me build a Hard for my song. Start with the first 20 seconds, follow the rules of the official levels, and check it before we go on.`
+- `Make a Hard from this song: D:\Music\my-song.ogg. Start with 45 seconds around the first drop.`
+- `Show me the parts of my song, and what you would follow in each: voice, drums or melody.`
+- `The build-up feels flat. Make it grow, and leave a breath before the drop.`
 
 Good to know:
 
-- **There is no button that turns a song into a level.** Claude helps you build the first difficulty, and you decide what fits the music. The tools make the others from it. Building from only a song has not been tested much yet, so try a short part first.
+- **From a song takes more than one try.** Claude splits the song into voice, drums, bass and the rest, writes a first difficulty that follows them, and makes the others from it. You play it and say what feels wrong. It has been tried on one song so far.
+- **It needs extra tools the first time**, about 3 GB. Claude asks before it downloads them. Everything else in this guide works without them.
 - **Your own blocks are kept** in the last tab. The usual tab gets new versions made by Level Up.
 - **Sharing your map?** The tabs N, H and E only show for players who have the mod. Everybody sees Easy to Expert+. Check the rules of the site you upload to about levels made with a tool.
 - **Only share levels made from your own map.** Others belong to Beat Games or to their mapper.

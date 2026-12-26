@@ -99,7 +99,9 @@ Official files are never edited. Our own mod (`tools\mod`) adds the tabs while t
 - Polished copies are for the owner's own use. Mappers own their levels: do not upload copies.
 
 ## Helping somebody build a level
-The tool needs one finished difficulty with 20 blocks or more; from that it makes the others. It does NOT turn a song into a level: say so when asked. For a level from scratch, use what is in `ref\conventions.md` as the guide while the person (or you, block by block) writes the first difficulty, then measure it with `scan`, `wrist-scan`, `rooms` and `grade`, fix what they show, and let the tool make the rest. This way of working has not been tried by the owner yet: call it experimental, start with one short part of the song, and let the person play it. Their own blocks stay in the last tab; tabs N, H and E only show for players who have the mod.
+The level tool needs one finished difficulty with 20 blocks or more. From that it makes the others. Their own blocks stay in the last tab; tabs N, H and E only show for players who have the mod.
+
+**From only a song:** follow `ref\from-a-song.md`. It splits the song into instruments, decides what each part follows, and you write the first difficulty phrase by phrase with the flow official levels have. Say before you start: it needs about 3 GB of listening tools, it was tried on one song, and only the person can say if it is fun. Make 30 to 60 seconds first and let them play it.
 
 ## Changing this skill
 Run `tests\Test-Levels.ps1` before and after. All must pass. A changed placement or density rule also needs `validate`, compared with the figures in `ref\conventions.md`.

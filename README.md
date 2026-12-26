@@ -112,7 +112,7 @@ Level Up also comes as a skill for [Claude](https://claude.com/claude-code), an 
 | **A map that does not feel right** | Finds awkward swings, blocks hidden by walls, hands in each other's way and jumps in difficulty. Then fixes them |
 | **A label you are not sure of** | Tells you if your Expert really plays like an Expert |
 | **A player in mind** | Tunes a level to them: less for the left hand, more with both hands, slower to read |
-| **Only a song and an idea** | Helps you build it by the dos and don'ts of the official levels, and checks each part. This is new and experimental: it does not turn a song into a level by itself |
+| **Only a song** | Hears its voice, drums, bass and melody apart, writes a first difficulty that follows them, and makes the others from it. This is new and experimental: play it, then say what to change |
 
 Your own version is always kept. See the [skill guide](docs/skill-guide.md#make-your-own-levels) for how to install it and what to ask.
 

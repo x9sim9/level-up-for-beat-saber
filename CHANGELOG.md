@@ -1,6 +1,13 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-26 - A level from only a song
+- **New method `ref/from-a-song.md` with tools in `tools/listen`:** split a song into instruments, see its parts, write a first difficulty in phrases, and let the level tool make the rest. Why: the owner played a Hard made this way and found it good enough for the skill. Before, the skill could only say that it does not turn a song into a level.
+- **It knows what official levels follow, and how they go from build-up to drop**, measured on all 125 official songs and split by genre. Why: the first try fitted the music, but the owner missed the flow into the drop.
+- **New commands `draft` and `notes`.** Why: `draft` places written blocks the official way without changing the phrases. `notes` writes blocks in real seconds, so they can be compared with the music.
+- **The listening packages are not included, and Claude asks before it installs them.** Why: they are about 3 GB, and the licence of one trained model is not clear.
+- **The safety check also reads Python files.** Why: the listening tools are the first Python in this project.
+
 ## 2026-12-25 - Say first why a player wants it (1.6.0)
 - **README, mod page and release notes open with what the player gets**: every custom song at your level, 15 new difficulties on every official song. Why: the owner found the two best features too far down, and wants the text to speak to a player.
 - **New page `docs/how-it-works.md`, linked from every statement at the top of the README:** what was learned from the official levels, the five things that make a level hard, and how each difficulty is made. Plain words first, numbers and code behind a click. Why: players should understand what they play and why. The figures are the typical values of the 1,875 steps built on 125 official songs.

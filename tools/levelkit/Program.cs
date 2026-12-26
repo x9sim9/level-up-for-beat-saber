@@ -23,6 +23,8 @@ switch (args.FirstOrDefault()) {
   case "genre": return Baseline.Genre(game, Arg("-style"));
   case "patterns": return Patterns.Learn(game, Arg("-out"));
   case "lanes": return Arg("-out") != null ? Lanes.Learn(game, Arg("-out")) : Arg("-levels") == null ? Lanes.Explore(game) : Lanes.Files(game, Arg("-levels").Split(",").ToHashSet(), args[1]);
+  case "draft": return Draft.Run(args[1], Arg("-out"), Style.Load(Arg("-style")), double.Parse(Arg("-keep", "2"), System.Globalization.CultureInfo.InvariantCulture));
+  case "notes": return Notes.Run(game, Arg("-folder"), Arg("-out"));
   case "mind": return Arg("-levels") == null ? Study2.Everything(game, Arg("-style")) : Study2.Songs(game, Arg("-levels").Split(",").ToHashSet(), Path.Combine(game, "UserData/LevelUp"), Arg("-style"), double.Parse(Arg("-from", "0")), double.Parse(Arg("-to", "999")));
   case "wrist": return Arg("-out") == null ? Wrist.Explore(game) : Wrist.Table(game, Arg("-out"));
   case "demand": return Steps.Report(game, Arg("-levels")?.Split(",").ToHashSet());
