@@ -3,10 +3,10 @@
    -Game <folder>   when the game is not found by itself
    -Levels a,b      only these songs; the others stay as they are (default: all)
    -Out <folder>    somewhere else than <game>\UserData\LevelUp
-   -Remix a,b       also make remixes of these songs, or of all (takes much longer)
+   -Remix a,b       make remixes of these songs only (default: all), or none
    -NoCustom        leave custom levels alone
    -WithMod         from the repo only: also build the mod and put it, and the level builder it starts for new songs, in the game #>
-param([string]$Game,[string]$Levels='all',[string]$Out,[string]$Remix='',[switch]$NoCustom,[switch]$WithMod)
+param([string]$Game,[string]$Levels='all',[string]$Out,[string]$Remix='all',[switch]$NoCustom,[switch]$WithMod)
 $ErrorActionPreference='Stop'; $tmp=Join-Path $env:TEMP "bs-levels-$PID"; $sw=[Diagnostics.Stopwatch]::StartNew()
 function Running{ [bool](Get-Process 'Beat Saber' -EA SilentlyContinue) }
 try{
@@ -15,9 +15,9 @@ try{
   $packed=Test-Path "$PSScriptRoot\levelkit.dll"; if($packed){$kit="$PSScriptRoot\levelkit.dll";$ref="$PSScriptRoot\ref"}else{ $kit="$PSScriptRoot\levelkit\bin\levelkit.dll";$ref="$PSScriptRoot\..\ref"; $b=dotnet build "$PSScriptRoot\levelkit" -c Release -o "$PSScriptRoot\levelkit\bin" -v q; if($LASTEXITCODE){$b;throw 'The level tool did not build. It needs the .NET SDK.'} }
   $env:BS_GAME=$Game; if(-not $Out){$Out="$Game\UserData\LevelUp"}; $toGame=$WithMod -or [IO.Path]::GetFullPath($Out).StartsWith([IO.Path]::GetFullPath($Game),'OrdinalIgnoreCase')
   if($toGame -and (Running)){throw 'Close Beat Saber first.'}
-  "Building new difficulties for the official songs in $Game."; "This takes about 15 minutes on a fast PC and can take over an hour on a slower one. You can keep using the PC, but do not start Beat Saber yet."
+  "Building new difficulties for the official songs in $Game."; "This takes about an hour on a fast PC and can take several hours on a slower one. You can keep using the PC, but do not start Beat Saber yet."
   $env:DOTNET_gcServer='1' <# else memory clean-up holds up all but a few threads #>; (Get-Process -Id $PID).PriorityClass='BelowNormal'; New-Item -ItemType Directory -Force $tmp|Out-Null; $log=New-Object Collections.Generic.List[string]
-  dotnet $kit levels -levels $Levels -style "$ref\official-style.json" -out "$tmp\new" -remix $(if($Remix){$Remix}else{','}) -jobs ([math]::Max(1,[int]([Environment]::ProcessorCount/8)))|ForEach-Object{ $log.Add($_); if($_ -match '^DONE (\d+) (\d+) (.+)'){"  $($Matches[1]) of $($Matches[2]) songs: $($Matches[3])"} }
+  dotnet $kit levels -levels $Levels -style "$ref\official-style.json" -out "$tmp\new" -remix $(if($Remix -and $Remix -ne 'none'){$Remix}else{','}) -jobs ([math]::Max(1,[int]([Environment]::ProcessorCount/8)))|ForEach-Object{ $log.Add($_); if($_ -match '^DONE (\d+) (\d+) (.+)'){"  $($Matches[1]) of $($Matches[2]) songs: $($Matches[3])"} }
   if($LASTEXITCODE -or -not (Test-Path "$tmp\new\index.json")){ $log|Select-Object -Last 5; throw 'The levels were not built. Nothing was changed.' }
   $new=@(([IO.File]::ReadAllText("$tmp\new\index.json")|ConvertFrom-Json).levels); $files=@($new|ForEach-Object{$_.tabs.PSObject.Properties.Value}|ForEach-Object{$_.steps.file}); if(-not $files.Count -or @($files|Where-Object{-not(Test-Path -LiteralPath "$tmp\new\$_")})){throw 'Some levels are missing. Nothing was changed.'}
   if($WithMod){ & powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\mod\build.ps1" -Out "$tmp\mod" -Game $Game; if($LASTEXITCODE){throw 'The mod did not build. Nothing was changed.'} }

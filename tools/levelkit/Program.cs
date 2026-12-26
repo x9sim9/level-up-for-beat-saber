@@ -1,6 +1,7 @@
 using LevelKit; using System.Diagnostics; using System.Text.Json;
 var game = Find.Game(); string Arg(string n, string d = null) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : d; }
 if (Environment.GetEnvironmentVariable("LU_QUIET") is { Length: > 0 } mask && OperatingSystem.IsWindows()) { var me = Process.GetCurrentProcess(); me.PriorityClass = ProcessPriorityClass.BelowNormal; me.ProcessorAffinity = (IntPtr)Convert.ToInt64(mask, 16); }
+Extras.Have = Arg("-have");
 switch (args.FirstOrDefault()) {
   case "study": { var o = Read.Official(game).Where(m => m.Diff >= 0).ToList(); var s = Study.Run(o); s.source = "Beat Saber " + File.ReadAllText(Path.Combine(game, "BeatSaberVersion.txt")).Trim(); File.WriteAllText(Arg("-out"), JsonSerializer.Serialize(s)); Console.WriteLine($"{s.source}: {s.levels} levels, {s.maps} maps, {s.notes} notes"); break; }
   case "table": { var s = Style.Load(Arg("-style")); foreach (var k in s.metrics["Expert"].Keys) Console.WriteLine(k.PadRight(17) + string.Join(" | ", Geo.DiffNames.Select(d => s.metrics[d].TryGetValue(k, out var b) ? $"{b.p5,6:0.##} {b.p50,6:0.##} {b.p95,6:0.##}" : ""))); foreach (var t in s.thinning) Console.WriteLine(t.Key + ": " + string.Join(", ", t.Value.Select(x => $"{x.Key} {x.Value:0.00}"))); break; }
@@ -26,7 +27,8 @@ switch (args.FirstOrDefault()) {
   case "patterns": return Patterns.Learn(game, Arg("-out"));
   case "lanes": return Arg("-out") != null ? Lanes.Learn(game, Arg("-out")) : Arg("-levels") == null ? Lanes.Explore(game) : Lanes.Files(game, Arg("-levels").Split(",").ToHashSet(), args[1]);
   case "usual": return Lessons.Write(game, Arg("-out"));
-  case "levels": return Extras.Official(game, Arg("-levels", "all") == "all" ? null : Arg("-levels").Split(",").Select(x => x.ToLowerInvariant()).ToHashSet(), Arg("-out"), Arg("-style"), (Arg("-remix") ?? "").Split(",", StringSplitOptions.RemoveEmptyEntries).Select(x => x.ToLowerInvariant()).ToHashSet(), int.Parse(Arg("-jobs", "4")), int.Parse(Arg("-first", "0")));
+  case "levels": return Extras.Official(game, Arg("-levels", "all") == "all" ? null : Arg("-levels").Split(",").Select(x => x.ToLowerInvariant()).ToHashSet(), Arg("-out"), Arg("-style"), (Arg("-remix") ?? "").Split(",", StringSplitOptions.RemoveEmptyEntries).Select(x => x.ToLowerInvariant()).ToHashSet(), int.Parse(Arg("-jobs", "4")), int.Parse(Arg("-first", "0")), Arg("-only") == "remix");
+  case "addremix": return Extras.Custom(game, Directory.GetDirectories(Arg("-from")).Where(d => File.Exists(Path.Combine(d, Improve.More, "index.json"))).ToArray(), Arg("-out"), Arg("-style"), int.Parse(Arg("-jobs", "2")));
   case "slide": return Slide.Run(game, Arg("-levels").Split(","), Arg("-out"), Arg("-style"), Arg("-steps", null), Arg("-diffs", "3"));
   case "remix": return Remix.Run(game, Arg("-levels").Split(","), Arg("-out"), Arg("-style"), Arg("-diffs", "3"), int.Parse(Arg("-seed", "1")));
   case "lessons": return Lessons.Report(game, Arg("-levels").Split(","), int.Parse(Arg("-diff", "3")));
@@ -38,7 +40,7 @@ switch (args.FirstOrDefault()) {
   case "tabtest": return TabTest.Run(game, args[1], args[2], args[3]);
   case "stages": File.WriteAllText(Arg("-out"), JsonSerializer.Serialize(Stage.LifeBars(game), new JsonSerializerOptions { WriteIndented = true })); break;
   case "stage": { foreach (var x in Directory.GetFiles(Path.Combine(game, "Beat Saber_Data/StreamingAssets/aa/StandaloneWindows64"), "*environment_scenes_all_*").AsParallel().WithDegreeOfParallelism(8).Select(p => { try { var o = Stage.Load(p); var n = Path.GetFileName(p).Split("environment_")[0]; if (args.Length > 1 && !args[1].StartsWith("-")) return n.StartsWith(args[1]) ? string.Join("\n", o.Where(q => q.Path.Count(c => c == (char)47) <= int.Parse(Arg("-depth", "2"))).Select(q => $"{(q.Active ? " " : "x")} {q.Path} {q.Pos:0.0} {q.Scale:0.00}")) : ""; return n.PadRight(18) + string.Join(" | ", o.Where(q => q.Name.Contains("Energy") || q.Name.Contains("HUD")).OrderBy(q => q.Path.Length).Take(5).Select(q => $"{(q.Active ? "" : "x")}{q.Name} {q.Pos:0.0}")); } catch (Exception e) { return Path.GetFileName(p)[..12] + " ERR " + e.Message; } }).OrderBy(x => x)) if (x != "") Console.WriteLine(x); break; }
-  case "improve": try { return Improve.Run(args[1], Arg("-out"), Style.Load(Arg("-style")), JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Arg("-style")), "stages.json")))); } catch (Exception e) { Console.WriteLine($"SKIPPED {Path.GetFileName(args[1])}: could not be read or rebuilt: {e.Message.Split((char)10)[0].Trim()}"); return 2; }
+  case "improve": Improve.Mix = Extras.Mixer(game, Arg("-style")); try { return Improve.Run(args[1], Arg("-out"), Style.Load(Arg("-style")), JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(Path.Combine(Path.GetDirectoryName(Arg("-style")), "stages.json")))); } catch (Exception e) { Console.WriteLine($"SKIPPED {Path.GetFileName(args[1])}: could not be read or rebuilt: {e.Message.Split((char)10)[0].Trim()}"); return 2; }
   case "check": { var l = new List<string>(); int b = Improve.Check(args[1], Style.Load(Arg("-style")), l, new()); l.ForEach(Console.WriteLine); return b > 0 ? 1 : 0; }
   default: Console.WriteLine("study | table | scan | improve | check"); break;
 }

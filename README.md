@@ -6,6 +6,7 @@ Pick a song, pick a difficulty, and slide it to exactly the level you want. The 
 
 - **Every difficulty gets a slider from 50% to 100%.** Love how Expert feels, but cannot keep up yet? Play it at 70% today and 75% next week. It is still [that song's Expert, with its own challenges](docs/how-it-works.md#what-makes-a-song-special-stays).
 - **Every custom song you download is ready to play at your level.** That great track with only an Expert+ map? It automatically gets [the full range from Easy to Expert+](docs/how-it-works.md#how-custom-songs-get-easy-to-expert), each with the slider.
+- **Mastered a song? Play its remix.** The same song and difficulty, with [new patterns taken from other official levels](docs/how-it-works.md#how-a-remix-is-made).
 - **Save your favourites.** Found the perfect spot? Press the heart, and it is one click away next time.
 - **Play it your way.** Get up to five times the life, or take out the walls that make you crouch.
 
@@ -23,12 +24,12 @@ Curious? Click any of them, or see [how a level is made easier](docs/how-it-work
 
 ## See it in the game
 
-| The LU tab | The favourites tab |
-|---|---|
-| [![A custom song in the tab LU, set to Expert at 80%](docs/images/slider.jpg)](docs/images/slider.jpg) | [![A saved favourite named Expert 80%, with a bin to remove it](docs/images/favourites.jpg)](docs/images/favourites.jpg) |
-| Pick a difficulty, then set **Speed** and **Life**. The heart saves it | Your saved picks for this song. The bin removes one |
+| The LU tab | The Remix tab | The favourites tab |
+|---|---|---|
+| [![An official song in the tab LU, set to Expert at 70%](docs/images/slider.jpg)](docs/images/slider.jpg) | [![A custom song in the tab Remix, set to Expert at 70%](docs/images/remix.jpg)](docs/images/remix.jpg) | [![A saved favourite named Expert 80%, with a bin to remove it](docs/images/favourites.jpg)](docs/images/favourites.jpg) |
+| Pick a difficulty, then set **Speed** and **Life**. The heart saves it | The same song with new patterns, and the same controls | Your saved picks for this song. The bin removes one |
 
-This is a custom song. Its last tab, an arrow around a music note, holds the mapper's own levels.
+The last two pictures show a custom song. Its last tab, an arrow around a music note, holds the mapper's own levels.
 
 Click a picture to see it larger.
 
@@ -63,8 +64,8 @@ New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows eac
 4. Open your Downloads folder and double-click the **Level-Up-mod** file. It is a zip: folders packed into one file.
 5. Copy the two folders inside it, **Plugins** and **UserData**, into the game's folder. If Windows asks, choose to replace the files.
 6. In the game's folder, open **UserData**, then **LevelUp**. Double-click **Build levels**.
-7. Wait until the window says **DONE**. The official songs take about 15 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
-8. Start Beat Saber and pick a song. You should see the new **LU** tab next to the usual one.
+7. Wait until the window says **DONE**. The official songs take about an hour on a fast PC, and can take several hours on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
+8. Start Beat Saber and pick a song. You should see the new **LU** and **Remix** tabs next to the usual one.
 
 Not there? Go to [Something is not working](docs/help.md#something-is-not-working).
 
@@ -95,6 +96,12 @@ Go up or down 5% from there. Level Up remembers your choice for every song and d
 
 Life and No crouching stay as you set them, on every song. They only work in Level Up's own tabs, so the normal levels and their leaderboards are never affected.
 
+## Play a remix
+
+Open the **Remix** tab: two sabers with a circling arrow. It has the same difficulties and the same controls as LU. The song is the same, but the patterns are new to it.
+
+A remix is about as hard as the original. If one cannot be made without a fault, that difficulty is left out.
+
 ## How it works
 
 **The idea:** many players can finish Expert when the song is slowed down. So we measured what a slowed Expert asks of you, and make levels that ask the same with the music at full speed.
@@ -109,7 +116,7 @@ Life and No crouching stay as you set them, on every song. They only work in Lev
 
 ## Custom songs
 
-Download songs as you always do. Level Up finds the new ones and upgrades them while you are in the menus. An upgraded song has **[Polished]** after its name.
+Download songs as you always do. Level Up finds the new ones and upgrades them while you are in the menus. An upgraded song has **[Polished]** after its name and takes about 70 MB of disk space.
 
 In the usual tab, Easy to Expert+ are then new versions made by Level Up.
 

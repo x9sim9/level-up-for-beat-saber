@@ -6,6 +6,7 @@ Level Up gives every difficulty a slider from 50% to 100%. The music always play
 [list]
 [*][b]A slider for every difficulty of every official song you own.[/b] Play Expert at 70% today and at 75% next week. It is still that song's Expert, with its own challenges
 [*][b]Every custom song you download, ready at your level.[/b] It automatically gets the full range from Easy to Expert+, each with the slider
+[*][b]Remixes.[/b] Mastered a song? Play it again with new patterns, taken from other official levels and about as hard as the original
 [*][b]Favourites.[/b] Press the heart to save the perfect spot, up to five for each song
 [*][b]Up to five times the life[/b], if you want to finish a song first and get good at it later
 [*][b]No crouching.[/b] One tick takes out the walls you have to duck under. Walls you step around stay
@@ -45,7 +46,7 @@ Please install by hand. A mod manager cannot do step 5.
 [*]In Steam, right-click [b]Beat Saber[/b], then [b]Manage > Browse local files[/b]. A folder opens.
 [*]Open the zip. Copy the folders [b]Plugins[/b] and [b]UserData[/b] into the folder from step 3. If Windows asks, choose to replace the files.
 [*]In that folder, open [b]UserData[/b], then [b]LevelUp[/b]. Double-click [b]Build levels[/b].
-[*]Wait until the window says [b]DONE[/b]. The official songs take about 15 minutes on a fast PC, and can take over an hour on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
+[*]Wait until the window says [b]DONE[/b]. The official songs take about an hour on a fast PC, and can take several hours on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
 [/list]
 
 [size=4][b]Check that it works[/b][/size]

@@ -89,6 +89,7 @@ Only the Steam version was tested.
 |---|---|
 | The usual tab | Easy to Expert+ |
 | Two sabers and **LU** | Easy to Expert+, each with a slider from 50% to 100% |
+| Two sabers and a circling arrow | **Remix**: the same song with new patterns, with the same slider |
 | Two sabers and a **heart** | Your favourites for this song. The tab is only there when you have saved one |
 | An arrow around a music note | The mapper's original levels (custom songs only) |
 

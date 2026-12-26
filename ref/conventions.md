@@ -59,7 +59,8 @@ Arms are only half of it. The owner plays Expert at 80% because slowing down buy
 - The slider replaces the tabs N, H and E: finer control, and each speed comes from the level itself, so its character stays. The owner missed "the lesson of the level" in the steps.
 - Target: this level slowed down, moment by moment, not the average of its tempo range. A level keeps its own quiet and busy parts.
 - Remix: thinning a remix until every moment was under the original's limits cost it 15 to 45% of its work. Changing or removing only the cuts with a fault keeps it at 91 to 104%.
-- A remix that still has a fault is made again with other phrases or another aim, at most five times.
+- A remix that still has a fault is made again with other phrases or another aim, at most nine times, then nine more times with only the busy stretches thinned. Thinning the whole song for one busy moment left about one in five out. One with 80 to 90% of the work and no other fault is kept: it is easier, not unsafe.
+- Remixes take patterns from every installed official song, paid packs too (owner, 2026-12-26). The other choice was only the songs everyone has: the same remix for every player, but less variety, above all for rock.
 - Overhead walls in official levels: 1,650 of 43,750 walls looked like ones to crouch under, but those starting in row 3 or 4 pass over the head (the game puts a wall's bottom at 0.1 m + 0.6 m a row).
 
 ## The five steps (first version's tab H; the baselines are still used): the average Expert, slowed (`Baseline.cs`, `Refit.cs`, `ref\expert-speeds.json`)

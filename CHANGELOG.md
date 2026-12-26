@@ -1,6 +1,16 @@
 # Changelog
 Newest first. Each entry says what changed and why.
 
+## 2026-12-26 - Remix on every song (2.1.0)
+- **Every official and custom song gets the Remix tab, and new downloads get it too.** Why: it was built for three songs only, for the owner to judge first. The owner had asked for a tab on the songs, and needs many of them to judge it.
+- **Remixes are made by default; `-Remix none` leaves them out.** Why: the tab is a main feature, so players should not have to ask for it.
+- **Making a remix is several times faster, and the files are the same byte for byte.** Why: every try worked out the same official phrases again and read the list of genres from disk for each phrase it compared. Six remixes were compared.
+- **When one hand has too much in a short stretch, only that stretch is thinned.** Used when the plain way leaves a fault. Why: about one remix in five was left out, mostly because the whole song had been thinned for one busy moment and became too light.
+- **A remix that is only a little lighter than the original (80 to 90% of its work) is kept when no try does better.** Why: that is not a fault a player runs into, and the slider's speeds are judged the same way. On the PC it was measured on, 60 of 800 remixes were missing without this, and 19 with it.
+- **No walls or bombs before the first block or after the last one of a remix.** Why: seen in the data after a first look in the game. They came along with the other song's phrase, and some stood there before the music began. A test looks for them.
+- **New command `addremix`:** adds remixes to custom songs that already have the slider. Why: remaking those songs would change levels the owner already plays.
+- **Remix is in the README, the guides and the Nexus page.** Why: it now reaches every player.
+
 ## 2026-12-26 - One slider instead of fifteen difficulties (2.0.0)
 - **New tab LU: every difficulty from 50% to 100% in steps of 5, with the music at full speed.** It replaces the tabs N, H and E. Why: the owner played it against them and prefers it, because it gives finer control. Each speed comes from the level itself, so its own challenges stay.
 - **Favourites:** a heart saves up to five picks a song in a tab of their own, a bin removes one after asking. Why: the owner wants the perfect spot one click away. The heart has a plus sign and the tab shows the two-saber player, so neither looks like the game's own favourites.

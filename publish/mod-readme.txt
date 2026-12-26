@@ -22,9 +22,9 @@ INSTALL
   3. Copy the folders "Plugins" and "UserData" from this zip into the
      folder that opens.
   4. There, open "UserData", then "LevelUp". Double-click "Build levels".
-  5. Wait for DONE. It takes 15 minutes or more.
+  5. Wait for DONE. It takes an hour or more.
      Do not start Beat Saber yet.
-  6. Start Beat Saber and pick a song. Look for the tab LU.
+  6. Start Beat Saber and pick a song. Look for the tabs LU and Remix.
 
 
 FIND YOUR LEVEL
@@ -33,6 +33,7 @@ FIND YOUR LEVEL
      for you and start at 75%.
   3. Found the perfect spot? Press the heart to save it as a favourite.
 
+  Remix        its own tab: the same song with new patterns
   Life         up to 500%, so you can take more damage before you fail
   No crouching takes out the walls you have to duck under
 

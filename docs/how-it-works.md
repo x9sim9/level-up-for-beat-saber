@@ -201,6 +201,28 @@ These are the targets. Some levels end up lighter, mostly Easy and Normal at low
 
 So the difficulties overlap. Expert at 50% asks about as much as a full Normal, and Expert at about 75% as much as a full Hard.
 
+## How a remix is made
+
+A remix keeps the song and its difficulty, and gives you other things to do.
+
+1. The song is cut into short phrases. Phrases with the same rhythm belong together, so a chorus comes back as a chorus.
+2. For each phrase we look through the other official levels of the same difficulty for one that fits its rhythm and pace, and that is as hard.
+3. Its patterns are laid on this song's own moments and adapted to its tempo.
+4. When a phrase comes back, its pattern comes back too, often with the hands swapped.
+5. The result goes through the same checks as every other level. If it keeps a fault after several tries, it is left out. A remix that is only a little easier than the original is kept.
+
+**A remix is not random.** Building it again gives exactly the same level. Another player gets the same one too, as long as you both have the same music packs and the same versions of the game and of Level Up. The patterns come from the official songs on your PC, so another set of packs can give another remix.
+
+<details>
+<summary>Technical details</summary>
+
+- Phrases are 16 beats long.
+- The total work must be 90 to 108% of the original's. When 18 tries cannot reach that and nothing else is wrong, 80% is enough.
+- At most 30% of the blocks may be the same as in the original.
+- Code: [Remix.cs](../tools/levelkit/Remix.cs).
+
+</details>
+
 ## Life and no crouching
 
 **Life** divides the damage you take. At 200% a missed block costs half as much. What you gain from good cuts stays the same. If you play with the game's own 1 life or 4 lives setting, that setting counts.
