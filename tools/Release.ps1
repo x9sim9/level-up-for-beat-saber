@@ -3,8 +3,9 @@
    -Version auto -Why "..."             the next number from the changelog: something under "Added" 1.3.0, else 1.2.4
    -Version 1.2.0 -DryRun                  everything, then puts the files back; keeps and sends nothing
    -Send                                sends the finished version again, after a lost connection
+   -EvenIfHeld                          although Nexus is still looking at the last file: only when the new version is the answer to that
    -Nexus                               sends the last release to its Nexus page again: after a failed run, a new nexusPage or a changed page text #>
-param([string]$Version,[string]$Why,[switch]$DryRun,[switch]$Send,[switch]$Nexus)
+param([string]$Version,[string]$Why,[switch]$DryRun,[switch]$Send,[switch]$Nexus,[switch]$EvenIfHeld)
 $ErrorActionPreference='Stop'; $root=(Resolve-Path "$PSScriptRoot\..").Path; $ps='-NoProfile','-ExecutionPolicy','Bypass','-File'; $env:TZ='UTC'; $env:MOD_RELEASE='1'
 function Stop1($m){ "STOPPED: $m"; exit 1 }
 function Mod { [IO.File]::ReadAllText("$root\publish\mod.json")|ConvertFrom-Json }
@@ -28,10 +29,11 @@ function Use-GitHubBuild($mod,$tag){ $repo=$mod.repo; $since=[DateTime]::UtcNow.
 function Watch-Nexus($repo,$since){ $id=Find-Run $repo 'release.yml' $since
   if($id -notmatch '^\d+$'){"Look at https://github.com/$repo/actions to see whether Nexus got it.";return}
   $null=gh run watch $id -R $repo --interval 10 2>$null; $o=@(gh run view $id -R $repo --log 2>$null)-replace '^.*?Z ',''; $end="$(gh run view $id -R $repo --json conclusion --jq .conclusion 2>$null)".Trim()
-  $o|Where-Object{$_ -cmatch '^(STOPPED|FIRST FILE|NEW VERSION|THERE ALREADY|PAGE|CHANGELOG|SCAN|QUARANTINED|DONE|NOTE):'}; if($end -ne 'success'){$script:nexusBad=1;"NEXUS FAILED ($end). GitHub is fine. See https://github.com/$repo/actions/runs/$id, then run tools\Release.ps1 -Nexus."} }
+  $o|Where-Object{$_ -cmatch '^(STOPPED|FIRST FILE|NEW VERSION|THERE ALREADY|PAGE|CHANGELOG|SCAN|QUARANTINED|DONE|NOTE):'}; if($o -cmatch '^QUARANTINED:'){ git -C $root config --local publish.hold 'Nexus is still looking at the last file, and a newer one would wait behind it'; 'HELD: no new release until Nexus has cleared the file. To look again: tools\Release.ps1 -Nexus' }elseif($o -cmatch '^SCAN: .*cleared' -and (git -C $root config --local --get publish.hold)){ $null=git -C $root config --local --unset publish.hold; 'Releases can go out again.' }; if($end -ne 'success'){$script:nexusBad=1;"NEXUS FAILED ($end). GitHub is fine. See https://github.com/$repo/actions/runs/$id, then run tools\Release.ps1 -Nexus."} }
 $on=(git -C $root config --local --get publish.on) -eq 'yes'
 if(git -C $root status --porcelain){Stop1 'commit your changes first.'}
 if($on -and -not $DryRun -and -not(Get-Command gh -EA SilentlyContinue)){Stop1 'GitHub CLI is missing. Get it at https://cli.github.com, then run "gh auth login" in a terminal.'}
+$held=git -C $root config --local --get publish.hold; if($held -and -not $DryRun -and -not $Nexus -and -not $EvenIfHeld){Stop1 "$held. Your commits are safe. Look again with tools\Release.ps1 -Nexus."}
 if($Nexus){ $ErrorActionPreference='Continue'; $mod=Mod; $tag="v$($mod.version)"; if(-not $on){Stop1 'publishing is off.'}; if($tag -notin @(git -C $root tag --list 'v*')){Stop1 'there is no release yet.'}
   if(-not @($mod.packages|Where-Object{$_.nexusPage})){Stop1 'no package has a nexusPage in publish\mod.json.'}
   git -C $root push -q origin HEAD:main; if($LASTEXITCODE){Stop1 'the push failed.'}

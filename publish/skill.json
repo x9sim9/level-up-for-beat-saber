@@ -1,6 +1,6 @@
 {
   "note": "Written by the skill publish-mod. Which version made the shared tools, and their hashes.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "files": {
     "tools\\Check-Repo.ps1": "88c1c28494d876a27f2ee5985af2a553fecc9e32b7563a83a910ba20313ad7e6",
     "tools\\Pack.ps1": "8ea83ce8c67a9f1d1b60219e4f1c06b2784b2550a3b1c2870209950cd60092bc",
@@ -8,8 +8,8 @@
     "tools\\Renew.ps1": "8152c24c587d3e1bb5657da826115b260366ef5ca12f4f08d5ba7296228a0546",
     "tools\\Save.ps1": "f417f023ed690ad13703842f7706e87cb02f3b10b9f2232ec68d816b28f56eab",
     "tools\\Set-Identity.ps1": "ddbc8846be92908c2daa9cecf892dbb80dcfd74ec242beca7e4a3cece5472452",
-    "tools\\Publish.ps1": "4453f707c5b13ea7f29e1fba1ea0660b844b9b1df04fbd0a791cee8a237a8c3d",
-    "tools\\Release.ps1": "bd5d5b415d966501d750b5be9a21e656d93ff3ca5bb7138621c419c9b15fb9e1",
+    "tools\\Publish.ps1": "42b95efdd475a9eff29a188e4d7e0b4b00f6d45a36e34bb29651eb4fe294954a",
+    "tools\\Release.ps1": "80cd1a371c97a44980dd98820dd905ccad94a2a85019e8bf5a16bc562864d60b",
     ".github\\Nexus.ps1": "9f7ca7a819af6d66a63029ea97a41c86921983f6b86f7e4f9ae458dbb6e2a98a",
     "tools\\Add-Picture.ps1": "6fcd4cd3f12eda8ecfca7a22a8b7a71e465a743217fd5aa730f11a8c3e7d786b",
     "hooks\\pre-commit": "dfb469105ed346f330224eed08d1178a1094e070d731451b430960489117903b",
