@@ -1,0 +1,3 @@
+#!/bin/sh
+# A commit says what changed and why.
+exec powershell -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/tools/Hook.ps1" -Message "$1"

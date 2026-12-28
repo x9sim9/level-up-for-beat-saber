@@ -1,4 +1,6 @@
 # Runs in a throwaway game folder. Checks the promises SKILL.md makes, on small made-up levels.
+# -Part custom, official or safety runs one part; without it all of them.
+param([ValidateSet('','custom','official','safety')][string]$Part='')
 $ErrorActionPreference='Stop'; $fail=0; function T($n,$ok){ if($ok){"PASS $n"}else{"FAIL $n";$script:fail++} }
 $root=Split-Path (Split-Path $PSCommandPath); $tool="$root\tools\Optimise-Level.ps1"; $w=Join-Path $env:TEMP "bslevel-test-$PID"; $cl="$w\Beat Saber_Data\CustomLevels"
 $real="$(& "$root\tools\Find-Game.ps1")\Beat Saber_Data\CustomLevels"; $egg=Get-ChildItem -LiteralPath $real -Recurse -File|Where-Object{$_.Extension -eq ".egg" -and $_.Length -gt 1MB}|Sort-Object Length|Select-Object -First 1
@@ -6,6 +8,7 @@ function New-Level($name,$notes,$mode='Standard',$stage='DefaultEnvironment'){ $
   [IO.File]::WriteAllText("$d\Info.dat",(@{_version='2.0.0';_songName=$name;_songSubName='';_songAuthorName='t';_levelAuthorName='t';_beatsPerMinute=120;_songTimeOffset=0;_shuffle=0;_shufflePeriod=0.5;_previewStartTime=1;_previewDuration=5;_songFilename='song.egg';_coverImageFilename='c.jpg';_environmentName=$stage;_difficultyBeatmapSets=@(@{_beatmapCharacteristicName=$mode;_difficultyBeatmaps=@(@{_difficulty='Expert';_difficultyRank=7;_beatmapFilename='Expert.dat';_noteJumpMovementSpeed=12;_noteJumpStartBeatOffset=-1})})}|ConvertTo-Json -Depth 9))
   [IO.File]::WriteAllText("$d\Expert.dat",(@{_version='2.0.0';_notes=$notes;_obstacles=@();_events=@()}|ConvertTo-Json -Depth 5 -Compress)) }
 function N($b,$x,$h,$dir,$y=0){@{_time=$b;_lineIndex=$x;_lineLayer=$y;_type=$h;_cutDirection=$dir}}
+if($Part -in '','custom'){
 try{
   $beat=0,.5,1,2,2.5,3,4,4.5,5,6,7,7.5; function At($i){4+8*[math]::Floor($i/12)+$beat[$i%12]}
   $good=0..279|ForEach-Object{ $h=$_%2; N (At $_) (1+$h) $h ([int]([math]::Floor($_/2)%2 -eq 0)) }
@@ -53,10 +56,16 @@ try{
   Get-ChildItem -LiteralPath "$cl\aaa6 (new one)" -File|ForEach-Object{$_.CreationTime=$_.CreationTime.AddMinutes(-5)}; $l3=@(& $kitc '-new'); T 'a new level is upgraded by itself' ("$l3" -match 'INSTALLED aaa6' -and (Test-Path -LiteralPath "$cl\aaa6 (new one) (Polished)\original.polish") -and -not (Test-Path -LiteralPath "$cl\aaa6 (new one)"))
   $null=& $kitc '-undo','-level','aaa6'; T 'and comes back exactly' ($a1 -eq ((Get-ChildItem -LiteralPath "$cl\aaa6 (new one)" -File|Get-FileHash).Hash -join '')); $l4=@(& $kitc '-new'); T 'once put back it stays' ("$l4" -match 'Nothing new'); Remove-Item Env:BS_GAME
 } finally { if($w -like "*bslevel-test-$PID"){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }
+}
+if($Part -in '','official'){
 # The slider and Remix on official levels (owner, 2026-12-26): each speed asks more than the one below, close to its target; a remix is as hard as its original but another level.
-$so=Join-Path $env:TEMP "steps-test-$PID"; $kd="$PSScriptRoot\..\tools\levelkit\bin\levelkit.dll"; $rs="$PSScriptRoot\..\ref\official-style.json"; $r=@(dotnet $kd levels -levels popstars,beatsaber,dancedance -remix beatsaber -style $rs -out $so -jobs 3); $code=$LASTEXITCODE; function L($n,$ok,$more){ if($ok){"PASS $n"}else{"FAIL $n $more";$script:fail++} }
+$so=Join-Path $env:TEMP "steps-test-$PID"; $kd="$PSScriptRoot\..\tools\levelkit\bin\levelkit.dll"; $rs="$PSScriptRoot\..\ref\official-style.json"; $sa=Join-Path $env:TEMP "all-test-$PID"; $r2="$so-again"
+# Three runs that do not need each other, at the same time. The second reads the songs as "all", the third makes a remix again on two threads only.
+function Go($a,$log,$quiet){ $q0=$env:LU_QUIET; if($quiet){$env:LU_QUIET=$quiet}; $p=Start-Process dotnet -PassThru -WindowStyle Minimized -RedirectStandardOutput $log -RedirectStandardError "$log.err" -ArgumentList $a; $env:LU_QUIET=$q0; $null=$p.Handle; $p }
+$p1=Go "`"$kd`" levels -levels popstars,beatsaber,dancedance -remix beatsaber -style `"$rs`" -out `"$so`" -jobs 3" "$so.txt"; $p2=Go "`"$kd`" levels -levels all -first 1 -style `"$rs`" -out `"$sa`"" "$sa.txt"; $p3=Go "`"$kd`" remix -levels beatsaber -diffs 0 -style `"$rs`" -out `"$r2`"" "$r2.txt" '3'
+$p1,$p2,$p3|ForEach-Object{$_.WaitForExit()}; $r=@(Get-Content "$so.txt"); $code=$p1.ExitCode; $ra=@(Get-Content "$sa.txt"); $ca=$p2.ExitCode; Remove-Item "$so.txt","$so.txt.err","$sa.txt","$sa.txt.err","$r2.txt","$r2.txt.err"; function L($n,$ok,$more){ if($ok){"PASS $n"}else{"FAIL $n $more";$script:fail++} }
 # "all" reads the songs another way than named ones: on 2026-12-26 every song failed there while the named ones passed.
-$sa=Join-Path $env:TEMP "all-test-$PID"; $ra=@(dotnet $kd levels -levels all -first 1 -style $rs -out $sa); $ca=$LASTEXITCODE; $xa=@(([IO.File]::ReadAllText("$sa\index.json")|ConvertFrom-Json).levels); L 'all songs: the levels are really written' ($ca -eq 0 -and $xa.Count -eq 1 -and $xa[0].levelId -cmatch '[A-Z]' -and @(Get-ChildItem $sa -Filter *.dat).Count -ge 40) "exit $ca, $($ra -match 'NOT MADE')"; Remove-Item -LiteralPath $sa -Recurse -Force -EA SilentlyContinue
+$xa=@(([IO.File]::ReadAllText("$sa\index.json")|ConvertFrom-Json).levels); L 'all songs: the levels are really written' ($ca -eq 0 -and $xa.Count -eq 1 -and $xa[0].levelId -cmatch '[A-Z]' -and @(Get-ChildItem $sa -Filter *.dat).Count -ge 40) "exit $ca, $($ra -match 'NOT MADE')"; Remove-Item -LiteralPath $sa -Recurse -Force -EA SilentlyContinue
 $ix=@(([IO.File]::ReadAllText("$so\index.json")|ConvertFrom-Json).levels); $lu=@($ix|%{$id=$_.levelId; $_.tabs.LU|%{[pscustomobject]@{Id="$id $($_.diff)";Steps=@($_.steps)}}}); $files=@($ix|%{$_.tabs.PSObject.Properties.Value.steps.file}); L 'three official levels, five difficulties each' ($code -eq 0 -and $ix.Count -eq 3 -and $lu.Count -eq 15) "exit $code, $($lu.Count)"
 L 'every speed has its file' (-not @($files|?{-not(Test-Path "$so\$_")}).Count -and @(Get-ChildItem $so -Filter *.dat).Count -eq $files.Count); L 'nine speeds or more of ten' (-not @($lu|?{$_.Steps.Count -lt 9}).Count) "$(@($lu|?{$_.Steps.Count -lt 9}).Id)"
 $w0=@($r|?{$_ -match '% +\d+ blocks.*work (\d+)% of goal'}|%{[int][regex]::Match($_,'work (\d+)%').Groups[1].Value}); L "typical speed is close to its target ($([math]::Round(($w0|Measure-Object -Average).Average))%)" (($w0|Measure-Object -Average).Average -ge 86 -and ($w0|Measure-Object -Maximum).Maximum -le 112) "highest $(($w0|Measure-Object -Maximum).Maximum)"
@@ -65,14 +74,13 @@ $rx=@(($ix|?{$_.tabs.RX}).tabs.RX); $m0=@($r|?{$_ -match '^\w+ (Easy|Normal|Hard
 # Walls and bombs that came with another song's phrase stood before the first block on 139 songs (2026-12-26).
 $rf=@(Get-ChildItem $so -Filter '*-RX?-100.dat'); $ow=@($rf|?{ $o=[IO.File]::ReadAllText($_.FullName)|ConvertFrom-Json; $b=@($o.colorNotes|%{[double]$_.b}|Measure-Object -Minimum -Maximum); @(@($o.obstacles)+@($o.bombNotes)|?{$_ -and ([double]$_.b -lt $b[0].Minimum-.01 -or [double]$_.b -gt $b[0].Maximum+.01)}).Count }); L 'a remix has no walls or bombs outside its blocks' ($rf.Count -ge 4 -and -not $ow.Count) "$($ow.Name)"
 # Not random (owner, 2026-12-26): the same remix made again, on two processor threads only, is the same file.
-$r2="$so-again"; $q0=$env:LU_QUIET; $env:LU_QUIET='3'; $null=dotnet $kd remix -levels beatsaber -diffs 0 -style $rs -out $r2; $env:LU_QUIET=$q0; $f2=@(Get-ChildItem $r2 -Filter *-100.dat)[0]; L 'a remix made again is exactly the same' ($f2 -and (Test-Path "$so\$($f2.Name)") -and (Get-FileHash $f2.FullName).Hash -eq (Get-FileHash "$so\$($f2.Name)").Hash) "$($f2.Name)"; if(Test-Path $r2){Remove-Item -LiteralPath $r2 -Recurse -Force}
+$f2=@(Get-ChildItem $r2 -Filter *-100.dat)[0]; L 'a remix made again is exactly the same' ($f2 -and (Test-Path "$so\$($f2.Name)") -and (Get-FileHash $f2.FullName).Hash -eq (Get-FileHash "$so\$($f2.Name)").Hash) "$($f2.Name)"; if(Test-Path $r2){Remove-Item -LiteralPath $r2 -Recurse -Force}
 if(Test-Path $so){Remove-Item -LiteralPath $so -Recurse -Force}
+}
+if($Part -in '','safety'){
 # The safety check passes here, and finds hidden characters, downloads and a swapped program file in a copy.
-if(-not (Test-Path (Join-Path (Split-Path $PSScriptRoot) '.git'))){ 'SKIP safety and commit tests: they need the repository, not the download' } else {
-$sr=Split-Path $PSScriptRoot; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File "$sr\tools\Check-Safety.ps1"; $clean=$LASTEXITCODE -eq 0; $sc=Join-Path $env:TEMP "safety-test-$PID"; git clone -q $sr $sc 2>$null; Copy-Item "$sr\tools\Check-Safety.ps1" "$sc\tools"
+$sr=Split-Path $PSScriptRoot; $null=& powershell -NoProfile -ExecutionPolicy Bypass -File "$sr\tools\Check-Safety.ps1"; $clean=$LASTEXITCODE -eq 0; $sc=Join-Path $env:TEMP "safety-test-$PID"; foreach($q in Get-ChildItem -LiteralPath $sr -Recurse -File -Force|Where-Object{$_.FullName.Substring($sr.Length+1) -notmatch '(^|\\)(\.git|bin|obj|dist)\\'}){ $qd="$sc\$($q.FullName.Substring($sr.Length+1))"; New-Item -ItemType Directory -Force (Split-Path $qd)|Out-Null; Copy-Item -LiteralPath $q.FullName $qd }
 [IO.File]::AppendAllText("$sc\SKILL.md","x$([char]0x200B)y"); [IO.File]::AppendAllText("$sc\tools\Find-Game.ps1","`n(New-Object Net.Web$("Cl"+"ient"))"); [IO.File]::AppendAllText("$sc\tools\levelkit\NVorbis.dll",'x'); $f=@(& powershell -NoProfile -ExecutionPolicy Bypass -File "$sc\tools\Check-Safety.ps1") -match '^FAIL'; if($sc -like '*safety-test-*'){Remove-Item -LiteralPath $sc -Recurse -Force}
 if($clean -and "$f" -match 'invisible' -and "$f" -match 'internet' -and "$f" -match 'program files'){'PASS safety check: clean here, finds planted faults'}else{"FAIL safety check: clean $clean, found $f"; $script:fail++}
-# Every commit says why, not only what (owner, 2026-12-24).
-$rt=Split-Path $PSScriptRoot; $msg=(git -C $rt log -1 --format=%B) -join "`n"; if($msg -match '(?m)^Why: \S' -and (git -C $rt log -1 --name-only --format=) -contains 'CHANGELOG.md'){'PASS last commit says why and has a changelog entry'}else{'FAIL last commit: no "Why:" line or no CHANGELOG.md entry'; $script:fail++}
 }
 if($fail){"$fail FAILED";exit 1}else{'ALL PASS';exit 0}

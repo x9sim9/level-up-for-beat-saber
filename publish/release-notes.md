@@ -1,4 +1,4 @@
-# Level Up for Beat Saber 2.1.0
+# <name> <version>
 
 Hard too easy, Expert too much? Slide to exactly what you can handle, with the music at full speed.
 
@@ -7,12 +7,18 @@ Hard too easy, Expert too much? Slide to exactly what you can handle, with the m
 - **Remixes:** the same song and difficulty with new patterns, for when you have mastered the original.
 - **Favourites, up to 500% life and No crouching** let you play it your way.
 
-This is the first public version.
+## What changed
+
+<changes>
 
 ## Download
 
-- **To play:** `Level-Up-mod-2.1.0.zip`
-- **To make or improve levels yourself, with Claude:** `Level-Up-skill-2.1.0.zip`
+- **To play:** the file that starts with `Level-Up-mod`
+- **To make or improve levels yourself, with Claude:** the file that starts with `Level-Up-skill`
+
+In this release:
+
+<files>
 
 You do not need the files called "Source code".
 
@@ -22,12 +28,12 @@ You do not need the files called "Source code".
 2. Copy the folders `Plugins` and `UserData` from the zip into your Beat Saber folder.
 3. In `UserData\LevelUp`, double-click **Build levels** and wait for **DONE**.
 
-First time? Follow the [full steps](https://github.com/OWNER/REPO#before-you-start).
+First time? Start with [what you need](https://github.com/<repo>#what-you-need).
 
 ## What is in it
 
-- One new tab, **LU**, with a speed slider for every difficulty. [See how the levels are made](https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md).
-- A **Remix** tab with the same controls. [See how a remix is made](https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-a-remix-is-made).
+- One new tab, **LU**, with a speed slider for every difficulty. [See how the levels are made](https://github.com/<repo>/blob/HEAD/docs/how-it-works.md).
+- A **Remix** tab with the same controls. [See how a remix is made](https://github.com/<repo>/blob/HEAD/docs/how-it-works.md#how-a-remix-is-made).
 - A **favourites** tab for up to five saved picks a song.
 - **Life** and **No crouching**, remembered on every song.
 - New custom songs are upgraded for you while you are in the menus. You can turn this off.

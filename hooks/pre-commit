@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks exactly what is being committed: texts, private details, changelog, build and tests.
+exec powershell -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/tools/Hook.ps1" -Commit

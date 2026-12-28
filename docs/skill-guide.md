@@ -12,7 +12,7 @@ The skill gives Claude what we learned from 126 official songs: how swings flow,
 
 ## Install
 
-You need [Claude Code](https://claude.com/claude-code), the [mod](../README.md#install), which shows the new tabs, and the .NET **SDK** instead of the Runtime: open [Microsoft's download page](https://dotnet.microsoft.com/download/dotnet/10.0) and, under **Build apps - SDK**, click **x64** on the Windows line.
+You need [Claude Code](https://claude.com/claude-code), the [mod](../README.md#install-step-by-step), which shows the new tabs, and the .NET **SDK** instead of the Runtime: open [Microsoft's download page](https://dotnet.microsoft.com/download/dotnet/10.0) and, under **Build apps - SDK**, click **x64** on the Windows line.
 
 1. Press **Windows + R**, type `%USERPROFILE%\.claude` and press Enter. A folder opens.
 2. Open the folder `skills`. If there is none, make it.

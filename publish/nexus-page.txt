@@ -33,8 +33,15 @@ In a custom song, Easy to Expert+ in the usual tab are new versions. [b]The mapp
 [size=4][b]What you need[/b][/size]
 [list=1]
 [*][b]Beat Saber 1.47.0 on PC, from Steam.[/b] It does not work on Quest without a PC.
-[*][b]BSIPA, SongCore and BeatSaberMarkupLanguage.[/b] Get all three in [url=https://github.com/Zagrios/bs-manager/releases/latest]BSManager[/url]. Download the file that starts with BSManager-Setup and ends in .exe, and open it. In BSManager, choose your Beat Saber version, open the [b]Mods[/b] tab, tick them and click [b]Install or update[/b].
+[*][b]BSIPA, SongCore and BeatSaberMarkupLanguage.[/b] The free program [url=https://github.com/Zagrios/bs-manager/releases/latest]BSManager[/url] installs all three. See below.
 [*][b].NET Runtime[/b], free from Microsoft. Open [url=https://dotnet.microsoft.com/download/dotnet/10.0/runtime]this page[/url]. Under [b]Run console apps[/b], click [b]Download x64[/b]. Open the file and click [b]Install[/b]. Then restart your PC.
+[/list]
+[b]To get the three mods in 2:[/b]
+[list=1]
+[*]Open the [url=https://github.com/Zagrios/bs-manager/releases/latest]BSManager downloads[/url]. Under [b]Assets[/b], click the file that starts with BSManager-Setup and ends in .exe.
+[*]Open the file to install BSManager, then start it.
+[*]Choose your Beat Saber version and open the [b]Mods[/b] tab.
+[*]Tick the three mods and click [b]Install or update[/b].
 [/list]
 Not sure if you have them? Carry on. The installer checks 2 and 3, and tells you what is missing and how to get it.
 
@@ -46,8 +53,9 @@ Please install by hand. A mod manager cannot do step 5.
 [*]In Steam, right-click [b]Beat Saber[/b], then [b]Manage > Browse local files[/b]. A folder opens.
 [*]Open the zip. Copy the folders [b]Plugins[/b] and [b]UserData[/b] into the folder from step 3. If Windows asks, choose to replace the files.
 [*]In that folder, open [b]UserData[/b], then [b]LevelUp[/b]. Double-click [b]Build levels[/b].
-[*]Wait until the window says [b]DONE[/b]. The official songs take about an hour on a fast PC, and can take several hours on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
+[*]Wait until the window says [b]DONE[/b]. Do not start Beat Saber before that.
 [/list]
+The official songs take about an hour on a fast PC, and can take several hours on a slower one. Custom songs come next. You can use the PC for other things.
 
 [size=4][b]Check that it works[/b][/size]
 Start Beat Saber and pick a song. Next to the usual tab you see a player with two sabers and the letters LU.
@@ -82,3 +90,7 @@ Check that LevelUp.dll is in the Plugins folder, then run [b]Build levels[/b] ag
 A program makes these levels by following patterns measured in the official ones. It cannot judge whether a level is fun. If something feels wrong, tell me the song, the difficulty and the time in the song.
 
 Please do not share the levels it makes. Beat Saber belongs to Beat Games. This mod is not made or endorsed by them.
+
+[b]AI disclosure:[/b] Claude, an AI assistant, wrote most of the code and texts of this mod. Its maker decided what it does and played the levels. The pictures are from the game. The level builder is an ordinary program and uses no AI.
+
+Source and help: [url=https://github.com/OWNER/REPO]GitHub[/url]

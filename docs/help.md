@@ -34,7 +34,7 @@ Does BSManager say that no mods are available yet for your version? Then the gam
 3. Open the file you downloaded and click **Install**.
 4. Restart your PC.
 
-Now go back to [Install](../README.md#install).
+Now go back to [Install step by step](../README.md#install-step-by-step).
 
 ## Something is not working
 

@@ -1,2 +1,3 @@
-# The hook runs in sh, which cannot read Windows line endings.
+# The hooks run in sh, which cannot read Windows line endings.
 hooks/* text eol=lf
+*.yml text eol=lf

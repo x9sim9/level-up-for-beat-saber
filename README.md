@@ -29,9 +29,7 @@ Curious? Click any of them, or see [how a level is made easier](docs/how-it-work
 | [![An official song in the tab LU, set to Expert at 70%](docs/images/slider.jpg)](docs/images/slider.jpg) | [![A custom song in the tab Remix, set to Expert at 70%](docs/images/remix.jpg)](docs/images/remix.jpg) | [![A saved favourite named Expert 80%, with a bin to remove it](docs/images/favourites.jpg)](docs/images/favourites.jpg) |
 | Pick a difficulty, then set **Speed** and **Life**. The heart saves it | The same song with new patterns, and the same controls | Your saved picks for this song. The bin removes one |
 
-The last two pictures show a custom song. Its last tab, an arrow around a music note, holds the mapper's own levels.
-
-Click a picture to see it larger.
+The last two pictures show a custom song. Its last tab, an arrow around a music note, holds the mapper's own levels. Click a picture to see it larger.
 
 ## Which download do I need?
 
@@ -44,7 +42,7 @@ Both are on the [Releases page](../../releases/latest).
 
 Most people only need the mod. The steps below are for the mod.
 
-## Before you start
+## What you need
 
 You need these five things. If one of 2 to 5 is missing, the installer stops and tells you how to get it.
 
@@ -56,7 +54,11 @@ You need these five things. If one of 2 to 5 is missing, the installer stops and
 
 New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows each click.
 
-## Install
+## Quick install
+
+For those who know how: copy **Plugins** and **UserData** from the zip into the game's folder. Then run `UserData\LevelUp\Build levels.cmd` and wait for **DONE**.
+
+## Install step by step
 
 1. Open the [Releases page](../../releases/latest). Under **Assets**, click the file that starts with **Level-Up-mod**. It goes to your Downloads folder.
 2. Close Beat Saber.
@@ -64,8 +66,13 @@ New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows eac
 4. Open your Downloads folder and double-click the **Level-Up-mod** file. It is a zip: folders packed into one file.
 5. Copy the two folders inside it, **Plugins** and **UserData**, into the game's folder. If Windows asks, choose to replace the files.
 6. In the game's folder, open **UserData**, then **LevelUp**. Double-click **Build levels**.
-7. Wait until the window says **DONE**. The official songs take about an hour on a fast PC, and can take several hours on a slower one. Custom songs come next. You can use the PC, but do not start Beat Saber yet.
-8. Start Beat Saber and pick a song. You should see the new **LU** and **Remix** tabs next to the usual one.
+7. Wait until the window says **DONE**. Do not start Beat Saber before that.
+
+The official songs take about an hour on a fast PC, and can take several hours on a slower one. Custom songs come next. You can use the PC for other things.
+
+## Check that it works
+
+Start Beat Saber and pick a song. You should see the new **LU** and **Remix** tabs next to the usual one.
 
 Not there? Go to [Something is not working](docs/help.md#something-is-not-working).
 
@@ -172,6 +179,9 @@ It only builds in the menus, uses about a quarter of the processor, and rests wh
 
 **Are these levels made by people?**
 No. A program makes them by following patterns measured in the official levels. It cannot judge whether a level is fun, so tell us what feels wrong.
+
+**Was AI used to make this mod?**
+Yes. Claude, an AI assistant, wrote most of the code and texts of this mod. Its maker decided what it does and played the levels. The pictures are from the game. The level builder is an ordinary program and uses no AI.
 
 **Is it safe?**
 Read [SECURITY.md](SECURITY.md). It lists everything the mod reads, writes and runs, and how to check it.

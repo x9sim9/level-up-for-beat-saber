@@ -76,19 +76,19 @@ Official files are never edited. The mod adds its tabs while the game runs, from
 - New custom levels: the same command with `-Level <key>`. Add rock and pop ones to `ref\genres.json` by their key first.
 
 ## Publishing
-- `tools\Publish.ps1 -Check` says what is still missing. Never push another way.
-- Once the owner has switched it on (`-Activate`), every commit is checked and then pushed by itself. A failed check keeps the commit on this PC and says why.
-- One repo holds the skill and the mod. `tools\New-Release.ps1` makes one release with both downloads, tested, with SHA-256 values. It sends nothing. Raise the version in `tools\mod\manifest.json` first; it counts for both.
+- The maintainer's skill `publish-mod` does this. Read it before a release or a first publish. Its tools are in `tools\` here: `publish\skill.json` lists them. Do not change those: a newer version replaces them.
+- `tools\Publish.ps1 -Check` says what is still missing. Never push another way. Nothing is sent before the owner's yes.
+- One repo holds the skill and the mod. `tools\Release.ps1` makes one release with both downloads, tested, with SHA-256 values. It raises the version in `publish\mod.json` and `tools\mod\manifest.json`.
 - Keep the repo complete: tools, mod source, reference data, tests, `README.md`, `docs`. NEVER a built level, in a file, a zip or the history: they are reworked from Beat Games' maps. Players build them with `tools\Build-Levels.ps1` (owner, 2026-12-24).
 - Never add community levels, songs or personal details.
-- Player texts (`README.md`, `docs\help.md`, `publish\*`): for somebody who never installed a mod. One action per step, say where before what, show what success looks like, name problems by what the player sees. Nothing about Claude on the Nexus page. Change a button or file name: change it in all of them.
+- Player texts (`README.md`, `docs\help.md`, `publish\*`): for somebody who never installed a mod. One action per step, say where before what, show what success looks like, name problems by what the player sees. On the Nexus page nothing about the Claude skill, only the AI disclosure. Change a button or file name: change it in all of them.
 - `tools\Check-Safety.ps1` must stay CLEAN. No hidden comments, no downloads, no `allowed-tools`. A new web address or library goes on its list only after it was looked at.
 - Licence: Apache 2.0. Forks need their own name (`TRADEMARK.md`), by the owner's wish.
 
 ## Every change
-- Commit with the time zone set to UTC (`TZ=UTC git commit ...`, in PowerShell `$env:TZ='UTC'` first) and no personal name or address: a commit's time zone gives the country away, and `Publish.ps1` refuses it.
-- `CHANGELOG.md`: one entry per change, newest first: what, and why.
-- Commit message: first line what changed; body `Why:` the decision and its reason (who asked, what was measured, what was rejected). `tests\Test-Levels.ps1` checks the last commit for it.
+- Commit with `tools\Save.ps1 -What "..." -Why "..."`. It uses UTC, because a time zone gives the country away. The hooks then run every check and test, which takes a few minutes. Never skip them.
+- `CHANGELOG.md`: one entry per change under `## [Unreleased]`: what, and `Why:`.
+- Commit message: first line what changed; body `Why:` the decision and its reason (who asked, what was measured, what was rejected). A hook checks it.
 
 ## Limits - say these, do not hide them
 - Only `Standard` mode is polished; a level with only one-saber difficulties gets two-handed ones made from them (blocks shared between the hands). The two "(Built in)" songs only get the slider. Levels that need special mods, whose song cannot be read, or that already have a Lawless tab are skipped.

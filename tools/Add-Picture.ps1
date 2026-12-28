@@ -1,0 +1,9 @@
+# Adds a picture to docs\images without its hidden data (place, date, program, account). Look at it first: is a name, an account or a folder to be seen?
+param([Parameter(Mandatory)][string]$File,[Parameter(Mandatory)][ValidatePattern('^[a-z0-9-]+\.(jpg|png)$')][string]$As,[Parameter(Mandatory)][string]$Shows,[int]$MaxWidth=1600)
+$ErrorActionPreference='Stop'; $root=(Resolve-Path "$PSScriptRoot\..").Path; Add-Type -AssemblyName System.Drawing; $src=[Drawing.Image]::FromFile((Resolve-Path $File).Path)
+try{ $k=[Math]::Min(1,$MaxWidth/$src.Width); $b=New-Object Drawing.Bitmap ([int]($src.Width*$k)),([int]($src.Height*$k)),([Drawing.Imaging.PixelFormat]::Format24bppRgb); $g=[Drawing.Graphics]::FromImage($b); $g.InterpolationMode='HighQualityBicubic'; $g.DrawImage($src,0,0,$b.Width,$b.Height); $g.Dispose() }finally{$src.Dispose()}
+$to="$root\docs\images\$As"; New-Item -ItemType Directory -Force "$root\docs\images"|Out-Null
+if($As -like '*.png'){ $ms=New-Object IO.MemoryStream; $b.Save($ms,[Drawing.Imaging.ImageFormat]::Png) }else{ $ms=New-Object IO.MemoryStream; $e=[Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|Where-Object MimeType -eq 'image/jpeg'; $q=New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0]=New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality),([long]88); $b.Save($ms,$e,$q) }
+[IO.File]::WriteAllBytes($to,$ms.ToArray()); $size="$($b.Width) x $($b.Height)"; $b.Dispose()
+$l="$root\docs\images\pictures.txt"; $keep=@(if(Test-Path $l){[IO.File]::ReadAllLines($l)|Where-Object{$_ -and ($_ -split '\s*\|\s*')[1] -ne $As}}); $hash=(Get-FileHash $to -Algorithm SHA256).Hash.ToLower()
+[IO.File]::WriteAllText($l,(@($keep)+"$hash | $As | $($Shows -replace '\|','/')") -join "`n"); "ADDED docs\images\$As, $size. Show it with: ![$Shows](docs/images/$As)"
