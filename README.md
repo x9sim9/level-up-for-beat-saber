@@ -173,6 +173,14 @@ Your own version is always kept. See the [skill guide](docs/skill-guide.md#make-
 2. Run **Custom levels**, type **5** and press Enter. Type **yes** and press Enter. Each song that is back shows **RESTORED**.
 3. Delete `Plugins\LevelUp.dll` and the folder `UserData\LevelUp`.
 
+## Is this safe?
+
+No check can prove that a mod is safe, so here is what you can look at yourself:
+
+- **What it does:** it reads the game's levels, writes new ones and never goes online. It needs no admin rights. [Everything it reads, writes and runs](SECURITY.md).
+- **Virus scan:** the notes of each [release](https://github.com/x9sim9/level-up-for-beat-saber/releases) link to the result for that very file.
+- **Where it comes from:** all the code is here, and GitHub builds the same programs from it. A signed record proves that, and [you can check your copy](SECURITY.md#check-it-yourself).
+
 ## Questions
 
 **Does it change my scores?**
@@ -195,9 +203,6 @@ No. A program makes them by following patterns measured in the official levels. 
 
 **Was AI used to make this mod?**
 Yes. Claude, an AI assistant, wrote most of the code and texts of this mod and drew the banner. Its maker decided what it does and played the levels. The screenshots are from the game. The level builder is an ordinary program and uses no AI.
-
-**Is it safe?**
-Read [SECURITY.md](SECURITY.md). It lists everything the mod reads, writes and runs, and how to check it.
 
 **Can I share the levels it makes?**
 Please do not. They are based on work that belongs to Beat Games or to the mapper.

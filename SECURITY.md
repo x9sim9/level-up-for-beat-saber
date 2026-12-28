@@ -28,9 +28,18 @@ That is a filter, not a guarantee. A clean result from any scanner is weak evide
 ## Check it yourself
 1. Read `SKILL.md`. It is all Claude is told at first. `ref\*.md` is what it may read later.
 2. Run `powershell -NoProfile -ExecutionPolicy Bypass -File tools\Check-Safety.ps1`.
-3. Compare a download with `SHA256SUMS.txt` from the same GitHub release: `Get-FileHash <file>`. The mod and the level tool in it are built on the maintainer's PC, because the build needs the game. To avoid that trust, build both yourself: `tools\Build-Levels.ps1 -WithMod`.
-4. Stay on a version you have read. Before an update, look at the changes: `git diff <old> <new>`.
-5. Keep Claude's permission prompts on while you try it.
+3. Compare a download with `SHA256SUMS.txt` from the same GitHub release: `Get-FileHash <file>`.
+4. Check that the programs come from this code. GitHub builds them itself and signs a record. With [GitHub CLI](https://cli.github.com), in the folder where you unpacked the mod:
+   - `gh attestation verify Plugins\LevelUp.dll -R x9sim9/level-up-for-beat-saber`
+   - `gh attestation verify UserData\LevelUp\builder\levelkit.dll -R x9sim9/level-up-for-beat-saber`
+
+   Version 2.1.1 was built on the maintainer's PC. GitHub's build gave the same two programs, byte for byte, so this works for it too. From the next version on, GitHub builds the whole download, and you can check the zip the same way.
+5. Look at the virus scan in the notes of the release.
+6. Or trust nobody and [build it yourself](docs/development.md#build-the-download-yourself).
+7. Stay on a version you have read. Before an update, look at the changes: `git diff <old> <new>`.
+8. Keep Claude's permission prompts on while you try it.
+
+The record proves where a program was made, not that it is harmless. A clean virus scan is a good sign, not a guarantee.
 
 Two libraries are included as built files. Their versions, sources and SHA-256 values are in `THIRD-PARTY-NOTICES.md`.
 

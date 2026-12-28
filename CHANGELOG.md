@@ -5,6 +5,7 @@ Newest first. Each entry says what changed and why. Headings below a version are
 
 ### Added
 - **The README says what Level Up was built for and tested with**, and invites changes for other platforms and headsets. Why: players with a Rift or another headset could not tell whether it is for them, and the answer about Quest said more than was tested.
+- **"Is this safe?" in the README and on Nexus**, with a signed record of where the programs come from and a virus scan with each release. Why: a mod with programs in it asks for trust, and players could check very little.
 - **A banner for the Nexus page.** Why: Nexus asks for one, and it shows at a glance what the mod does. It is drawn for this mod and uses nothing from the game. It is laid out around the text and buttons that Nexus prints over it.
 
 ### For developers

@@ -68,6 +68,9 @@ Start Beat Saber and pick a song. Next to the usual tab you see a player with tw
 [b]Remove:[/b] close the game, run [b]Custom levels[/b] and choose [b]5[/b] and type [b]yes[/b] to put your original songs back. Then delete Plugins\LevelUp.dll and the folder UserData\LevelUp.
 
 [size=4][b]Questions[/b][/size]
+[b]Is this safe?[/b]
+No check can prove that a mod is safe, so look for yourself. It reads the game's levels, writes new ones and never goes online. All the code is on GitHub, and GitHub builds the same programs from it, with a signed record. [url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/SECURITY.md]What it does and how to check it[/url]
+
 [b]Windows warns me about the file. Why?[/b]
 Windows does that for files from the internet. If you downloaded it from this page, click [b]More info[/b], then [b]Run anyway[/b]. The scripts are plain text, so you can read them first.
 
