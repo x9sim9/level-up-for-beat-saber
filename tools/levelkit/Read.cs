@@ -64,7 +64,11 @@ public static class Read {
       foreach (var l in links.Where(l => l.set == "Standard" && txt.ContainsKey(l.map))) { var o = (JsonObject)JsonNode.Parse(txt[l.map]); int count = J.A(o, "colorNotes").Count; var q = md?.Where(x => x.d == l.d).OrderBy(x => Math.Abs(x.notes - count)).FirstOrDefault() ?? default; double bpm = q.bpm > 0 ? q.bpm : 120;
         var m = new Map { Level = id, Diff = l.d, Bpm = bpm, Njs = q.njs > 0 ? q.njs : new[] { 10d, 10, 10, 12, 16 }[l.d], Offset = q.off, SongSeconds = q.len }; Fill(m, o, txt.TryGetValue(l.light, out var lt) ? (JsonObject)JsonNode.Parse(lt) : null, new Tempo((JsonObject)JsonNode.Parse(txt[audio]), bpm)); if (only == null) m.Raw = null; else { m.Level = ids[id]; m.Tabs = string.Join(",", links.Select(x => x.set + "/" + x.d)); m.Tempo = new Tempo((JsonObject)JsonNode.Parse(txt[audio]), bpm); } lock (all) all.Add(m); }
     } catch (Exception e) { if (!Path.GetFileName(p).StartsWith("performancetest") && !Path.GetFileName(p).StartsWith("metronome")) Console.Error.WriteLine("SKIPPED " + Path.GetFileName(p) + ": " + e.Message); } });
-    return all;
+    // The files finish in any order. Always the same order out, because equal scores are settled by it: without this a remix could come out differently.
+    List<Map> Sorted() => all.OrderBy(m => m.Level.ToLowerInvariant(), StringComparer.Ordinal).ThenBy(m => m.Diff).ToList();
+    // For the tests: a number shuffles the levels before they are sorted, the same way each time. A minus sign leaves them shuffled, to show the fault.
+    if (Environment.GetEnvironmentVariable("LU_SHUFFLE") is { Length: > 0 } seed) { var r = new Random(int.Parse(seed)); all = Sorted().OrderBy(_ => r.Next()).ToList(); if (seed[0] == '-') return all; }
+    return Sorted();
   }
   static void Bundle(string p, Action<AssetsManager, AssetsFileInstance, AssetFileInfo> go) { var m = new AssetsManager(); try { var b = m.LoadBundleFile(p, true); var a = m.LoadAssetsFileFromBundle(b, 0, false); foreach (var i in a.file.AssetInfos) if (i.TypeId is 49 or 114) go(m, a, i); } finally { m.UnloadAll(true); } }
 }

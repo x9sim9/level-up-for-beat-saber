@@ -10,6 +10,9 @@ Newest first. Each entry says what changed and why. Headings below a version are
 ### Changed
 - **The install steps are shorter, with a quick version for those who know how.** Why: some steps held three things to do at once.
 
+### Fixed
+- **A remix now always comes out the same.** Now and then, building it again gave a different level. Why: the official levels were used in the order the disk delivered them, and that order settled which of two equally good patterns won. They are sorted now, and a test reads them in an order that showed the fault.
+
 ### For developers
 - **The project uses the shared tools of the skill publish-mod:** commit hooks, version numbers and releases. Why: every mod of the same maker is checked and released the same way, and gets better tools by itself. The checks that belong to this project stay, in `tools\Check-Safety.ps1` and `tests`.
 - **The tests run side by side.** Why: they run at every commit now, and took five minutes one after the other.
