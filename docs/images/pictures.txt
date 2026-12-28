@@ -1,3 +1,4 @@
 32675e439559750e668aa6faec7f05a2bb20f59687c0369fe90e69d35619d007 | slider.jpg | An official song in the tab LU, set to Expert at 70%
 b57b820055941b64d66ad5be235658a508b7f05a93e4fe788ae2761957ed7988 | remix.jpg | A custom song in the tab Remix, set to Expert at 70%
 61c601a424d0c19430425723194b1d3a55738bed58b49399fd54a451c6d41f82 | favourites.jpg | A saved favourite named Expert 80%, with a bin to remove it
+12f1da2b218d396070902e7577c9565325c4866a00939044900a2ebf72502cf3 | banner.png | Level Up for Beat Saber: a player with two sabers before steps of glowing blocks

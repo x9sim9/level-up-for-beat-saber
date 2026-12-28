@@ -9,14 +9,14 @@ $programs=@{'tools\levelkit\AssetsTools.NET.dll'='2eb5ea9e2114245efc3fb457d4c182
 # An unpacked download has no git: then every file counts.
 $list=if(Test-Path "$Root\.git"){git -C $Root ls-files -c -o --exclude-standard}else{Get-ChildItem -LiteralPath $Root -Recurse -File -Force|ForEach-Object{$_.FullName.Substring($Root.Length+1)}|Where-Object{$_ -notmatch '(^|\\)(bin|obj|dist)\\'}}
 $all=@($list)|Where-Object{Test-Path -LiteralPath "$Root\$_"}|ForEach-Object{$_ -replace '/','\'}; if(-not $all){'FAIL no files found: give the skill folder with -Root';exit 1}
-$known='.md','.txt','.ps1','.cs','.py','.csproj','.json','.yml','.png','.jpg','.gitignore','.gitattributes',''
+$known='.md','.txt','.html','.ps1','.cs','.py','.csproj','.json','.yml','.png','.jpg','.gitignore','.gitattributes',''
 $isText={ [IO.Path]::GetExtension($_) -notin '.png','.jpg','.zip','.dll' }; $text=@($all|Where-Object $isText); $self='tools\Check-Safety.ps1'
 function Find($files,$rx){ foreach($f in $files){ $i=0; foreach($l in [IO.File]::ReadAllLines("$Root\$f")){ $i++; if($l -cmatch $rx){"${f}:$i"} } } }
 T 'only known kinds of file' @($all|Where-Object{[IO.Path]::GetExtension($_) -notin $known -and -not $programs[$_]})
 T 'program files are the listed ones' @($all|Where-Object{[IO.Path]::GetExtension($_) -in '.dll','.exe','.com','.scr','.msi','.bat','.cmd','.vbs','.js','.jar'}|Where-Object{$programs[$_] -ne (Get-FileHash -LiteralPath "$Root\$_" -Algorithm SHA256).Hash.ToLower()})
 T 'no invisible or direction-changing characters' @(Find $text '[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u3164\uFE00-\uFE0F\uFFA0\uFFF9-\uFFFB]|\uDB40|[\x00-\x08\x0B\x0E-\x1F]')
 T 'no hidden comments in the texts' @(Find @($text|Where-Object{$_ -like '*.md'}) '<!--')
-$code=@($text|Where-Object{$_ -ne $self -and ($_ -match '\.(ps1|cs|py|csproj|yml)$' -or $_ -like 'hooks\*')})
+$code=@($text|Where-Object{$_ -ne $self -and ($_ -match '\.(ps1|cs|py|csproj|yml|html)$' -or $_ -like 'hooks\*')})
 T 'no encoded or hidden code' @(Find $code '(?i)-enc(odedcommand)?\s|FromBase64|Invoke-Expression|(?<!\.)\b(eval|exec)\(|\bpickle\b|\biex\b|Assembly\.Load\(|-WindowStyle\s+Hidden'; Find $text '[A-Za-z0-9+/]{200,}={0,2}')
 # One line may: when the maintainer names their GitHub account, Set-Identity.ps1 asks GitHub for its public number.
 $asks=@(Find @($code|Where-Object{$_ -eq 'tools\Set-Identity.ps1'}) '^(?!.*Invoke-RestMethod.*Invoke-RestMethod)(?!.*(WebClient|WebRequest|Invoke-Web|DownloadS|DownloadF|HttpClient)).*Invoke-RestMethod "https://api\.github\.com/users/\$User"')

@@ -32,7 +32,7 @@
   "packages": [
     {
       "name": "Level-Up-mod",
-      "nexusPage": "",
+      "nexusPage": "https://www.nexusmods.com/beatsaber/mods/45",
       "category": "main"
     },
     {
@@ -62,6 +62,6 @@
   "noScreenshots": "",
   "ai": {
     "tag": "AI-Generated Content",
-    "statement": "Claude, an AI assistant, wrote most of the code and texts of this mod. Its maker decided what it does and played the levels. The pictures are from the game. The level builder is an ordinary program and uses no AI."
+    "statement": "Claude, an AI assistant, wrote most of the code and texts of this mod and drew the banner. Its maker decided what it does and played the levels. The screenshots are from the game. The level builder is an ordinary program and uses no AI."
   }
 }

@@ -77,7 +77,8 @@ T 'no link over plain http' @(foreach($f in $texts|Where-Object{$_ -match '\.(md
 # ---- pictures: each one was looked at and cleaned (tools\Add-Picture.ps1 writes the list)
 $pics=@($all|Where-Object{$_ -match '^docs\\images\\.*\.(png|jpe?g|gif|webp)$'}); $list=@{}; if(Test-Path "$Root\docs\images\pictures.txt"){ foreach($l in [IO.File]::ReadAllLines("$Root\docs\images\pictures.txt")){ $c=$l -split '\s*\|\s*'; if($c.Count -ge 3){$list[$c[1]]=$c[0]} } }
 T 'every picture was added with Add-Picture and has not changed since' @($pics|Where-Object{$list[(Split-Path $_ -Leaf)] -ne (Get-FileHash -LiteralPath "$Root\$_" -Algorithm SHA256).Hash.ToLower()})
-T 'there are pictures, or a reason why not' $(if(-not $pics -and -not $mod.noScreenshots){'add pictures, or fill noScreenshots in mod.json'})
+$banner="$Root\docs\images\banner.png"; T 'there is a banner of 1300 x 372, the size Nexus asks for (ref\banner.md in the skill)' $(if(-not(Test-Path $banner)){'docs\images\banner.png is missing'}else{ $b=[IO.File]::ReadAllBytes($banner); if($b.Length -lt 24 -or $b[1] -ne 80){'banner.png is not a PNG'}elseif(($b[18]*256+$b[19]) -ne 1300 -or ($b[22]*256+$b[23]) -ne 372){"it is $($b[18]*256+$b[19]) x $($b[22]*256+$b[23])"} })
+T 'there are pictures, or a reason why not' $(if(-not @($pics|Where-Object{$_ -ne 'docs\images\banner.png'}) -and -not $mod.noScreenshots){'add pictures, or fill noScreenshots in mod.json'})
 T 'every picture is shown in a text' @($md=($all|Where-Object{$_ -like '*.md'}|ForEach-Object{Read1 $_}) -join "`n"; $pics|Where-Object{-not $md.Contains((Split-Path $_ -Leaf))})
 
 # ---- version and disclosure

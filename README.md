@@ -1,5 +1,7 @@
 # Level Up for Beat Saber
 
+![Level Up for Beat Saber: a player with two sabers before steps of glowing blocks](docs/images/banner.png)
+
 **You know the song. Hard stopped making you sweat weeks ago, and Expert still knocks you out before the first chorus. Level Up fills that gap, so your next step up is finally within reach.**
 
 Pick a song, pick a difficulty, and slide it to exactly the level you want. The music always plays at full speed. Only the blocks get easier.
@@ -194,7 +196,7 @@ It only builds in the menus, uses about a quarter of the processor, and rests wh
 No. A program makes them by following patterns measured in the official levels. It cannot judge whether a level is fun, so tell us what feels wrong.
 
 **Was AI used to make this mod?**
-Yes. Claude, an AI assistant, wrote most of the code and texts of this mod. Its maker decided what it does and played the levels. The pictures are from the game. The level builder is an ordinary program and uses no AI.
+Yes. Claude, an AI assistant, wrote most of the code and texts of this mod and drew the banner. Its maker decided what it does and played the levels. The screenshots are from the game. The level builder is an ordinary program and uses no AI.
 
 **Is it safe?**
 Read [SECURITY.md](SECURITY.md). It lists everything the mod reads, writes and runs, and how to check it.

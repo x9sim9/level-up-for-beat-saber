@@ -91,6 +91,6 @@ A program makes these levels by following patterns measured in the official ones
 
 Please do not share the levels it makes. Beat Saber belongs to Beat Games. This mod is not made or endorsed by them.
 
-[b]AI disclosure:[/b] Claude, an AI assistant, wrote most of the code and texts of this mod. Its maker decided what it does and played the levels. The pictures are from the game. The level builder is an ordinary program and uses no AI.
+[b]AI disclosure:[/b] Claude, an AI assistant, wrote most of the code and texts of this mod and drew the banner. Its maker decided what it does and played the levels. The screenshots are from the game. The level builder is an ordinary program and uses no AI.
 
 Source and help: [url=https://github.com/x9sim9/level-up-for-beat-saber]GitHub[/url]
