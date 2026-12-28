@@ -52,13 +52,15 @@ try{
       if($mine){ $send.archive_existing_file=$true; $null=Api POST "/mod-files/$($mine[0].id)/versions" $send; "NEW VERSION: $($p.name) $Version" }
       else{ $send.mod_id="$($page.id)"; $send.primary_mod_manager_download=$false; $send.show_requirements_pop_up=$true; $null=Api POST '/mod-files' $send; "FIRST FILE: $($p.name) $Version" }
       $new++ }
+    # Before the page text: a run that stops later is run again, and then the file is there already. Adding it twice would show it twice.
+    $seen=$true; $has=@(try{(Api GET "/mods/$($page.id)/changelogs?page_size=100")|ForEach-Object{$_.version}}catch{$seen=$false})
+    if($Version -in $has){"CHANGELOG: $Version is there already"}elseif($new -or $seen){ $null=Api POST "/mods/$($page.id)/changelogs" @{version=$Version;changelog=$changes}; 'CHANGELOG: added' }else{"NOTE: it cannot be seen whether the changelog of $Version is on the page. Look there."}
     $null=Api PATCH "/mods/$($page.id)" @{summary=$mod.summary;description=[IO.File]::ReadAllText("$root/publish/nexus-page.txt").Replace("`r",'').Trim()}; 'PAGE: summary and text are the ones in the project'
-    if($new){ $null=Api POST "/mods/$($page.id)/changelogs" @{version=$Version;changelog=$changes}; 'CHANGELOG: added' }
     # Nexus scans each file. A quarantined one stands on the page, but nobody can download it.
     foreach($p in $g.Group){ $scan=''
       for($i=0;$i -lt 60;$i++){ $f=@((Api GET "/mods/$($page.id)/files").mod_files|Where-Object{$_}); $m1=@($f|Where-Object{$_.name -eq $p.name}); if(-not $m1 -and $f.Count -eq 1){$m1=$f}; if(-not $m1){break}
         $scan="$(@((Api GET "/mod-files/$($m1[0].id)/versions").versions|Where-Object{$_.version -eq $Version})[0].security_scan_status)"; if($scan -ne 'pending'){break}; Start-Sleep -Milliseconds $wait }
-      if($scan -eq 'quarantined'){"QUARANTINED: $($p.name) $Version. Nobody can download it until Nexus has reviewed it. The owner asks for that by e-mail (ref\nexus.md in the skill)."}elseif($scan -eq 'cleared'){"SCAN: $($p.name) $Version is cleared"}elseif($scan){"NOTE: the scan of $($p.name) $Version says $scan. Look at the page later."} }
-    "DONE: $($g.Name) ($($page.status))"; if($page.status -ne 'published'){"NOTE: the page is $($page.status -replace '_',' '), so players cannot see it. The owner publishes it on Nexus."} }
+      if($scan -eq 'quarantined'){"QUARANTINED: $($p.name) $Version. Nobody can download it until Nexus has reviewed it. The owner asks for that by e-mail (ref\nexus.md in the skill)."}elseif($scan -eq 'cleared'){"SCAN: $($p.name) $Version is cleared"}else{"NOTE: the scan of $($p.name) $Version says $(if($scan){$scan}else{'nothing yet'}). Look at the page later."} }
+    "DONE: $($g.Name) ($($page.status))"; if($page.status -ne 'published'){"NOTE: the page is $($page.status -replace '_',' '), so players cannot see it. Publish it there once the owner has agreed."} }
 }catch{ $e=$_.Exception; while($e.InnerException){$e=$e.InnerException}; "STOPPED: $($e.Message)".Replace($key,'(key)'); exit 1 }
 exit 0

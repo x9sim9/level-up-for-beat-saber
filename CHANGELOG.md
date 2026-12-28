@@ -9,6 +9,7 @@ Newest first. Each entry says what changed and why. Headings below a version are
 - **A banner for the Nexus page.** Why: Nexus asks for one, and it shows at a glance what the mod does. It is drawn for this mod and uses nothing from the game. It is laid out around the text and buttons that Nexus prints over it.
 
 ### For developers
+- Every file in the zips has the day of the version as its time. Why: the same contents now give the same times, whichever PC packed them.
 - **GitHub builds each release from the public code and signs a record of it.** Why: Nexus held the file back, and players had only our word that the programs in it come from this code. The game is not on GitHub, so `.github\Build-Needs.ps1` fetches public reference files, each checked against its fingerprint.
 - **A release fills the Nexus page by itself**, with the file, the changelog and the text. Why: it was pasted and uploaded by hand. The address of Nexus is on the list in `tools\Check-Safety.ps1`, and `SECURITY.md` says what connects to it.
 - **How to build the download from the source, step by step.** Why: Nexus holds back files with programs in them until its staff has looked, and asks for these steps.

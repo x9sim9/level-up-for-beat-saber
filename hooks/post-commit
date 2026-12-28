@@ -2,4 +2,7 @@
 # Pushes each commit once publishing is switched on (tools/Publish.ps1 -Activate). Until then it does nothing.
 [ "$(git config --local --get publish.on)" = "yes" ] || exit 0
 [ -z "$MOD_RELEASE" ] || exit 0
+# Only the branch that was published. Work on another branch stays here.
+now=$(git symbolic-ref -q --short HEAD); want=$(git config --local --get publish.branch)
+case "$now" in "") exit 0;; "$want") ;; main|master) [ -z "$want" ] || exit 0;; *) echo "Not pushed: $now is not the published branch."; exit 0;; esac
 git push origin HEAD:main || echo "PUSH FAILED: the commit is safe on this PC."

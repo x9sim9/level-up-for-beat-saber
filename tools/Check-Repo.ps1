@@ -4,9 +4,12 @@
    Check-Repo.ps1 -Publish           also what the first push needs (account, address of the repo)
    Check-Repo.ps1 -Folder <folder>   only: is anything private, secret or hidden in this folder? (used on packed files) #>
 param([string]$Root="$PSScriptRoot\..",[string]$Git,[switch]$History,[switch]$Publish,[string]$Folder)
-$Root=(Resolve-Path $Root).Path; if(-not $Git){$Git=$Root}; $script:bad=0
-function T($n,$hit){ if($hit){"FAIL $n";@($hit)|Select-Object -First 6|ForEach-Object{"     $_"};$script:bad++}else{"PASS $n"} }
-function W($n,$hit){ if($hit){"WARN $n";@($hit)|Select-Object -First 6|ForEach-Object{"     $_"}} }
+$Root=(Resolve-Path -LiteralPath $Root).Path; if($Root -match '[\[\]]'){'FAIL the folder of the project has [ or ] in its path. PowerShell reads those as a pattern and can take another folder. Rename it.';exit 1}; if(-not $Git){$Git=$Root}; $script:bad=0
+function Some($hit){ $h=@($hit); $h|Select-Object -First 6|ForEach-Object{"     $_"}; if($h.Count -gt 6){"     and $($h.Count-6) more"} }
+function T($n,$hit){ if($hit){"FAIL $n";Some $hit;$script:bad++}else{"PASS $n"} }
+function W($n,$hit){ if($hit){"WARN $n";Some $hit} }
+# Git answers in UTF-8. Read any other way, a name or word with an accent is not recognised.
+function Git8{ $was=[Console]::OutputEncoding; try{ try{[Console]::OutputEncoding=New-Object Text.UTF8Encoding($false)}catch{}; git @args }finally{ try{[Console]::OutputEncoding=$was}catch{} } }
 function Read1($f){ [IO.File]::ReadAllText("$Root\$f") }
 $isGit=Test-Path "$Git\.git"; $cfgFile="$Root\publish\mod.json"; $mod=$null
 try{ $mod=[IO.File]::ReadAllText($cfgFile)|ConvertFrom-Json }catch{ if(-not $Folder){ "FAIL publish\mod.json cannot be read: $($_.Exception.Message)"; exit 1 } }
@@ -29,10 +32,11 @@ $latin=[Text.Encoding]::GetEncoding(28591)
 function Scan($base,$files){ # returns name -> places
   $r=@{private=@();mail=@();secret=@();hidden=@();picture=@()}
   foreach($f in $files){ $p=Join-Path $base $f; $e=[IO.Path]::GetExtension($f).ToLower(); if($f -match $rxPrivate){$r.private+="$f (in the name)"}
-    if($e -in $textExt){ $i=0; foreach($l in [IO.File]::ReadAllLines($p)){ $i++
+    $b=$null; $asText=$e -in $textExt; if(-not $asText -and $e -notin '.dll','.exe','.asi','.png','.jpg','.jpeg','.gif','.webp'){ $b=[IO.File]::ReadAllBytes($p); $asText=-not($latin.GetString($b) -match '[\x00-\x08\x0E-\x1A]') } # whatever its ending: without such bytes it is a text
+    if($asText){ $i=0; foreach($l in [IO.File]::ReadAllLines($p)){ $i++
         if($l -match $rxPrivate){$r.private+="${f}:$i"}; if($l -cmatch $rxSecret){$r.secret+="${f}:$i"}; if($l -match $rxHidden){$r.hidden+="${f}:$i"}
         foreach($m in [regex]::Matches($l,$rxMail)){ if($m.Value -notmatch $okMail){$r.mail+="${f}:$i"} } } }
-    else{ $b=[IO.File]::ReadAllBytes($p); $a=$latin.GetString($b); $u=[Text.Encoding]::Unicode.GetString($b)+$(if($b.Length -gt 1){[Text.Encoding]::Unicode.GetString($b,1,$b.Length-1)})
+    else{ if($null -eq $b){$b=[IO.File]::ReadAllBytes($p)}; $a=$latin.GetString($b); $u=[Text.Encoding]::Unicode.GetString($b)+$(if($b.Length -gt 1){[Text.Encoding]::Unicode.GetString($b,1,$b.Length-1)})
       # A listed library, known by its hash wherever it lies, holds the folders of its own maker: there only this owner's words count.
       $rx=if($knownHash -and $e -in '.dll','.exe','.asi' -and (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() -in $knownHash){$(if($words){$words -join '|'}else{'(?!)'})}else{$rxPrivate}
       if($a -match $rx -or $u -match $rx){$r.private+="$f (inside the file)"}
@@ -40,10 +44,10 @@ function Scan($base,$files){ # returns name -> places
       if($e -eq '.png' -and $a -cmatch 'eXIf|iTXt|tEXt|zTXt'){$r.picture+=$f} } }
   $r }
 function Say($r){ T 'nothing private: names, folders or addresses of this PC' $r.private; T 'no e-mail address' $r.mail; T 'no keys or passwords' $r.secret; T 'no invisible characters' $r.hidden; T 'no hidden data in pictures (add them with tools\Add-Picture.ps1)' $r.picture }
-if($Folder){ $Folder=(Resolve-Path $Folder).Path; Say (Scan $Folder @(Get-ChildItem -LiteralPath $Folder -Recurse -File -Force|ForEach-Object{$_.FullName.Substring($Folder.Length+1)})); if($script:bad){exit 1}else{exit 0} }
+if($Folder){ $Folder=(Resolve-Path -LiteralPath $Folder).Path; Say (Scan $Folder @(Get-ChildItem -LiteralPath $Folder -Recurse -File -Force|ForEach-Object{$_.FullName.Substring($Folder.Length+1)})); if($script:bad){exit 1}else{exit 0} }
 
 # ---- files
-$all=@(if(Test-Path "$Root\.git"){ git -C $Root -c core.quotepath=off ls-files -c -o --exclude-standard }else{ Get-ChildItem -LiteralPath $Root -Recurse -File -Force|ForEach-Object{$_.FullName.Substring($Root.Length+1)} })|ForEach-Object{$_ -replace '/','\'}|Where-Object{Test-Path -LiteralPath "$Root\$_"}
+$all=@(if(Test-Path "$Root\.git"){ Git8 -C $Root -c core.quotepath=off ls-files -c -o --exclude-standard }else{ Get-ChildItem -LiteralPath $Root -Recurse -File -Force|ForEach-Object{$_.FullName.Substring($Root.Length+1)} })|ForEach-Object{$_ -replace '/','\'}|Where-Object{Test-Path -LiteralPath "$Root\$_"}
 $need='README.md','CHANGELOG.md','LICENSE','SECURITY.md','THIRD-PARTY-NOTICES.md','docs\help.md','docs\development.md','publish\mod.json','publish\skill.json','publish\nexus-page.txt','publish\mod-readme.txt','publish\release-notes.md','tests\Test-Mod.ps1','tools\Build.ps1','hooks\pre-commit','hooks\commit-msg','hooks\pre-push','.github\workflows\check.yml','.github\workflows\release.yml'
 T 'every file of a complete project is there' @($need|Where-Object{$_ -notin $all})
 Say (Scan $Root $all)
@@ -96,6 +100,9 @@ T 'actions by others are pinned to a full commit number' @(foreach($f in $all|Wh
 $player=@('README.md','docs\help.md','publish\nexus-page.txt','publish\mod-readme.txt')|Where-Object{$_ -in $all}
 W 'words that make a beginner feel stupid, or praise nobody can check' @(foreach($f in $player){ $i=0; foreach($l in [IO.File]::ReadAllLines("$Root\$f")){ $i++; $m=[regex]::Match($l,'(?i)\b(simply|obviously|of course|easily|amazing|awesome|ultimate|best ever|game-changing|seamless(ly)?)\b'); if($m.Success){"${f}:$i $($m.Value)"} } })
 W 'steps longer than 35 words' @(foreach($f in $player){ $i=0; foreach($l in [IO.File]::ReadAllLines("$Root\$f")){ $i++; if($l -match '^\s*(\d+\.|\[\*\])' -and @($l -split '\s+').Count -gt 36){"${f}:$i"} } })
+$runs=@($all|Where-Object{$_ -match '^(mod|src)\\' -and $_ -match '\.(dll|exe|asi|ps1|cmd|bat|cs|csproj|cpp|rs|vb)$'})
+W 'it holds a program or a script, and says nowhere whether it is safe (ref\github.md in the skill)' $(if($runs -and $readme -notmatch '(?m)^#+ .*\bsafe\b'){'a section "Is this safe?" in README.md, and on the Nexus page'})
+W 'GitHub builds this, and it holds source code: can GitHub get the compiler and what it needs? (ref\github.md in the skill)' $(if($mod.githubBuild -and @($runs -match '\.(cs|csproj|cpp|rs|vb)$') -and '.github\Build-Needs.ps1' -notin $all){'there is no .github\Build-Needs.ps1'})
 W 'README over 200 lines: move detail to docs' $(if(@($readme -split "`n").Count -gt 200){"$(@($readme -split "`n").Count) lines"})
 
 if(-not $env:CI -and $noList){W 'the list of private words was not found, so only the names of this PC were looked for' 'private.local.txt in the folder of the skill publish-mod'}
@@ -106,8 +113,8 @@ if($History -and $isGit){
   $soft=if($Publish){'(?!)'}else{'@localhost$'} # the placeholder is fine until the account is known
   T 'commits show only a noreply address' @(git -C $Git log --branches --tags --format='%h|%ae|%ce'|Where-Object{$c=$_ -split '\|'; ($c[1] -notmatch "@users\.noreply\.github\.com$|$soft") -or ($c[2] -notmatch "@users\.noreply\.github\.com$|^noreply@github\.com$|$soft")}|ForEach-Object{$_.Split('|')[0]})
   T 'commits show no time zone' @(git -C $Git log --branches --tags --format='%h %ad %cd' --date=format:%z|Where-Object{$_ -notlike '* +0000 +0000'}|ForEach-Object{$_.Split(' ')[0]})
-  $c='';$p=@();$s=@(); foreach($l in git -C $Git log --branches --tags -p --no-textconv --format='@@commit %h%n%an %cn%n%B' -- . ':!tools/Check-Repo.ps1'){ if($l.StartsWith('@@commit ')){$c=$l.Substring(9);continue}; if($l -match $rxPrivate){$p+=$c}; if($l -cmatch $rxSecret){$s+=$c} }
-  T 'nothing private in the history' @($p|Select-Object -Unique); T 'no keys or passwords in the history' @($s|Select-Object -Unique)
+  $c='';$p=@();$s=@();$em=@(); foreach($l in Git8 -C $Git log --branches --tags -p --no-textconv --format='@@commit %h%n%an %cn%n%B' -- . ':!tools/Check-Repo.ps1'){ if($l.StartsWith('@@commit ')){$c=$l.Substring(9);continue}; if($l -match $rxPrivate){$p+=$c}; if($l -cmatch $rxSecret){$s+=$c}; if($l.Contains('@') -and $l -notmatch '^(-|@@)'){ foreach($m in [regex]::Matches($l,$rxMail)){ if($m.Value -notmatch $okMail){$em+=$c} } } }
+  T 'nothing private in the history' @($p|Select-Object -Unique); T 'no keys or passwords in the history' @($s|Select-Object -Unique); T 'no e-mail address in the history' @($em|Select-Object -Unique)
   T 'nothing in the history that may never be published' @(if($never){ git -C $Git log --branches --tags --name-only --format=|Where-Object{$_ -and ($_ -replace '/','\') -match $never}|Sort-Object -Unique })
   T 'no program or packed file in the history that is not listed' @(git -C $Git log --branches --tags --name-only --format=|Where-Object{$_ -match '\.(dll|exe|msi|zip|7z|rar|asi)$' -and -not $known[($_ -replace '/','\')]}|Sort-Object -Unique) }
 if($Publish){ T 'the list of private words was found' $(if($noList){'private.local.txt in the folder of the skill publish-mod: without it, names and addresses are not looked for'})

@@ -12,11 +12,13 @@ try{ New-Item -ItemType Directory -Force $w|Out-Null
   $c=@(& powershell @ps "$root\tools\Check-Repo.ps1" -Folder $w -Git $Git); if($LASTEXITCODE){$c -notmatch '^PASS';'FAIL the packed files';exit 1}
   if($BuildOnly){'PASS build'}else{"PASS build and $(@($o -match '^PASS').Count) tests"}; if($TestOnly){exit 0}
   New-Item -ItemType Directory -Force $Out|Out-Null; $Out=(Resolve-Path $Out).Path; $v=$mod.version; Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem; $sum=@()
+  # A zip shows the clock of the PC that made it, and so its time zone. Every file gets the day of the version instead.
+  $day=[regex]::Match([IO.File]::ReadAllText("$root\CHANGELOG.md"),"(?m)^## \[$([regex]::Escape($v))\] - (\d{4})-(\d\d)-(\d\d)"); $time=if($day.Success){New-Object DateTimeOffset ([int]$day.Groups[1].Value),([int]$day.Groups[2].Value),([int]$day.Groups[3].Value),12,0,0,([TimeSpan]::Zero)}else{New-Object DateTimeOffset 2000,1,1,12,0,0,([TimeSpan]::Zero)}
   if($BuildOnly){ # Libraries that lie in the repo were not made here, so they get no record.
     $others=@(git -C $root ls-files|Where-Object{$_ -match '\.(dll|exe)$'}|ForEach-Object{(Get-FileHash -LiteralPath "$root\$_").Hash})
     foreach($f in Get-ChildItem $w -Recurse -File -Force|Where-Object{$_.Extension -in '.dll','.exe'}){ if((Get-FileHash -LiteralPath $f.FullName).Hash -notin $others){ $d="$Out\programs\$($f.FullName.Substring($w.Length+1))"; New-Item -ItemType Directory -Force (Split-Path $d)|Out-Null; Copy-Item -LiteralPath $f.FullName $d -Force; "MADE $($f.Name) $((Get-FileHash -LiteralPath $f.FullName).Hash.ToLower())" } } }
   foreach($p in $mod.packages){ $zip="$Out\$($p.name)-$v.zip"; if(Test-Path $zip){Remove-Item -LiteralPath $zip}; $z=[IO.Compression.ZipFile]::Open($zip,'Create'); $d="$w\$($p.name)"
-    foreach($f in Get-ChildItem $d -Recurse -File -Force|Sort-Object FullName){ [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,$f.FullName,($f.FullName.Substring($d.Length+1) -replace '\\','/')) }; $z.Dispose()
+    foreach($f in Get-ChildItem $d -Recurse -File -Force|Sort-Object FullName){ $e=$z.CreateEntry(($f.FullName.Substring($d.Length+1) -replace '\\','/'),'Optimal'); $e.LastWriteTime=$time; $to=$e.Open(); $in=[IO.File]::OpenRead($f.FullName); try{$in.CopyTo($to)}finally{$in.Dispose();$to.Dispose()} }; $z.Dispose()
     $sum+="$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  $($p.name)-$v.zip"; "PACKED $($p.name)-$v.zip, $([math]::Ceiling((Get-Item $zip).Length/1KB)) KB" }
   [IO.File]::WriteAllText("$Out\SHA256SUMS.txt",($sum -join "`n")+"`n"); exit 0
 }finally{ if($w -like '*mod-pack-*'){Remove-Item -LiteralPath $w -Recurse -Force -EA SilentlyContinue} }

@@ -7,6 +7,10 @@
    -Off                                stop pushing commits, and releases without asking #>
 param([switch]$Check,[switch]$Activate,[string]$Repo,[switch]$Off,[switch]$Protect,[string]$Hold,[string]$Remote,[ValidateSet('on','off','')][string]$AutoRelease='')
 $root=(Resolve-Path "$PSScriptRoot\..").Path; $ps='-NoProfile','-ExecutionPolicy','Bypass','-File'; $env:TZ='UTC'
+# Windows PowerShell drops the quotes inside an argument for another program. This keeps them.
+function Quoted($s){ "$s" -replace '(\\*)"','$1$1\"' }
+# Installed a moment ago, GitHub CLI is not in the PATH of a program that was already open.
+if(-not(Get-Command gh -EA SilentlyContinue)){ $env:PATH=(@($env:PATH)+@('Machine','User'|ForEach-Object{[Environment]::GetEnvironmentVariable('Path',$_)})|Where-Object{$_}) -join ';' }
 if($Off){ git -C $root config --local publish.on no; git -C $root config --local publish.auto no; 'Publishing is off.'; exit 0 }
 if($Hold){ if($Hold -eq 'off'){ $null=git -C $root config --local --unset publish.hold; 'Releases can go out again.' }else{ git -C $root config --local publish.hold $Hold; "No release for now: $Hold" }; exit 0 }
 if($AutoRelease){ if($AutoRelease -eq 'on' -and (git -C $root config --local --get publish.on) -ne 'yes'){'NOT SET: publish the project first, with -Activate.';exit 1}
@@ -25,13 +29,13 @@ if($Activate){ if($Repo -notmatch '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$'){'Give the r
 $a=@('-History'); if($Activate -or (git -C $root config --local --get publish.on) -eq 'yes'){$a+='-Publish'}
 $o=@(& powershell @ps "$root\tools\Check-Repo.ps1" @a); $code=$LASTEXITCODE; $o -notmatch '^PASS'; if($code){'NOT READY. Nothing was sent.';exit 1}
 & powershell @ps "$root\tools\Pack.ps1" -TestOnly; if($LASTEXITCODE){'NOT READY. Nothing was sent.';exit 1}
-if(-not $Activate){'READY. Nothing was sent.'; if($a -notcontains '-Publish'){'Still the owner''s:'; if("$(git -C $root config --local user.email)" -notmatch 'noreply'){'  the name of the GitHub account, for tools\Set-Identity.ps1. Until then the commits carry a placeholder'}; '  an empty public repo on GitHub'; '  a yes to publish'}; exit 0}
+if(-not $Activate){'READY. Nothing was sent.'; if($a -notcontains '-Publish'){'Still the owner''s:'; if("$(git -C $root config --local user.email)" -notmatch 'noreply'){'  the name of the GitHub account, for tools\Set-Identity.ps1. Until then the commits carry a placeholder'}; '  a yes to publish'}; exit 0}
 $hub=-not $Remote -or $env:MOD_GH_STAND_IN
 if($hub){ if(-not(Get-Command gh -EA SilentlyContinue)){'GitHub CLI is missing. Get it at https://cli.github.com, then run "gh auth login" in a terminal. Nothing was sent.';exit 1}
-  $null=gh repo view $Repo 2>$null; if($LASTEXITCODE){ gh repo create $Repo --public --description ([IO.File]::ReadAllText("$root\publish\mod.json")|ConvertFrom-Json).summary; if($LASTEXITCODE){"GitHub did not make $Repo. Is GitHub CLI signed in to that account? Nothing was sent.";exit 1}; "MADE the public repo $Repo" } }
+  $null=gh repo view $Repo 2>$null; if($LASTEXITCODE){ gh repo create $Repo --public --description (Quoted ([IO.File]::ReadAllText("$root\publish\mod.json")|ConvertFrom-Json).summary); if($LASTEXITCODE){"GitHub did not make $Repo. Is GitHub CLI signed in to that account? Nothing was sent.";exit 1}; "MADE the public repo $Repo" } }
 $url=if($Remote){$Remote}else{"https://github.com/$Repo.git"}; if(git -C $root remote){git -C $root remote set-url origin $url}else{git -C $root remote add origin $url}
 # Git loses GitHub CLI's sign-in when it sends a big upload in pieces, so it is sent whole.
 git -C $root config --local http.postBuffer 50000000
 $env:MOD_ACTIVATE='1'; git -C $root push -q -u origin HEAD:main; $code=$LASTEXITCODE; $env:MOD_ACTIVATE=''; if($code){'PUSH FAILED. Everything is safe on this PC.';exit 1}
 if($hub){ $null=gh api -X PUT "repos/$Repo/environments/nexus" 2>$null } # the place for the Nexus key
-git -C $root config --local publish.on yes; "PUBLISHED at https://github.com/$Repo. Each new commit is now pushed by itself. A release still needs tools\Release.ps1."; exit 0
+git -C $root config --local publish.branch "$(git -C $root symbolic-ref -q --short HEAD)"; git -C $root config --local publish.on yes; "PUBLISHED at https://github.com/$Repo. Each new commit is now pushed by itself. A release still needs tools\Release.ps1."; exit 0

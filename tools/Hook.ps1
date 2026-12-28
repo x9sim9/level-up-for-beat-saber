@@ -18,7 +18,10 @@ if($Commit){
   if($id -notmatch '\+0000$'){'REFUSED: the commit would show your time zone. Commit with tools\Save.ps1, or set TZ=UTC first.';$bad++}
   if($id -notmatch '@users\.noreply\.github\.com> |@localhost> '){'REFUSED: the commit would show an address that is not a GitHub noreply one. Run tools\Set-Identity.ps1 -User <account>.';$bad++}
   $shared=@('publish/skill.json')+@(if(Test-Path "$root\publish\skill.json"){([IO.File]::ReadAllText("$root\publish\skill.json")|ConvertFrom-Json).files.PSObject.Properties.Name -replace '\\','/'})
-  $st=@(git -C $root diff --cached --name-only); if($st -and 'CHANGELOG.md' -notin $st -and @($st|Where-Object{$_ -match '^(mod|src|tools|docs|publish)/|^README' -and $_ -notin $shared})){'REFUSED: add an entry to CHANGELOG.md, with its why.';$bad++}
+  $st=@(git -C $root diff --cached --name-only)
+  # The address of the Nexus page is news for the release step, not for players.
+  $link="$st" -eq 'publish/mod.json' -and -not @(git -C $root diff --cached -U0 -- publish/mod.json|Where-Object{$_ -match '^[+-](?![+-]{2} )' -and $_ -notmatch '"nexusPage"'})
+  if($st -and -not $link -and 'CHANGELOG.md' -notin $st -and @($st|Where-Object{$_ -match '^(mod|src|tools|docs|publish)/|^README' -and $_ -notin $shared})){'REFUSED: add an entry to CHANGELOG.md, with its why.';$bad++}
   # git tells its hooks which index to use; the copy below needs it, the checks must not see it.
   $w=Join-Path ([IO.Path]::GetTempPath()) "mod-commit-$PID"; New-Item -ItemType Directory -Force $w|Out-Null
   try{ git -C $root checkout-index -a -f --prefix="$($w -replace '\\','/')/"; foreach($n in 'GIT_INDEX_FILE','GIT_DIR','GIT_WORK_TREE','GIT_PREFIX'){Remove-Item "Env:$n" -EA SilentlyContinue}
