@@ -79,7 +79,8 @@ $pics=@($all|Where-Object{$_ -match '^docs\\images\\.*\.(png|jpe?g|gif|webp)$'})
 T 'every picture was added with Add-Picture and has not changed since' @($pics|Where-Object{$list[(Split-Path $_ -Leaf)] -ne (Get-FileHash -LiteralPath "$Root\$_" -Algorithm SHA256).Hash.ToLower()})
 $banner="$Root\docs\images\banner.png"; T 'there is a banner of 1300 x 372, the size Nexus asks for (ref\banner.md in the skill)' $(if(-not(Test-Path $banner)){'docs\images\banner.png is missing'}else{ $b=[IO.File]::ReadAllBytes($banner); if($b.Length -lt 24 -or $b[1] -ne 80){'banner.png is not a PNG'}elseif(($b[18]*256+$b[19]) -ne 1300 -or ($b[22]*256+$b[23]) -ne 372){"it is $($b[18]*256+$b[19]) x $($b[22]*256+$b[23])"} })
 T 'there are pictures, or a reason why not' $(if(-not @($pics|Where-Object{$_ -ne 'docs\images\banner.png'}) -and -not $mod.noScreenshots){'add pictures, or fill noScreenshots in mod.json'})
-T 'every picture is shown in a text' @($md=($all|Where-Object{$_ -like '*.md'}|ForEach-Object{Read1 $_}) -join "`n"; $pics|Where-Object{-not $md.Contains((Split-Path $_ -Leaf))})
+T 'the banner is for the Nexus page only: no text of the project shows it' @($all|Where-Object{$_ -match '\.(md|txt)$' -and $_ -notlike '*pictures.txt' -and (Read1 $_) -match '\]\([^)]*banner\.png|\[img\][^\[]*banner'})
+T 'every picture is shown in a text' @($md=($all|Where-Object{$_ -like '*.md'}|ForEach-Object{Read1 $_}) -join "`n"; $pics|Where-Object{$_ -ne 'docs\images\banner.png' -and -not $md.Contains((Split-Path $_ -Leaf))})
 
 # ---- version and disclosure
 $v="$($mod.version)"; T 'the version is like 1.2.3' $(if($v -notmatch '^\d+\.\d+\.\d+$'){$v})

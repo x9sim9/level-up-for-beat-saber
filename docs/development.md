@@ -19,6 +19,23 @@ One repo holds the mod, the level builder and the Claude skill.
 
 Beat Saber with BSIPA, SongCore and BeatSaberMarkupLanguage, one custom song, git, and the .NET SDK.
 
+## Build the download yourself
+
+This makes the files that are in `Level-Up-mod-<version>.zip`, from the source.
+
+1. Get the source of the version you want: `git clone --branch v2.1.1 https://github.com/x9sim9/level-up-for-beat-saber`
+2. In that folder, run: `powershell -ExecutionPolicy Bypass -File tools\Pack.ps1 -Out dist`
+3. The zip is in `dist`.
+
+The build finds Beat Saber through Steam, because the mod is compiled against the game's own files. Is it somewhere else? Set `BS_GAME` to its folder first. No program is downloaded or run apart from the .NET SDK.
+
+| File in the zip | Source |
+|---|---|
+| `Plugins\LevelUp.dll` | `tools\mod\*.cs` |
+| `levelkit.dll` | `tools\levelkit\*.cs` |
+| `AssetsTools.NET.dll`, `NVorbis.dll` | Libraries by others, see `THIRD-PARTY-NOTICES.md` |
+| `*.ps1`, `*.cmd` | Plain text. They start the level builder on the player's PC |
+
 ## Make a change
 
 1. After cloning, switch the checks on: `git config core.hooksPath hooks`

@@ -5,7 +5,7 @@ const W=1300,H=372,FR=160;
 const TW=1536,TH=512,PX=TW/6.2; // 6.2 metres wide
 function field(){const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.textBaseline='alphabetic';
  const fit=(t,font,x,y,w,sp)=>{g.font=font;g.letterSpacing=sp+'px';const m=g.measureText(t).width-sp;g.save();g.translate(x,y);g.scale(w/m,1);g.fillText(t,0,0);g.restore()};
- fit('LEVEL UP','italic 900 372px "Segoe UI Black"',50,322,1420,-8);fit('FOR BEAT SABER','700 92px Bahnschrift',66,452,1330,34);
+ fit('LEVEL UP','italic 900 372px "Segoe UI Black"',50,322,1420,-8);fit('FOR BEAT SABER','700 92px Bahnschrift',30,452,1412,38);
  const a=g.getImageData(0,0,TW,TH).data,n=TW*TH,I=1e9;
  const edt=(inside)=>{const f=new Float64Array(n);for(let i=0;i<n;i++)f[i]=((a[i*4+3]>127)===inside)?I:0;
   const L=Math.max(TW,TH),d=new Float64Array(L),v=new Int32Array(L),z=new Float64Array(L+1),q=new Float64Array(L);
@@ -20,7 +20,9 @@ const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const FS=`#version 300 es
 precision highp float;uniform sampler2D T;uniform float F;out vec4 O;
-const vec3 RED=vec3(1.,.07,.16),BLU=vec3(.05,.42,1.);const vec3 SUN=vec3(5.9,3.3,9.);
+const vec3 RED=vec3(1.,.07,.16),BLU=vec3(.05,.42,1.);const vec3 SUN=vec3(7.3,3.5,9.);
+// Laid out around what Nexus prints over it: its text starts 20 px from the left and 222 px down, its buttons are at 924-1272 px, 318-350 px down
+const vec3 TC=vec3(-3.44,2.06,0.);const float TS=1.093,MX=.78,BX=1.32;
 float sd;float rnd(){sd=fract(sin(sd*91.345+47.853)*47453.5453);return sd;}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
@@ -30,12 +32,13 @@ float cap(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 pa=p-a,ba=b-a;float h=cla
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 // sabers: hand, tip
-const vec3 A0=vec3(1.18,.98,-.42),A1=vec3(.50,.10,-1.05),B0=vec3(2.02,1.72,-.18),B1=vec3(2.62,3.05,.15);
-vec3 stepC(int i){float f=float(i);return vec3(3.02+f*.70,(.22+f*.30)*.5,.10+f*.40);}
+const vec3 A0=vec3(1.18+MX,.98,-.42),A1=vec3(.50+MX,.16,-.95),B0=vec3(2.02+MX,1.72,-.18),B1=vec3(2.56+MX,2.92,.15);
+vec3 stepC(int i){float f=float(i);return vec3(3.02+BX+f*.765,(.22+f*.38)*.5,.10+f*.40);}
 vec3 blk(vec3 p,int i){float f=float(i);vec3 c=stepC(i);p-=vec3(c.x,c.y*2.+.53+f*.012,c.z);p.xz*=rot(.34-f*.05);p.yz*=rot(-.10);p.xy*=rot(.07*sin(f*2.3+.6));return p;}
-float text(vec3 p){vec3 q=p-vec3(-2.62,1.40,0.);vec2 b=vec2(3.1,1.0333);vec2 o=max(abs(q.xy)-b+.02,0.);vec2 u=clamp(q.xy,-b+.02,b-.02);float d=texture(T,vec2(u.x/6.2+.5,.5-u.y/2.0667)).r+length(o);
- bool sub=q.y<-.42;float th=sub?.016:.15,r=sub?.008:.028;vec2 w=vec2(d+r,abs(q.z)-th+r);return min(max(w.x,w.y),0.)+length(max(w,0.))-r;}
-float man(vec3 p){p-=vec3(1.62,0.,-.30);float bb=length(p-vec3(0,.95,0))-1.35;if(bb>.4)return bb;
+float text(vec3 p){vec3 q=(p-TC)/TS;
+ vec2 b=vec2(3.1,1.0333);vec2 o=max(abs(q.xy)-b+.02,0.);vec2 u=clamp(q.xy,-b+.02,b-.02);float d=texture(T,vec2(u.x/6.2+.5,.5-u.y/2.0667)).r+length(o);
+ bool sub=q.y<-.42;float th=sub?.016:.15,r=sub?.008:.028;vec2 w=vec2(d+r,abs(q.z)-th+r);return (min(max(w.x,w.y),0.)+length(max(w,0.))-r)*TS;}
+float man(vec3 p){p-=vec3(1.62+MX,0.,-.30);float bb=length(p-vec3(0,.95,0))-1.35;if(bb>.4)return bb;
  float d=cap(p,vec3(-.10,.92,0),vec3(-.24,.50,-.06),.125,.096);d=min(d,cap(p,vec3(-.24,.50,-.06),vec3(-.30,.09,.04),.088,.062));
  d=min(d,min(cap(p,vec3(.10,.92,0),vec3(.21,.52,.12),.125,.096),cap(p,vec3(.21,.52,.12),vec3(.27,.09,.02),.088,.062)));
  d=min(d,min(cap(p,vec3(-.31,.05,.03),vec3(-.35,.04,-.15),.055,.04),cap(p,vec3(.27,.05,.02),vec3(.33,.04,-.15),.055,.04)));
@@ -46,7 +49,7 @@ float man(vec3 p){p-=vec3(1.62,0.,-.30);float bb=length(p-vec3(0,.95,0))-1.35;if
 float hilt(vec3 p){return min(cap(p,A0+normalize(A0-A1)*.10,A0+normalize(A1-A0)*.10,.03,.034),cap(p,B0+normalize(B0-B1)*.10,B0+normalize(B1-B0)*.10,.03,.034));}
 vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
 vec2 map(vec3 p){vec2 r=vec2(p.y,1.);r=U(r,vec2(text(p),2.));r=U(r,vec2(man(p),3.));r=U(r,vec2(hilt(p),4.));
- float bs=box(p-vec3(4.5,1.4,1.),vec3(2.2,1.9,1.7),0.);if(bs<.5){for(int i=0;i<5;i++){vec3 c=stepC(i);r=U(r,vec2(box(p-c,vec3(.33,c.y,.36),.02),5.+float(i)));r=U(r,vec2(box(blk(p,i),vec3(.345),.075),10.+float(i)));}}else r=U(r,vec2(bs,1.));
+ float bs=box(p-vec3(4.62+BX,1.5,1.),vec3(2.2,2.0,1.7),0.);if(bs<.5){for(int i=0;i<5;i++){vec3 c=stepC(i);r=U(r,vec2(box(p-c,vec3(.33,c.y,.36),.02),5.+float(i)));r=U(r,vec2(box(blk(p,i),vec3(.345),.075),10.+float(i)));}}else r=U(r,vec2(bs,1.));
  return r;}
 vec3 nrm(vec3 p,float m){vec2 e=vec2(.0012,-.0012)*(m>1.5&&m<2.5?7.:1.);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 float seg(vec3 ro,vec3 rd,vec3 a,vec3 b,float tm,out float s){vec3 u=b-a,w=ro-a;float A=dot(rd,rd),B=dot(rd,u),C=dot(u,u),D=dot(rd,w),E=dot(u,w),dn=A*C-B*B;s=clamp((A*E-B*D)/max(dn,1e-5),0.,1.);float t=clamp(dot(a+u*s-ro,rd),0.,tm);s=clamp(dot(ro+rd*t-a,u)/C,0.,1.);return length(ro+rd*t-a-u*s);}
@@ -63,8 +66,8 @@ bool march(vec3 ro,vec3 rd,float tm,int N,out float t,out float m){t=.01;for(int
 vec3 shade(vec3 p,vec3 rd,float m,vec3 n,vec3 refl){vec3 v=-rd,c=vec3(0);float o=ao(p,n);vec3 sl=normalize(SUN-p);float rim=pow(1.-max(dot(n,v),0.),3.);
  vec3 L=lineL(p,n,v,A0,A1,RED*1.5,2.)+lineL(p,n,v,B0,B1,BLU*1.7,2.);
  if(m<1.5){vec2 g=abs(fract(p.xz*1.0)-.5);float ln=smoothstep(.488,.4995,max(g.x,g.y))*exp(-length(p.xz-vec2(2.,0.))*.16);float wet=fbm(p.xz*1.7);c=vec3(.006,.007,.014)+L*.09+ln*mix(RED,BLU,smoothstep(-1.,3.5,p.x))*.05;float fr=.10+.90*pow(1.-max(dot(n,v),0.),4.);c+=refl*fr*mix(.45,1.05,wet);}
- else if(m<2.5){float y=p.y;if(y<.98){c=vec3(1.12,1.13,1.2);}
-  else{float gy=clamp((y-1.05)/1.15,0.,1.);float br=.94+.12*ns(vec2(p.x*3.,p.y*160.));vec3 base=mix(vec3(.80,.82,.92),vec3(1.,.99,.97),gy)*br;float fc=smoothstep(-.75,-.98,n.z);float xx=smoothstep(-5.1,-.2,p.x);vec3 tint=mix(mix(vec3(1.,.06,.16),vec3(.72,.10,.95),smoothstep(0.,.52,xx)),vec3(.04,.42,1.),smoothstep(.45,1.,xx));float hz=.44+.05*sin(p.x*1.3+.6);vec3 up=mix(tint*.62+.30,vec3(1.18,1.17,1.22),smoothstep(hz,1.,gy)),lo=mix(tint*.85,tint*.16,smoothstep(0.,hz,gy));vec3 face=mix(lo,up,smoothstep(hz-.012,hz+.012,gy))*br;
+ else if(m<2.5){float y=(p.y-TC.y)/TS+1.40,X=(p.x-TC.x)/TS-2.62;if(y<.98){c=vec3(1.12,1.13,1.2);}
+  else{float gy=clamp((y-1.05)/1.15,0.,1.);float br=.94+.12*ns(vec2(p.x*3.,p.y*160.));vec3 base=mix(vec3(.80,.82,.92),vec3(1.,.99,.97),gy)*br;float fc=smoothstep(-.75,-.98,n.z);float xx=smoothstep(-5.1,-.2,X);vec3 tint=mix(mix(vec3(1.,.06,.16),vec3(.72,.10,.95),smoothstep(0.,.52,xx)),vec3(.04,.42,1.),smoothstep(.45,1.,xx));float hz=.44+.05*sin(p.x*1.3+.6);vec3 up=mix(tint*.62+.30,vec3(1.18,1.17,1.22),smoothstep(hz,1.,gy)),lo=mix(tint*.85,tint*.16,smoothstep(0.,hz,gy));vec3 face=mix(lo,up,smoothstep(hz-.012,hz+.012,gy))*br;
    n=normalize(n);vec3 bev=.55*refl*1.5*step(-.75,-abs(n.z)*1.)+(tint*.25+vec3(1.15)*max(dot(n,normalize(vec3(-.35,.75,-.55))),0.))*smoothstep(.25,.6,-n.z)+tint*.10;c=mix(bev*mix(vec3(1),tint*1.2+.25,.55),face+refl*.10,fc)*mix(.35,1.,o)+L*base*.35;}}
  else if(m<3.5){float cl=fbm(p.xy*vec2(9.,5.)+p.z*4.);c=vec3(.007,.008,.014)*(.6+n.y)+L*L*.020*(.5+cl)+L*pow(1.-max(dot(n,v),0.),2.)*.30+rim*vec3(1.,.42,.5)*(.10+1.9*max(dot(n,sl),0.));}
  else if(m<4.5){c=refl*.6+L*.4+.02;}
@@ -76,7 +79,7 @@ vec3 beams(vec3 ro,vec3 rd,float t){float s;vec3 c=vec3(0);float d=seg(ro,rd,A0+
 vec3 fog(vec3 c,vec3 ro,vec3 rd,float t){float f=1.-exp(-max(t-9.5,0.)*.06);vec3 s=normalize(SUN-ro);vec3 fc=mix(vec3(.02,.016,.05),vec3(.26,.05,.13),pow(max(dot(rd,s),0.),7.));return mix(c,fc,f);}
 vec3 first(vec3 ro,vec3 rd,float rough){float t,m;vec3 c;vec3 q=normalize(rd+rough*(vec3(rnd(),rnd(),rnd())-.5));if(march(ro,q,22.,64,t,m)){vec3 p=ro+q*t,n=nrm(p,m);c=fog(shade(p,q,m,n,env(reflect(q,n))*.7),ro,q,t+5.);}else{t=22.;c=sky(vec3(q.x,abs(q.y)+.006,q.z));}return min(c+beams(ro,q,t),vec3(6.));}
 void main(){sd=fract(h2(gl_FragCoord.xy)+F*.61803);vec2 j=vec2(rnd(),rnd())-.5;vec2 uv=(2.*(gl_FragCoord.xy+j*1.15)-vec2(1300.,372.))/372.;
- vec3 ro=vec3(.0,.92,-7.4),ta=vec3(.0,1.44,0.);vec3 w=normalize(ta-ro),u=normalize(cross(vec3(0,1,0),w)),v=cross(w,u);vec3 rd=normalize(uv.x*u+uv.y*v+4.35*w);
+ vec3 ro=vec3(.0,.92,-7.4),ta=vec3(.0,1.17,0.);vec3 w=normalize(ta-ro),u=normalize(cross(vec3(0,1,0),w)),v=cross(w,u);vec3 rd=normalize(uv.x*u+uv.y*v+3.75*w);
  float fd=7.3;vec3 fp=ro+rd*fd/dot(rd,w);float an=rnd()*6.283,ra=sqrt(rnd())*.030;ro+=(cos(an)*u+sin(an)*v)*ra;rd=normalize(fp-ro);
  float t,m;vec3 c;if(march(ro,rd,30.,150,t,m)){vec3 p=ro+rd*t,n=nrm(p,m);vec3 rf=vec3(0),r;
    if(m<1.5){vec2 e=vec2(.02,0);float b=fbm(p.xz*vec2(5.,9.));n=normalize(n+.022*vec3(fbm(p.xz*vec2(5.,9.)+e)-b,0.,fbm(p.xz*vec2(5.,9.)+e.yx)-b)*9.);r=reflect(rd,n);rf=first(p+vec3(0,.004,0),r,.055);}

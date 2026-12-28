@@ -13,7 +13,7 @@ function Put($f,$t){ $p="$root\$f"; $b=[IO.File]::ReadAllBytes($p); $bom=$b.Leng
 function Watch-Nexus($repo,$since){ $id=''; for($i=0;$i -lt 8 -and -not $id;$i++){ Start-Sleep -Seconds $(if($env:MOD_SKILL_TEST){0}else{4}); $j="$(gh run list -R $repo --workflow release.yml --limit 3 --json databaseId,createdAt 2>$null)"; $id="$(@(try{$j|ConvertFrom-Json}catch{})|ForEach-Object{$_}|Where-Object{[DateTime]$_.createdAt -ge [DateTime]$since}|Select-Object -First 1 -ExpandProperty databaseId)" }
   if($id -notmatch '^\d+$'){"Look at https://github.com/$repo/actions to see whether Nexus got it.";return}
   $null=gh run watch $id -R $repo --interval 10 2>$null; $o=@(gh run view $id -R $repo --log 2>$null)-replace '^.*?Z ',''; $end="$(gh run view $id -R $repo --json conclusion --jq .conclusion 2>$null)".Trim()
-  $o|Where-Object{$_ -cmatch '^(STOPPED|FIRST FILE|NEW VERSION|THERE ALREADY|PAGE|CHANGELOG|DONE|NOTE):'}; if($end -ne 'success'){$script:nexusBad=1;"NEXUS FAILED ($end). GitHub is fine. See https://github.com/$repo/actions/runs/$id, then run tools\Release.ps1 -Nexus."} }
+  $o|Where-Object{$_ -cmatch '^(STOPPED|FIRST FILE|NEW VERSION|THERE ALREADY|PAGE|CHANGELOG|SCAN|QUARANTINED|DONE|NOTE):'}; if($end -ne 'success'){$script:nexusBad=1;"NEXUS FAILED ($end). GitHub is fine. See https://github.com/$repo/actions/runs/$id, then run tools\Release.ps1 -Nexus."} }
 $on=(git -C $root config --local --get publish.on) -eq 'yes'
 if(git -C $root status --porcelain){Stop1 'commit your changes first.'}
 if($on -and -not $DryRun -and -not(Get-Command gh -EA SilentlyContinue)){Stop1 'GitHub CLI is missing. Get it at https://cli.github.com, then run "gh auth login" in a terminal.'}
@@ -60,5 +60,5 @@ gh release create $tag @files -R $mod.repo --title "$($mod.name) $v" --notes-fil
 "RELEASED $v at https://github.com/$($mod.repo)/releases/tag/$tag"
 $linked=@($mod.packages|Where-Object{$_.nexusPage}); if($linked){Watch-Nexus $mod.repo $since}else{'Not sent to Nexus: no package has a nexusPage in mod.json yet.'}
 $before=git -C $root describe --tags --abbrev=0 "$tag^" 2>$null; if($before){ $ch=@(git -C $root diff --name-only $before $tag -- docs/images|Where-Object{$_ -match '\.(jpg|png|gif)$'}); $old=try{((git -C $root show "${before}:publish/mod.json") -join "`n"|ConvertFrom-Json).requirements|ConvertTo-Json -Compress}catch{''}
-  if($old -ne ($mod.requirements|ConvertTo-Json -Compress)){$ch+='the requirements'}; if($linked -and $ch){"BY HAND on the Nexus page, which no program may change: $($ch -join ', ') changed since $before."} }
+  if($old -ne ($mod.requirements|ConvertTo-Json -Compress)){$ch+='the requirements'}; if($linked -and $ch){"CHANGE ON THE NEXUS PAGE, in its edit form (Claude fills it in, the owner checks): $($ch -join ', ') changed since $before."} }
 exit $(if($nexusBad){1}else{0})

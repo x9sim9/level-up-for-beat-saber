@@ -5,10 +5,11 @@ Newest first. Each entry says what changed and why. Headings below a version are
 
 ### Added
 - **The README says what Level Up was built for and tested with**, and invites changes for other platforms and headsets. Why: players with a Rift or another headset could not tell whether it is for them, and the answer about Quest said more than was tested.
-- **A banner.** Why: Nexus asks for one, and it shows at a glance what the mod does. It is drawn for this mod and uses nothing from the game.
+- **A banner for the Nexus page.** Why: Nexus asks for one, and it shows at a glance what the mod does. It is drawn for this mod and uses nothing from the game. It is laid out around the text and buttons that Nexus prints over it.
 
 ### For developers
 - **A release fills the Nexus page by itself**, with the file, the changelog and the text. Why: it was pasted and uploaded by hand. The address of Nexus is on the list in `tools\Check-Safety.ps1`, and `SECURITY.md` says what connects to it.
+- **How to build the download from the source, step by step.** Why: Nexus holds back files with programs in them until its staff has looked, and asks for these steps.
 - **The mod's Nexus page is linked in `publish\mod.json`.** Why: the release step finds the page there.
 
 ## [2.1.1] - 2026-12-28

@@ -1,7 +1,5 @@
 # Level Up for Beat Saber
 
-![Level Up for Beat Saber: a player with two sabers before steps of glowing blocks](docs/images/banner.png)
-
 **You know the song. Hard stopped making you sweat weeks ago, and Expert still knocks you out before the first chorus. Level Up fills that gap, so your next step up is finally within reach.**
 
 Pick a song, pick a difficulty, and slide it to exactly the level you want. The music always plays at full speed. Only the blocks get easier.
