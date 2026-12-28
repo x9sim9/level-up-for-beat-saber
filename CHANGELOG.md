@@ -8,6 +8,7 @@ Newest first. Each entry says what changed and why. Headings below a version are
 - **The Nexus page and the README say how AI was used.** Why: players want to know, and Nexus asks for it.
 
 ### Changed
+- The texts link to the GitHub repo. Why: its address is known now.
 - **The install steps are shorter, with a quick version for those who know how.** Why: some steps held three things to do at once.
 
 ### Fixed

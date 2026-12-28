@@ -17,13 +17,13 @@ Pick a song and open the [b]LU[/b] tab. Choose a difficulty, move [b]Speed[/b], 
 [size=4][b]None of it is random[/b][/size]
 Level Up learned its rules from 126 official songs: what they do, and what they never ask of you. Click any of these to see how it works:
 [list]
-[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#where-your-wrist-is][b]Where your wrist is[/b][/url] after every swing, so the next block always follows on
-[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-much-you-have-to-read][b]How much you have to read[/b][/url] at once, so a pattern does not hit you faster than you can take it in
-[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-fast-each-hand-must-be][b]How fast each hand must be[/b][/url], compared with official songs of the same tempo
-[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-tiring-it-gets][b]How tiring it gets[/b][/url], so you make it to the end of the song
-[*][url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#what-you-can-see-and-reach][b]What you can see and reach[/b][/url], so nothing hides behind a wall or your other hand
+[*][url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/docs/how-it-works.md#where-your-wrist-is][b]Where your wrist is[/b][/url] after every swing, so the next block always follows on
+[*][url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/docs/how-it-works.md#how-much-you-have-to-read][b]How much you have to read[/b][/url] at once, so a pattern does not hit you faster than you can take it in
+[*][url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/docs/how-it-works.md#how-fast-each-hand-must-be][b]How fast each hand must be[/b][/url], compared with official songs of the same tempo
+[*][url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/docs/how-it-works.md#how-tiring-it-gets][b]How tiring it gets[/b][/url], so you make it to the end of the song
+[*][url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/docs/how-it-works.md#what-you-can-see-and-reach][b]What you can see and reach[/b][/url], so nothing hides behind a wall or your other hand
 [/list]
-Each speed asks about as much of you as the slowed-down level would, with the music at full speed. [url=https://github.com/OWNER/REPO/blob/HEAD/docs/how-it-works.md#how-a-level-is-made-easier]See how it is made[/url].
+Each speed asks about as much of you as the slowed-down level would, with the music at full speed. [url=https://github.com/x9sim9/level-up-for-beat-saber/blob/HEAD/docs/how-it-works.md#how-a-level-is-made-easier]See how it is made[/url].
 
 [size=4][b]Good to know before you install[/b][/size]
 No official game file is changed, and levels in the LU tab never go to a leaderboard.
@@ -93,4 +93,4 @@ Please do not share the levels it makes. Beat Saber belongs to Beat Games. This 
 
 [b]AI disclosure:[/b] Claude, an AI assistant, wrote most of the code and texts of this mod. Its maker decided what it does and played the levels. The pictures are from the game. The level builder is an ordinary program and uses no AI.
 
-Source and help: [url=https://github.com/OWNER/REPO]GitHub[/url]
+Source and help: [url=https://github.com/x9sim9/level-up-for-beat-saber]GitHub[/url]

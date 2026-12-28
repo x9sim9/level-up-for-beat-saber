@@ -5,7 +5,7 @@
   "version": "2.1.0",
   "game": "Beat Saber",
   "gameVersion": "1.47.0",
-  "repo": "OWNER/REPO",
+  "repo": "x9sim9/level-up-for-beat-saber",
   "requirements": [
     {
       "name": "BSIPA",
