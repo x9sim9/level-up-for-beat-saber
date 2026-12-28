@@ -3,6 +3,8 @@ Newest first. Each entry says what changed and why. Headings below a version are
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-28
+
 ### Added
 - **The first public version.** Why: it has been played on official and custom songs, and its downloads were tested as a new player gets them.
 - **The Nexus page and the README say how AI was used.** Why: players want to know, and Nexus asks for it.

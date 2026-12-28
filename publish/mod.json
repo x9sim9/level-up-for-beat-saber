@@ -2,7 +2,7 @@
   "name": "Level Up for Beat Saber",
   "id": "Level-Up",
   "summary": "A speed slider for every difficulty, remixes, and Easy to Expert+ for every custom song. The music stays at full speed.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "game": "Beat Saber",
   "gameVersion": "1.47.0",
   "repo": "x9sim9/level-up-for-beat-saber",
