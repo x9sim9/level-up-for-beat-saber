@@ -3,6 +3,12 @@ Newest first. Each entry says what changed and why. Headings below a version are
 
 ## [Unreleased]
 
+### Added
+- **The README says what Level Up was built for and tested with**, and invites changes for other platforms and headsets. Why: players with a Rift or another headset could not tell whether it is for them, and the answer about Quest said more than was tested.
+
+### For developers
+- **A release fills the Nexus page by itself**, with the file, the changelog and the text. Why: it was pasted and uploaded by hand. The address of Nexus is on the list in `tools\Check-Safety.ps1`, and `SECURITY.md` says what connects to it.
+
 ## [2.1.1] - 2026-12-28
 
 ### Added

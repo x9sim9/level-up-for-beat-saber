@@ -1,10 +1,13 @@
 <# Publishing to GitHub. Off until the owner switches it on.
    -Check                              what is still open; sends nothing
    -Activate -Repo <account>/<repo>    after the owner's yes: check, push, and from then on push every commit
-   -Off                                stop pushing commits #>
-param([switch]$Check,[switch]$Activate,[string]$Repo,[switch]$Off,[string]$Remote)
+   -AutoRelease on|off                 with the owner's yes: Save.ps1 -Release makes a release without asking each time
+   -Off                                stop pushing commits, and releases without asking #>
+param([switch]$Check,[switch]$Activate,[string]$Repo,[switch]$Off,[string]$Remote,[ValidateSet('on','off','')][string]$AutoRelease='')
 $root=(Resolve-Path "$PSScriptRoot\..").Path; $ps='-NoProfile','-ExecutionPolicy','Bypass','-File'; $env:TZ='UTC'
-if($Off){ git -C $root config --local publish.on no; 'Publishing is off.'; exit 0 }
+if($Off){ git -C $root config --local publish.on no; git -C $root config --local publish.auto no; 'Publishing is off.'; exit 0 }
+if($AutoRelease){ if($AutoRelease -eq 'on' -and (git -C $root config --local --get publish.on) -ne 'yes'){'NOT SET: publish the project first, with -Activate.';exit 1}
+  git -C $root config --local publish.auto $(if($AutoRelease -eq 'on'){'yes'}else{'no'}); if($AutoRelease -eq 'on'){'From now on "tools\Save.ps1 -Release" sends a finished update to GitHub and Nexus without asking.'}else{'Each release needs a yes again.'}; exit 0 }
 if(git -C $root status --porcelain){'NOT READY: something is not committed. Nothing was sent.';exit 1}
 if($Activate){ if($Repo -notmatch '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$'){'Give the repo as -Repo <account>/<repo>. Nothing was sent.';exit 1}
   if("$(git -C $root config --local user.email)" -notmatch '@users\.noreply\.github\.com$'){'Run tools\Set-Identity.ps1 -User <account> first. Nothing was sent.';exit 1}
@@ -18,5 +21,7 @@ $o=@(& powershell @ps "$root\tools\Check-Repo.ps1" @a); $code=$LASTEXITCODE; $o 
 & powershell @ps "$root\tools\Pack.ps1" -TestOnly; if($LASTEXITCODE){'NOT READY. Nothing was sent.';exit 1}
 if(-not $Activate){'READY. Nothing was sent.'; if($a -notcontains '-Publish'){'Still the owner''s:'; if("$(git -C $root config --local user.email)" -notmatch 'noreply'){'  the name of the GitHub account, for tools\Set-Identity.ps1. Until then the commits carry a placeholder'}; '  an empty public repo on GitHub'; '  a yes to publish'}; exit 0}
 $url=if($Remote){$Remote}else{"https://github.com/$Repo.git"}; if(git -C $root remote){git -C $root remote set-url origin $url}else{git -C $root remote add origin $url}
+# Git loses GitHub CLI's sign-in when it sends a big upload in pieces, so it is sent whole.
+git -C $root config --local http.postBuffer 50000000
 $env:MOD_ACTIVATE='1'; git -C $root push -q -u origin HEAD:main; $code=$LASTEXITCODE; $env:MOD_ACTIVATE=''; if($code){'PUSH FAILED. Everything is safe on this PC.';exit 1}
 git -C $root config --local publish.on yes; "PUBLISHED at https://github.com/$Repo. Each new commit is now pushed by itself. A release still needs tools\Release.ps1."; exit 0

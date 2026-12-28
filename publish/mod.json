@@ -32,15 +32,13 @@
   "packages": [
     {
       "name": "Level-Up-mod",
-      "nexusModId": "",
-      "nexusFileId": "",
+      "nexusPage": "",
       "category": "main"
     },
     {
       "name": "Level-Up-skill",
       "readme": "",
-      "nexusModId": "",
-      "nexusFileId": "",
+      "nexusPage": "",
       "category": "main"
     }
   ],

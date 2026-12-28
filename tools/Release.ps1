@@ -1,18 +1,32 @@
 <# Makes a release: checks, version, changelog, build, tests, commit, tag, push, GitHub release. GitHub then sends the same file to Nexus (release.yml).
    -Version 1.2.0 -Why "..."            only with the owner's yes
+   -Version auto -Why "..."             the next number from the changelog: something under "Added" 1.3.0, else 1.2.4
    -Version 1.2.0 -DryRun                  everything, then puts the files back; keeps and sends nothing
-   -Send                                sends the finished version again, after a lost connection #>
-param([string]$Version,[string]$Why,[switch]$DryRun,[switch]$Send)
+   -Send                                sends the finished version again, after a lost connection
+   -Nexus                               sends the last release to its Nexus page again: after a failed run, a new nexusPage or a changed page text #>
+param([string]$Version,[string]$Why,[switch]$DryRun,[switch]$Send,[switch]$Nexus)
 $ErrorActionPreference='Stop'; $root=(Resolve-Path "$PSScriptRoot\..").Path; $ps='-NoProfile','-ExecutionPolicy','Bypass','-File'; $env:TZ='UTC'; $env:MOD_RELEASE='1'
 function Stop1($m){ "STOPPED: $m"; exit 1 }
 function Mod { [IO.File]::ReadAllText("$root\publish\mod.json")|ConvertFrom-Json }
 function Put($f,$t){ $p="$root\$f"; $b=[IO.File]::ReadAllBytes($p); $bom=$b.Length -gt 2 -and $b[0] -eq 239 -and $b[1] -eq 187; [IO.File]::WriteAllText($p,$t,(New-Object Text.UTF8Encoding($bom))) }
+# Waits for the run on GitHub that fills the Nexus page, and says how it ended.
+function Watch-Nexus($repo,$since){ $id=''; for($i=0;$i -lt 8 -and -not $id;$i++){ Start-Sleep -Seconds $(if($env:MOD_SKILL_TEST){0}else{4}); $j="$(gh run list -R $repo --workflow release.yml --limit 3 --json databaseId,createdAt 2>$null)"; $id="$(@(try{$j|ConvertFrom-Json}catch{})|ForEach-Object{$_}|Where-Object{[DateTime]$_.createdAt -ge [DateTime]$since}|Select-Object -First 1 -ExpandProperty databaseId)" }
+  if($id -notmatch '^\d+$'){"Look at https://github.com/$repo/actions to see whether Nexus got it.";return}
+  $null=gh run watch $id -R $repo --interval 10 2>$null; $o=@(gh run view $id -R $repo --log 2>$null)-replace '^.*?Z ',''; $end="$(gh run view $id -R $repo --json conclusion --jq .conclusion 2>$null)".Trim()
+  $o|Where-Object{$_ -cmatch '^(STOPPED|FIRST FILE|NEW VERSION|THERE ALREADY|PAGE|CHANGELOG|DONE|NOTE):'}; if($end -ne 'success'){$script:nexusBad=1;"NEXUS FAILED ($end). GitHub is fine. See https://github.com/$repo/actions/runs/$id, then run tools\Release.ps1 -Nexus."} }
 $on=(git -C $root config --local --get publish.on) -eq 'yes'
 if(git -C $root status --porcelain){Stop1 'commit your changes first.'}
 if($on -and -not $DryRun -and -not(Get-Command gh -EA SilentlyContinue)){Stop1 'GitHub CLI is missing. Get it at https://cli.github.com, then run "gh auth login" in a terminal.'}
+if($Nexus){ $ErrorActionPreference='Continue'; $mod=Mod; $tag="v$($mod.version)"; if(-not $on){Stop1 'publishing is off.'}; if($tag -notin @(git -C $root tag --list 'v*')){Stop1 'there is no release yet.'}
+  if(-not @($mod.packages|Where-Object{$_.nexusPage})){Stop1 'no package has a nexusPage in publish\mod.json.'}
+  git -C $root push -q origin HEAD:main; if($LASTEXITCODE){Stop1 'the push failed.'}
+  $since=[DateTime]::UtcNow.AddSeconds(-20).ToString('yyyy-MM-ddTHH:mm:ssZ'); gh workflow run release.yml -R $mod.repo --ref main -f "tag=$tag"; if($LASTEXITCODE){Stop1 'GitHub did not start the run.'}
+  Watch-Nexus $mod.repo $since; exit $(if($nexusBad){1}else{0}) }
 if(-not $Send -and -not $DryRun){ & powershell @ps "$root\tools\Renew.ps1"; $c=$LASTEXITCODE; if($c -eq 10){ & powershell @ps "$root\tools\Save.ps1" -What 'Renew the shared project tools' -Why 'The skill publish-mod has a newer version, and a release is made with the newest checks.'; if($LASTEXITCODE){Stop1 'the newer checks found something. Fix it, commit, then release.'} }elseif($c){Stop1 'the shared tools could not be renewed.'} }
 if(-not $Send){
-  $mod=Mod; $last=$mod.version; $done=@(git -C $root tag --list 'v*'); if($Version -notmatch '^\d+\.\d+\.\d+$'){Stop1 'give -Version like 1.2.0'}
+  $mod=Mod; $last=$mod.version; $done=@(git -C $root tag --list 'v*')
+  if($Version -eq 'auto'){ $a=[version]$last; $u=[regex]::Match([IO.File]::ReadAllText("$root\CHANGELOG.md"),'(?ms)^## \[Unreleased\].*?(?=^## \[|\z)').Value; $Version=if(-not $done){if($a -lt [version]'1.0.0'){'1.0.0'}else{$last}}elseif($u -match '(?m)^### Added'){"$($a.Major).$($a.Minor+1).0"}else{"$($a.Major).$($a.Minor).$($a.Build+1)"}; "The next number is $Version." }
+  if($Version -notmatch '^\d+\.\d+\.\d+$'){Stop1 'give -Version like 1.2.0'}
   if("v$Version" -in $done){Stop1 "$Version was released already. A released version never changes: take the next number."}
   if([version]$Version -lt [version]$last -or ($done -and [version]$Version -eq [version]$last)){Stop1 "the last version is $last. Take a higher number."}
   if($DryRun -and -not $Why){$Why='A dry run, nothing is kept'}
@@ -41,8 +55,10 @@ $n=[IO.File]::ReadAllText("$root\publish\release-notes.md"); foreach($r in @('<n
 if(-not $on){"MADE $v in dist. Publishing is off, so nothing was sent."; exit 0}
 $ErrorActionPreference='Continue'; git -C $root push -q origin HEAD:main "refs/tags/$tag"; if($LASTEXITCODE){Stop1 'the push failed. Run tools\Release.ps1 -Send when you are online.'}
 $null=gh release view $tag -R $mod.repo 2>$null; if(-not $LASTEXITCODE){Stop1 "GitHub already has a release $tag. Look at it on the Releases page."}
+$since=[DateTime]::UtcNow.AddSeconds(-20).ToString('yyyy-MM-ddTHH:mm:ssZ')
 gh release create $tag @files -R $mod.repo --title "$($mod.name) $v" --notes-file $notes --verify-tag; if($LASTEXITCODE){Stop1 'GitHub refused the release. Run tools\Release.ps1 -Send to try again.'}
 "RELEASED $v at https://github.com/$($mod.repo)/releases/tag/$tag"
-$linked=@($mod.packages|Where-Object{$_.nexusFileId}); if($linked){"GitHub is sending $($linked.Count) file(s) to Nexus. See https://github.com/$($mod.repo)/actions"}else{'Not sent to Nexus: mod.json has no Nexus numbers yet. Upload the first file by hand.'}
-$before=git -C $root describe --tags --abbrev=0 "$tag^" 2>$null; if($before){ $ch=@(git -C $root diff --name-only $before $tag -- publish/nexus-page.txt docs/images); if($ch){"BY HAND on the Nexus page: $($ch -join ', ') changed since $before."} }
-exit 0
+$linked=@($mod.packages|Where-Object{$_.nexusPage}); if($linked){Watch-Nexus $mod.repo $since}else{'Not sent to Nexus: no package has a nexusPage in mod.json yet.'}
+$before=git -C $root describe --tags --abbrev=0 "$tag^" 2>$null; if($before){ $ch=@(git -C $root diff --name-only $before $tag -- docs/images|Where-Object{$_ -match '\.(jpg|png|gif)$'}); $old=try{((git -C $root show "${before}:publish/mod.json") -join "`n"|ConvertFrom-Json).requirements|ConvertTo-Json -Compress}catch{''}
+  if($old -ne ($mod.requirements|ConvertTo-Json -Compress)){$ch+='the requirements'}; if($linked -and $ch){"BY HAND on the Nexus page, which no program may change: $($ch -join ', ') changed since $before."} }
+exit $(if($nexusBad){1}else{0})

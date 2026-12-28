@@ -1,21 +1,22 @@
 {
   "note": "Written by the skill publish-mod. Which version made the shared tools, and their hashes.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "files": {
-    "tools\\Check-Repo.ps1": "273c3772b6bbcf1505f7ac86ae298bdd2115bfdb4450388d2c923f60b48dae92",
+    "tools\\Check-Repo.ps1": "c7e0ad90bbfe46e03f9acfb34877a2a70b36f11cbbb6a5b50c29720578ba2503",
     "tools\\Pack.ps1": "5f7e6dd2b978e03383015711f86b48ee9b1dc769ea605c25cd27a04a53a9c8e8",
     "tools\\Hook.ps1": "2c9e9d465e7abf18a85855a85c786a154b9a2a3a1934f28477c59388304c0069",
     "tools\\Renew.ps1": "8152c24c587d3e1bb5657da826115b260366ef5ca12f4f08d5ba7296228a0546",
-    "tools\\Save.ps1": "279b49d6f712923e9630a3ae02074c4cf8ab92eebae8b62b5e8c79a06abb9b6b",
+    "tools\\Save.ps1": "f417f023ed690ad13703842f7706e87cb02f3b10b9f2232ec68d816b28f56eab",
     "tools\\Set-Identity.ps1": "ddbc8846be92908c2daa9cecf892dbb80dcfd74ec242beca7e4a3cece5472452",
-    "tools\\Publish.ps1": "badc2332c3cb044576eccdf9f2ac6ac5b3ce4678c2388ae09c5b98ff752a463c",
-    "tools\\Release.ps1": "7ba95c6b989a376b94c58bcc746fa0e32f2700fb5d21a6231ab7863fa52626e9",
+    "tools\\Publish.ps1": "ccb511c9d173e12f8242180fca42e45298e1a2cb25ac6a3665925475aa7ca5c1",
+    "tools\\Release.ps1": "68ba9d7ead4273038391290ec86c78867aaf3f0850c04eb845d29977de405173",
+    ".github\\Nexus.ps1": "31a38dd210b697a9b6937b0441b808c56078cbfaf90ab126d6d770531dd83a35",
     "tools\\Add-Picture.ps1": "6fcd4cd3f12eda8ecfca7a22a8b7a71e465a743217fd5aa730f11a8c3e7d786b",
     "hooks\\pre-commit": "dfb469105ed346f330224eed08d1178a1094e070d731451b430960489117903b",
     "hooks\\commit-msg": "9abd19403610375775659adb96a58a4ac9cfda92c4df1b11bf6f65bf836191dd",
     "hooks\\pre-push": "97e45f870f1bf8bab5f521ccade6ca2ac0d50b9936251606183ed0848529101c",
     "hooks\\post-commit": "4406d02a173aa242c0184577f821b8cb41af0bc489c14fe1df2f3155410d87a6",
     ".github\\workflows\\check.yml": "c39695857bd9201b662a3b047cb1383a77eceb2a1a91be09e9bddba308d8fda6",
-    ".github\\workflows\\release.yml": "a5419029bfb8123d0e49a1696e81d5d202575c35601cc266b9d40dfbf0560294"
+    ".github\\workflows\\release.yml": "ca3d07e01137fa76d373b7d9c750135742b7d1afe4d1fab0a72952908a3c0a05"
   }
 }

@@ -1,61 +1,53 @@
-# Sends the zip of a published release to Nexus Mods. It is the very file from the release: its hash is compared first.
+# Puts a published release on its Nexus Mods page: the very files from the release, their hashes compared first. Uses no action by others.
 name: release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The released version to send, such as v1.2.0
+        required: true
 permissions:
   contents: read
+concurrency:
+  group: nexus
+  cancel-in-progress: false
 jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      packages: ${{ steps.list.outputs.packages }}
+      linked: ${{ steps.look.outputs.linked }}
     steps:
-      - name: List the packages that have a Nexus page
-        id: list
+      - name: Is there a Nexus page?
+        id: look
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/contents/publish/mod.json?ref=$TAG" -H "Accept: application/vnd.github.raw" > mod.json
-          [ "v$(jq -r .version mod.json)" = "$TAG" ] || { echo "::error::The tag and the version in mod.json differ"; exit 1; }
-          jq -r '.packages[]|select(.nexusFileId=="" or .nexusModId=="")|"::warning::Not sent to Nexus: \(.name) has no Nexus numbers in mod.json yet"' mod.json
-          echo "packages=$(jq -c '[.packages[]|select(.nexusFileId!="" and .nexusModId!="")]' mod.json)" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/contents/publish/mod.json?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw" > mod.json
+          n=$(jq '[.packages[]|select((.nexusPage//"")!="")]|length' mod.json)
+          [ "$n" != 0 ] || echo "::warning::Not sent to Nexus: no package has a nexusPage in mod.json yet"
+          echo "linked=$n" >> "$GITHUB_OUTPUT"
   nexus:
     needs: prepare
-    if: needs.prepare.outputs.packages != '[]'
+    if: needs.prepare.outputs.linked != '0'
     runs-on: ubuntu-latest
     environment: nexus
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ${{ fromJSON(needs.prepare.outputs.packages) }}
     steps:
-      - name: Get the file and compare its hash
-        id: file
+      - name: Get the project and the released files
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-          NAME: ${{ matrix.package.name }}
-          KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          [ -n "$KEY" ] || { echo "::error::Add the secret NEXUSMODS_API_KEY to the environment nexus"; exit 1; }
-          V="${TAG#v}"
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$NAME-$V.zip" -p SHA256SUMS.txt
-          grep -F "  $NAME-$V.zip" SHA256SUMS.txt | sha256sum -c -
-          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$TAG" -H "Accept: application/vnd.github.raw" | tr -d '\r' > CHANGELOG.md
-          { echo "version=$V"; echo "changes<<END_OF_CHANGES"; awk -v h="## [$V]" 'index($0,h)==1{on=1;next} /^## /{on=0} on' CHANGELOG.md; echo "END_OF_CHANGES"; } >> "$GITHUB_OUTPUT"
-      - name: Upload to Nexus Mods
-        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
-        with:
-          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
-          mod_id: ${{ matrix.package.nexusModId }}
-          file_id: ${{ matrix.package.nexusFileId }}
-          filename: ${{ matrix.package.name }}-${{ steps.file.outputs.version }}.zip
-          version: ${{ steps.file.outputs.version }}
-          category: ${{ matrix.package.category }}
-          changelog: ${{ steps.file.outputs.changes }}
-          archive_existing_version: 'true'
-          update_mod_version: 'true'
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D released
+      - name: Put them on Nexus Mods
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: ./.github/Nexus.ps1 -Version $env:TAG.Substring(1) -Files released

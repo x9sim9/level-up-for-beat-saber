@@ -54,6 +54,19 @@ You need these five things. If one of 2 to 5 is missing, the installer stops and
 
 New to mods? [Get everything ready](docs/help.md#get-everything-ready) shows each click.
 
+## Compatibility
+
+Level Up was built for the **Steam version** of Beat Saber and tested with the **Steam Frame**.
+
+| You have | Does it work? |
+|---|---|
+| Steam version, Steam Frame | Yes, this is what we play on |
+| Steam version, another PC headset | It should, but we have not tested it |
+| Oculus Rift version, from the Meta store | Not tested. It may need changes, and [Claude](https://claude.com/claude-code) should be able to help you make them |
+| Beat Saber on a Quest, without a PC | No |
+
+**Got it working on something else?** Pull requests are welcome, for other platforms and for tweaks to a specific headset. Start with [how the project is built](docs/development.md), and say in your pull request what you tested it on.
+
 ## Quick install
 
 For those who know how: copy **Plugins** and **UserData** from the zip into the game's folder. Then run `UserData\LevelUp\Build levels.cmd` and wait for **DONE**.
@@ -166,7 +179,7 @@ Your own version is always kept. See the [skill guide](docs/skill-guide.md#make-
 Scores on the usual official difficulties are not touched. Levels in Level Up's own tabs never go to a leaderboard. An upgraded custom song counts as a new song, so its old scores do not show.
 
 **Does it work on Quest?**
-No, only on PC. A Quest headset connected to a PC is fine, as long as the game runs on the PC.
+Not on the headset alone. With a Quest connected to a PC that runs the Steam version it should work, but we have not tested that. See [Compatibility](#compatibility).
 
 **Why does it build the levels on my PC?**
 The new levels are based on Beat Games' own levels, so they are not in the download. They are made from your copy of the game.
