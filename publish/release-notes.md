@@ -20,6 +20,8 @@ In this release:
 
 <files>
 
+<check>
+
 You do not need the files called "Source code".
 
 ## Install

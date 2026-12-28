@@ -1,0 +1,46 @@
+# Builds the downloads on GitHub from the public code, and signs a record that says so. Started by tools\Release.ps1 when mod.json has "githubBuild": true.
+# Anybody can check a file against that record: gh attestation verify <file> -R <account>/<repo>
+# Two actions, both by GitHub itself, pinned to a full commit number. Only this job may sign, and it can change nothing in the repo.
+name: build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Get exactly this version
+        shell: powershell
+        run: |
+          git init -q .
+          git config core.autocrlf true
+          git fetch -q --depth 1 "https://github.com/$env:GITHUB_REPOSITORY" $env:GITHUB_SHA
+          git checkout -q FETCH_HEAD
+      - name: Get what the build needs
+        shell: powershell
+        run: if(Test-Path .github\Build-Needs.ps1){ powershell -NoProfile -ExecutionPolicy Bypass -File .github\Build-Needs.ps1; exit $LASTEXITCODE }
+      - name: Build
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\Pack.ps1 -BuildOnly -Out dist; exit $LASTEXITCODE
+      - name: Sign the record of the programs
+        if: hashFiles('dist/programs/**') != ''
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/programs/**
+      - name: Sign the record of the downloads
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.zip
+      - name: Keep the downloads for the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: downloads
+          path: dist
+          retention-days: 14
+          if-no-files-found: error

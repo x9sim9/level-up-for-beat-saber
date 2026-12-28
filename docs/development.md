@@ -36,6 +36,10 @@ The build finds Beat Saber through Steam, because the mod is compiled against th
 | `AssetsTools.NET.dll`, `NVorbis.dll` | Libraries by others, see `THIRD-PARTY-NOTICES.md` |
 | `*.ps1`, `*.cmd` | Plain text. They start the level builder on the player's PC |
 
+### How GitHub builds it
+
+For a release, `.github\workflows\build.yml` builds the same version on GitHub's own computer and signs a record of it. `.github\Build-Needs.ps1` fetches the compiler and what the mod is compiled against, and checks each file first. Nothing of the game is on GitHub: the reference files hold names, not code. The release only goes out when GitHub's files hold exactly what was tested on the maintainer's PC.
+
 ## Make a change
 
 1. After cloning, switch the checks on: `git config core.hooksPath hooks`

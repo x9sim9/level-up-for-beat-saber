@@ -2,12 +2,16 @@
    -Check                              what is still open; sends nothing
    -Activate -Repo <account>/<repo>    after the owner's yes: check, push, and from then on push every commit
    -AutoRelease on|off                 with the owner's yes: Save.ps1 -Release makes a release without asking each time
+   -Protect                            with the owner's yes: lock releases, scan the code, warn about old libraries, take private reports
    -Off                                stop pushing commits, and releases without asking #>
-param([switch]$Check,[switch]$Activate,[string]$Repo,[switch]$Off,[string]$Remote,[ValidateSet('on','off','')][string]$AutoRelease='')
+param([switch]$Check,[switch]$Activate,[string]$Repo,[switch]$Off,[switch]$Protect,[string]$Remote,[ValidateSet('on','off','')][string]$AutoRelease='')
 $root=(Resolve-Path "$PSScriptRoot\..").Path; $ps='-NoProfile','-ExecutionPolicy','Bypass','-File'; $env:TZ='UTC'
 if($Off){ git -C $root config --local publish.on no; git -C $root config --local publish.auto no; 'Publishing is off.'; exit 0 }
 if($AutoRelease){ if($AutoRelease -eq 'on' -and (git -C $root config --local --get publish.on) -ne 'yes'){'NOT SET: publish the project first, with -Activate.';exit 1}
   git -C $root config --local publish.auto $(if($AutoRelease -eq 'on'){'yes'}else{'no'}); if($AutoRelease -eq 'on'){'From now on "tools\Save.ps1 -Release" sends a finished update to GitHub and Nexus without asking.'}else{'Each release needs a yes again.'}; exit 0 }
+if($Protect){ $r=([IO.File]::ReadAllText("$root\publish\mod.json")|ConvertFrom-Json).repo; if((git -C $root config --local --get publish.on) -ne 'yes'){'NOT SET: publish the project first, with -Activate.';exit 1}; $bad=0
+  foreach($x in @('A release cannot be changed any more','PUT','immutable-releases'),@('Problems can be reported in private','PUT','private-vulnerability-reporting'),@('Warnings about libraries with known faults','PUT','vulnerability-alerts'),@('GitHub scans the code for weak spots','PATCH','code-scanning/default-setup','-f','state=configured')){ $more=@($x|Select-Object -Skip 3); $null=gh api -X $x[1] "repos/$r/$($x[2])" @more 2>$null; if($LASTEXITCODE){$bad++;"NOT SET: $($x[0])"}else{"ON: $($x[0])"} }
+  exit $(if($bad){1}else{0}) }
 if(git -C $root status --porcelain){'NOT READY: something is not committed. Nothing was sent.';exit 1}
 if($Activate){ if($Repo -notmatch '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$'){'Give the repo as -Repo <account>/<repo>. Nothing was sent.';exit 1}
   if("$(git -C $root config --local user.email)" -notmatch '@users\.noreply\.github\.com$'){'Run tools\Set-Identity.ps1 -User <account> first. Nothing was sent.';exit 1}
